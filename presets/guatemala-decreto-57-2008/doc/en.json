@@ -1,0 +1,1087 @@
+{
+  "title": "Guatemala — Access to Public Information Act (Decreto 57-2008)",
+  "subtitle": "Discovery and masking of Guatemalan personal data: CUI and NIT with a valid check digit, quasi-identifiers, the sensitive data of article 9.2, health data, financial and tax data and criminal records.",
+  "sections": [
+    {
+      "title": "About this discovery policy",
+      "body": [
+        "This discovery policy finds the personal data in a Guatemalan database and masks it, so that a non-production copy — for testing, development, training or analysis — no longer identifies anyone.",
+        "Masking names and CUIs alone is not enough: a birth date, a sex and a small municipio already point at one person. The policy works in the layers where the risk is:",
+        {
+          "list": [
+            "**Direct identifiers** — the CUI of the DPI, NIT, cédula de vecindad, foreigner documents, passport, RENAP records, IGSS affiliation, driving licence, professional registration number, student code, names, contact, address, accounts and IBAN, cards, devices, cookies, plates, property, free text.",
+            "**Quasi-identifiers** — birth date, age, sex, municipio and its code, aldea or caserío, colonia, postal code, marital status, nationality, occupation, employer, education.",
+            "**Sensitive data** — those of article 9.2: physical and moral characteristics, **personal habits**, racial and ethnic origin — the **pueblo** and the **linguistic community** —, political ideologies and opinions, religious beliefs, sexual preference and life and **moral and family situation**; plus biometric and genetic data, trade union membership and being a victim of violence.",
+            "**Health data** — the *physical or mental states of health* of article 9.2, in a group of its own: clinical record, coverage, ICD-10, procedures, medicines, HIV, blood group, disability, occupational, reproductive and mental health.",
+            "**Financial and tax data** — credit history, debts, income, assets, pensions, **remittances**, the tax amounts that article 24 of the Constitution protects, social programmes and housing tenure.",
+            "**Criminal records** — criminal and police records, procedural status and prosecution or court file numbers."
+          ]
+        },
+        "In Data Control Tower, the policy is a discovery policy with its classifiers, the data classes they vote for, the algorithms those data classes name — and the algorithms those lean on — and the lookup files they read. The appendices list each one with its full configuration.",
+        "The assignment threshold is 60%. An unambiguous column name reaches it on its own; an ambiguous one — `NOMBRE`, `DOCUMENTO`, `EXPEDIENTE`, `CODIGO` — needs the values to agree. A column with a meaningless name (`CAMPO1`, `OBS`) is still found when its values have a recognizable format or vocabulary: a CUI, a NIT with its hyphen, an eight-digit phone number, an address with avenida and zona, a plate, a municipio.",
+        "Column names are recognized in Spanish, in the abbreviations of Guatemalan systems (`NO_DPI`, `CUI`, `FEC_NAC`, `COD_MUNI`, `NIT`, `AFILIACION_IGSS`, `NO_COLEGIADO`) and in English.",
+        {
+          "tip": "Before masking, inventory the binary columns (BLOB, images, PDF). Onboarding processes often store the photo of the DPI — with the fingerprint, the signature and the barcode — and a validation selfie. Report those columns as residual risk."
+        }
+      ]
+    },
+    {
+      "title": "Guatemala has no data protection law: the LAIP",
+      "body": [
+        "As of December 2026, Guatemala has no general personal data protection law. Several bills have been put before Congress — the most recent, **bills 6464 and 6572** — without being passed. The law that defines and protects personal data is the **Ley de Acceso a la Información Pública** (Decreto 57-2008 of Congress, in force since April 2009), whose *habeas data* chapter governs the processing of personal data by the obliged subjects: State bodies, municipalities, autonomous and decentralized entities and whoever manages public funds. It is supervised by the **Procurador de los Derechos Humanos** (Human Rights Ombudsman).",
+        "For a private company that manages no public funds, the LAIP is not binding; it is still the closest reference the country has — it is the law that defines what personal data and sensitive data are — and the Constitution and the Criminal Code apply to everyone. This policy takes the LAIP as its basis and adds what those other norms protect.",
+        "What matters for a copy of production data:",
+        {
+          "list": [
+            "**Personal data** is any information concerning identified or identifiable natural persons (art. 9.1).",
+            "**Sensitive data** is personal data that refers to the physical or moral characteristics of persons or to facts or circumstances of their private life or activity, *such as* personal habits, racial and ethnic origin, political ideologies and opinions, religious beliefs or convictions, physical or mental states of health, sexual preference or life, moral and family situation or other intimate matters of a similar nature (art. 9.2). The list is not exhaustive.",
+            "**Confidentiality.** Sensitive data is confidential information that only its holder may know (art. 22.5), and so is the information that the Ley de Bancos y Grupos Financieros protects under bank secrecy (art. 22.2).",
+            "**Security.** Obliged subjects are responsible for personal data and must adopt the measures that guarantee its security and prevent its alteration, loss, transmission and unauthorized access (art. 30, numeral 5). They may not disseminate, distribute or sell personal data without the express written consent of its holder (art. 31).",
+            "**The statistical exception is dissociation.** No consent is needed for data required for statistical, scientific or general-interest reasons provided for by law, *after a procedure by which the personal data cannot be associated with the individual they refer to* (art. 32, numeral 1).",
+            "**Crimes.** Selling or distributing files of personal or sensitive data without the express authorization of the holder is punished with five to eight years in prison and a fine of fifty to one hundred thousand quetzales (art. 64), and altering or destroying personal data in the files of public institutions without authorization, with the same penalty (art. 65). Revealing confidential information is a crime of the public servant (art. 67)."
+          ]
+        },
+        "**The Constitution** recognizes everyone's right to know what is recorded about them in State files and registers and **forbids registers and files of political affiliation**, except those of the electoral authorities and the parties (art. 31); makes it **punishable to reveal the amount of taxes paid**, the profits, losses and costs of a person or company (art. 24); and states that criminal and police records restrict no one's rights (art. 22).",
+        "**The Criminal Code**, in articles 274 \"A\" to 274 \"G\", punishes computer crimes. Two of them bear directly on a copy of data: **274 \"D\" (Prohibited registers)** punishes whoever creates a database or a computer register with data that may affect the privacy of persons, and **274 \"F\" (Use of information)** whoever, without authorization, uses or obtains data held in computer registers, databases or electronic files. An unmasked production copy in the hands of someone who does not need it is exactly that."
+      ]
+    },
+    {
+      "title": "Dissociation, pseudonymization and non-production copies",
+      "body": [
+        "The LAIP does not use the word *pseudonymization*, but it sets the test: data stops being a problem when it *cannot be associated with the individual it refers to* (art. 32.1). The bills before Congress already tell dissociated data from pseudonymized data, as the neighbouring laws do.",
+        "The algorithms of this policy are deterministic for the Delphix masking key: the same CUI is masked the same way in every table, which keeps joins working. Whoever has the key and production can associate the values again: the masked copy is **pseudonymized**, not dissociated in the sense of article 32.1.",
+        {
+          "list": [
+            "Keep the engine key separate and protected, as part of the security measures of article 30.5.",
+            "Mask **copies**, never the source database: article 65 punishes altering personal data in the files of public institutions, and in-place masking of the production database alters it.",
+            "If what you need is to treat the data as dissociated — statistics or science, art. 32.1 —, measure the re-identification risk of the remaining quasi-identifiers; that is a higher standard than this policy's."
+          ]
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "L1",
+      "title": "Direct identifiers",
+      "intro": [
+        "Data that identifies a person on its own. The CUI that RENAP assigns at birth is the key of almost every Guatemalan record: it is the number of the DPI and, since 2017, also that of the driving licence, the passport and the IGSS affiliation; since 2025 the SAT accepts it as the NIT of a natural person. It is masked the same way everywhere, and CUI and NIT come out with a valid check digit, because applications validate it."
+      ],
+      "domains": [
+        "GT_L1_CUI",
+        "GT_L1_NIT",
+        "GT_L1_CEDULA_VECINDAD",
+        "GT_L1_DOCUMENTO_EXTRANJERO",
+        "GT_L1_PASAPORTE",
+        "GT_L1_PARTIDA",
+        "GT_L1_AFILIACION_IGSS",
+        "GT_L1_LICENCIA",
+        "GT_L1_COLEGIADO",
+        "GT_L1_CODIGO_ESTUDIANTE",
+        "GT_L1_NOMBRE",
+        "GT_L1_APELLIDO",
+        "GT_L1_NOMBRE_COMPLETO",
+        "GT_L1_EMAIL",
+        "GT_L1_TELEFONO",
+        "GT_L1_DIRECCION",
+        "GT_L1_DIRECCION_COMPLEMENTO",
+        "GT_L1_CUENTA_BANCARIA",
+        "GT_L1_TARJETA",
+        "GT_L1_IP",
+        "GT_L1_DISPOSITIVO",
+        "GT_L1_COOKIE",
+        "GT_L1_PLACA",
+        "GT_L1_VEHICULO",
+        "GT_L1_INMUEBLE",
+        "GT_L1_CONTRATO",
+        "GT_L1_USUARIO",
+        "GT_L1_CREDENCIAL",
+        "GT_L1_GEOLOCALIZACION",
+        "GT_L1_TEXTO_LIBRE"
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "Quasi-identifiers",
+      "intro": [
+        "Data that identifies no one on its own, but does in combination. By the INE's projection for 2024, 97 of the 340 municipios have fewer than 20,000 inhabitants — 1.2 million people — and the smallest has about 2,700. A birth date, a sex and one of those municipios point at a handful of people. These attributes are generalized or shifted instead of replaced, and the data keeps its analytical value."
+      ],
+      "domains": [
+        "GT_L2_FECHA_NACIMIENTO",
+        "GT_L2_ANIO_NACIMIENTO",
+        "GT_L2_EDAD",
+        "GT_L2_FECHA_EVENTO",
+        "GT_L2_SEXO",
+        "GT_L2_MUNICIPIO",
+        "GT_L2_CODIGO_MUNICIPIO",
+        "GT_L2_LUGAR_POBLADO",
+        "GT_L2_COLONIA",
+        "GT_L2_CODIGO_POSTAL",
+        "GT_L2_ESTADO_CIVIL",
+        "GT_L2_NACIONALIDAD",
+        "GT_L2_OCUPACION",
+        "GT_L2_EMPLEADOR",
+        "GT_L2_ESCOLARIDAD",
+        "GT_L2_CENTRO_EDUCATIVO",
+        "GT_L2_PERSONAS_A_CARGO"
+      ]
+    },
+    {
+      "id": "L3",
+      "title": "Sensitive data",
+      "intro": [
+        "The categories of article 9.2 that are not health — which has a group of its own. Guatemala is a plural country: by the 2018 census, 41.7% of the population identifies as Maya, 1.8% as Xinka and a fraction as Garífuna or Afro-descendant, and 22 Mayan linguistic communities live alongside Spanish. The **pueblo** and the **linguistic community** are the law's *racial and ethnic origin*, and the second also points at a region. The policy adds biometric and genetic data and trade union membership, which the bills name, and being a victim of violence, which other Guatemalan laws require to protect. Categorical columns keep their form: a Y/N flag stays a flag, a code is replaced by another code and any other value by one from the list of its category. Where values share no vocabulary, they are suppressed to `Sin información`."
+      ],
+      "domains": [
+        "GT_L3_PUEBLO",
+        "GT_L3_COMUNIDAD_LINGUISTICA",
+        "GT_L3_IDEOLOGIA_POLITICA",
+        "GT_L3_AFILIACION_PARTIDARIA",
+        "GT_L3_RELIGION",
+        "GT_L3_CONVICCION_MORAL",
+        "GT_L3_AFILIACION_SINDICAL",
+        "GT_L3_MEDIDA_CORPORAL",
+        "GT_L3_RASGOS_FISICOS",
+        "GT_L3_BIOMETRICO",
+        "GT_L3_GENETICO",
+        "GT_L3_ORIENTACION_SEXUAL",
+        "GT_L3_VIDA_SEXUAL",
+        "GT_L3_IDENTIDAD_GENERO",
+        "GT_L3_SITUACION_FAMILIAR",
+        "GT_L3_HABITOS",
+        "GT_L3_VICTIMA"
+      ]
+    },
+    {
+      "id": "SALUD",
+      "title": "Health data",
+      "intro": [
+        "*Physical or mental states of health* are sensitive data (art. 9.2), and the Ley General para el Combate del VIH y del SIDA (Decreto 27-2000) adds its own confidentiality. The group covers what the IGSS, the Ministry of Public Health and Social Assistance, Sanidad Militar, private clinics, laboratories and occupational health departments keep."
+      ],
+      "domains": [
+        "GT_SALUD_IDENTIFICADOR",
+        "GT_SALUD_COBERTURA",
+        "GT_SALUD_DIAGNOSTICO",
+        "GT_SALUD_PROCEDIMIENTO",
+        "GT_SALUD_MEDICAMENTO",
+        "GT_SALUD_TEXTO_CLINICO",
+        "GT_SALUD_RESULTADO_EXAMEN",
+        "GT_SALUD_VIH",
+        "GT_SALUD_GRUPO_SANGUINEO",
+        "GT_SALUD_DISCAPACIDAD",
+        "GT_SALUD_OCUPACIONAL",
+        "GT_SALUD_REPRODUCTIVA",
+        "GT_SALUD_MENTAL"
+      ]
+    },
+    {
+      "id": "FIN",
+      "title": "Financial and tax data",
+      "intro": [
+        "The bank secrecy of the Ley de Bancos y Grupos Financieros is confidential information (art. 22.2), and the Constitution makes it punishable to reveal the taxes paid and the accounts of a person or company (art. 24). To that add the amounts that tell how much someone has and **remittances**, about a fifth of the economy, which give away who emigrated. Categories are replaced within their own notation; amounts are mapped to another value of the same order of magnitude, unrelated to the real one."
+      ],
+      "domains": [
+        "GT_FIN_HISTORIAL_CREDITICIO",
+        "GT_FIN_DEUDA",
+        "GT_FIN_INGRESOS",
+        "GT_FIN_PATRIMONIO",
+        "GT_FIN_PENSION",
+        "GT_FIN_REMESAS",
+        "GT_FIN_TRIBUTARIO",
+        "GT_FIN_PROGRAMA_SOCIAL",
+        "GT_FIN_VIVIENDA"
+      ]
+    },
+    {
+      "id": "PENAL",
+      "title": "Criminal records and court files",
+      "intro": [
+        "The LAIP does not name them separately, but they are *facts or circumstances of private life* whose knowledge discriminates — the test of article 9.2 —, and article 22 of the Constitution says they do not restrict the person's rights. They get the same care as sensitive data."
+      ],
+      "domains": [
+        "GT_PENAL_ANTECEDENTES",
+        "GT_PENAL_EXPEDIENTE"
+      ]
+    }
+  ],
+  "domains": {
+    "GT_L1_CUI": {
+      "title": "CUI (DPI)",
+      "what": [
+        "The Código Único de Identificación that the Registro Nacional de las Personas assigns when the birth is registered and that is printed on the Documento Personal de Identificación: thirteen digits, written `1234 56789 0101` — eight assigned digits, a check digit, and the departamento and municipio where the birth was registered.",
+        "`DOCUMENTO` columns often mix CUIs, NITs and passports: each value is masked according to its shape."
+      ],
+      "masking": [
+        "The eight assigned digits are mapped and the check digit is recomputed: every masked CUI is valid, and the mapping is one-to-one, so a CUI used as a key does not collide. The municipio code goes through the same table that generalizes small municipios, and the departamento stays. With or without spaces, the same CUI gives the same result. See *The CUI and NIT check digits*."
+      ]
+    },
+    "GT_L1_NIT": {
+      "title": "NIT",
+      "what": [
+        "The Número de Identificación Tributaria of the Superintendencia de Administración Tributaria: one to eleven digits and a check digit that may be `K`, written `576937-K`. Since 2025 the SAT accepts the CUI as the NIT of a natural person, so a NIT column holds both.",
+        "`CF` — *consumidor final* — is what an invoice carries when the buyer gives no NIT."
+      ],
+      "masking": [
+        "The digits are mapped keeping their count — the first never becomes a zero — and the check digit is recomputed, `K` included: every masked NIT is valid and there are no collisions. A CUI in the column is masked as a CUI, and `CF` stays. A legal person's NIT cannot be told from a natural person's, so all of them are masked."
+      ]
+    },
+    "GT_L1_CEDULA_VECINDAD": {
+      "title": "Cédula de vecindad",
+      "what": [
+        "The identity card the municipalities issued until the DPI replaced it. It lost its validity in 2013 but stays in older records: an order — a letter and the departamento number — and a register number, `A-1 123456`."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "GT_L1_DOCUMENTO_EXTRANJERO": {
+      "title": "Foreigner documents",
+      "what": [
+        "The DPI of a domiciled foreigner, which carries a CUI of its own, and the older documents: resident card, temporary or permanent residence number, work permit and visa."
+      ],
+      "masking": [
+        "A CUI is masked as a CUI; any other number character by character, keeping length and format."
+      ]
+    },
+    "GT_L1_PASAPORTE": {
+      "title": "Passport",
+      "what": [
+        "Guatemalan passport numbers — since 2017 the passport carries its holder's CUI — and foreign ones."
+      ],
+      "masking": [
+        "A CUI is masked as a CUI; any other number character by character, keeping length and format."
+      ]
+    },
+    "GT_L1_PARTIDA": {
+      "title": "RENAP records",
+      "what": [
+        "The number of the birth, marriage, de facto union and death entries, and in older systems the book, folio and entry of the civil registry."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "GT_L1_AFILIACION_IGSS": {
+      "title": "IGSS affiliation",
+      "what": [
+        "The affiliation number of the Instituto Guatemalteco de Seguridad Social. Since 2017 that of a Guatemalan is their CUI; older affiliations keep their own number. Also the employer number and the pensioner number."
+      ],
+      "masking": [
+        "A CUI is masked as a CUI; any other number digit by digit."
+      ]
+    },
+    "GT_L1_LICENCIA": {
+      "title": "Driving licence",
+      "what": [
+        "The driving licence number, which since 2017 is its holder's CUI."
+      ],
+      "masking": [
+        "A CUI is masked as a CUI — the same result as in the DPI column —; any other number character by character."
+      ]
+    },
+    "GT_L1_COLEGIADO": {
+      "title": "Professional registration number",
+      "what": [
+        "The Constitution makes professional registration with a colegio compulsory (art. 90): the colegiado number of a doctor, lawyer, engineer, accountant or teacher is published beside their name and identifies them."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "GT_L1_CODIGO_ESTUDIANTE": {
+      "title": "Student code and card",
+      "what": [
+        "The personal code the Ministry of Education assigns to each student and the university card number — at the Universidad de San Carlos, the year of entry and a sequence number, `201912345`."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "GT_L1_NOMBRE": {
+      "title": "Given name",
+      "what": [
+        "The given name, one or more: `Petrona`, `Juan Carlos`, `María de los Ángeles`."
+      ],
+      "masking": [
+        "Word by word, replacing each name with one from the list, which gathers names in common use in Guatemala. `de`, `del` and `la` stay where they are. More than four words are masked character by character."
+      ]
+    },
+    "GT_L1_APELLIDO": {
+      "title": "Surname",
+      "what": [
+        "The surnames — the father's and the mother's —, in separate columns or together, and the married name with `de`: `Tzul Batz de López`. Many are Mayan surnames: Ixcoy, Tzul, Batz, Xicará, Cumes, Pop."
+      ],
+      "masking": [
+        "Word by word, replacing each surname with one from the list — Hispanic and Mayan —; the particles stay where they are."
+      ]
+    },
+    "GT_L1_NOMBRE_COMPLETO": {
+      "title": "Full name",
+      "what": [
+        "Given names and surnames in a single column: `Juan Carlos Tzul Batz`. Also those of the mother, the father, the spouse, the beneficiary, the guarantor or the personal reference."
+      ],
+      "masking": [
+        "In Guatemalan order: two words are a given name and a surname; three, a given name and two surnames; four, two and two; five, two given names and three surnames. `APELLIDOS, NOMBRES` with a comma, as in listings, is recognized too. The result is a plausible name, never the original."
+      ]
+    },
+    "GT_L1_EMAIL": {
+      "title": "Email",
+      "what": [
+        "Personal and corporate email addresses."
+      ],
+      "masking": [
+        "The user and the domain are mapped character by character, and the top-level domain — `.com`, `.com.gt` — becomes `.test`, reserved for testing: a masked address can never deliver a message."
+      ]
+    },
+    "GT_L1_TELEFONO": {
+      "title": "Phone",
+      "what": [
+        "Eight-digit numbers, written `5555-1234`, with or without `+502`: landlines start with 2, 6 or 7 and mobiles with 3, 4 or 5."
+      ],
+      "masking": [
+        "The `+502` and the first digit — which tells landline from mobile — stay; the other seven digits are mapped."
+      ]
+    },
+    "GT_L1_DIRECCION": {
+      "title": "Address",
+      "what": [
+        "Guatemalan addresses count the streets: `5a. Avenida 12-34, Zona 10` is the fifth avenue, between the 12th and 13th streets, house 34, in zone 10. Outside the grid they name the colonia, the lote and the manzana, or the kilometre of a road: `Km 17.5 Carretera a El Salvador`."
+      ],
+      "masking": [
+        "The whole line is replaced by a fictitious Guatemalan address of the same form — avenida, calle, number and zona; colonia, lote and manzana; kilometre. Colonia, aldea, municipio and postal code in columns of their own are handled by their data classes."
+      ]
+    },
+    "GT_L1_DIRECCION_COMPLEMENTO": {
+      "title": "Address details",
+      "what": [
+        "Lote, manzana, sector, house, apartment, tower or floor in columns of their own."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "GT_L1_CUENTA_BANCARIA": {
+      "title": "Bank account and IBAN",
+      "what": [
+        "Current and savings account numbers, and the 28-character Guatemalan IBAN: `GT82 TRAJ 0102 0000 0012 1002 9690`, with the bank code, the currency, the account type and the account."
+      ],
+      "masking": [
+        "An IBAN, compact or printed in groups of four, goes through the Delphix IBAN algorithm: the account is masked and the two check digits are recomputed, so the IBAN stays valid; the bank code stays. Any other account number is mapped digit by digit."
+      ]
+    },
+    "GT_L1_TARJETA": {
+      "title": "Payment card",
+      "what": [
+        "Credit and debit card numbers, recognized by the Luhn algorithm."
+      ],
+      "masking": [
+        "Credit Card, which comes with Delphix: another number that passes the Luhn check, keeping the first six digits — the issuer, not the holder. Only values shaped like a card reach it; the others pass unchanged instead of failing the row."
+      ]
+    },
+    "GT_L1_IP": {
+      "title": "IP address",
+      "what": [
+        "IPv4 and IPv6 addresses from access and transaction logs."
+      ],
+      "masking": [
+        "Each IPv4 octet is mapped to 1–254; an IPv6 address is mapped keeping its hexadecimal characters."
+      ]
+    },
+    "GT_L1_DISPOSITIVO": {
+      "title": "Device identifier",
+      "what": [
+        "IMEI, IMSI, ICCID, MAC address, advertising and session identifiers."
+      ],
+      "masking": [
+        "Character by character, with the hexadecimal digits in a group of their own: a MAC stays a MAC."
+      ]
+    },
+    "GT_L1_COOKIE": {
+      "title": "Cookies and tracking identifiers",
+      "what": [
+        "Cookie, web analytics and campaign identifiers: they recognize the same person on every visit."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "GT_L1_PLACA": {
+      "title": "Vehicle plate",
+      "what": [
+        "The plate with the letter of its use — P private, M motorcycle, C commercial, A rental, O official, U urban bus, TC freight, CD diplomatic corps, MI international mission —, three digits and three letters: `P 123BCD`."
+      ],
+      "masking": [
+        "The letter of the use stays; digits become digits and letters become letters, position by position: the plate format stays."
+      ]
+    },
+    "GT_L1_VEHICULO": {
+      "title": "Vehicle",
+      "what": [
+        "The VIN or chassis number, the engine number and the circulation card."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "GT_L1_INMUEBLE": {
+      "title": "Property",
+      "what": [
+        "The finca, folio and libro of the Registro General de la Propiedad and the matrícula fiscal of the municipal cadastre: they lead to the home and the owner."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "GT_L1_CONTRATO": {
+      "title": "Customer and contract numbers",
+      "what": [
+        "Contract, policy, loan, application, member, subscriber, meter, case or administrative file numbers, and customer or employee codes."
+      ],
+      "masking": [
+        "Character by character, keeping length and format. The mapping is deterministic, so joins keep working."
+      ]
+    },
+    "GT_L1_USUARIO": {
+      "title": "User name and social media",
+      "what": [
+        "Login, alias and social media profiles."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "GT_L1_CREDENCIAL": {
+      "title": "Credentials",
+      "what": [
+        "Passwords and their hashes, PINs, security codes and OTPs, CVVs, tokens, API keys, private keys and seed phrases."
+      ],
+      "masking": [
+        "Each character becomes `X`. A credential has no use in a test copy, and a hash masked character by character could still be attacked."
+      ]
+    },
+    "GT_L1_GEOLOCALIZACION": {
+      "title": "Geolocation",
+      "what": [
+        "Latitude and longitude, together or in separate columns, from apps, visits, homes and deliveries."
+      ],
+      "masking": [
+        "The integer part and the first decimal stay — about 11 km — and the other decimals are mapped: the place is generalized, not moved far away."
+      ]
+    },
+    "GT_L1_TEXTO_LIBRE": {
+      "title": "Free text",
+      "what": [
+        "Remarks, complaint descriptions, accounts of events and messages where anything gets written — CUIs, NITs, phone numbers and names included."
+      ],
+      "masking": [
+        "First, a Regex Decompose redacts to `[DATO]` the forms written with spaces — the CUI `1234 56789 0101`, phone numbers, plates and IBANs —, because Free Text Redaction looks at one word at a time. Then Free Text Redaction: CUI and NIT, email, phone numbers, cards, plates, IPs and IBANs become `[DATO]`, and the given names and surnames of the list `[NOMBRE]`. The rest of the text stays."
+      ]
+    },
+    "GT_L2_FECHA_NACIMIENTO": {
+      "title": "Birth date",
+      "what": [
+        "The birth date, as a date, timestamp or text."
+      ],
+      "masking": [
+        "Shifted by up to 60 days either way. Ages and school years change for few people; the date stays plausible and the same birth is shifted the same way in every table."
+      ]
+    },
+    "GT_L2_ANIO_NACIMIENTO": {
+      "title": "Birth year",
+      "what": [
+        "The birth year in a column of its own."
+      ],
+      "masking": [
+        "The decade stays and the last digit is mapped: `1985` becomes a year from 1980 to 1989."
+      ]
+    },
+    "GT_L2_EDAD": {
+      "title": "Age",
+      "what": [
+        "Age in years, also age group or five-year band."
+      ],
+      "masking": [
+        "The tens stay and the units are mapped (37 becomes 30–39). A hundred years or more become 90: rare ages identify."
+      ]
+    },
+    "GT_L2_FECHA_EVENTO": {
+      "title": "Dates of personal events",
+      "what": [
+        "Dates that say something about the person: death, marriage, hiring and leaving a job, retirement, hospitalization, diagnosis, childbirth, arrest, sentence."
+      ],
+      "masking": [
+        "Shifted by up to 30 days either way."
+      ]
+    },
+    "GT_L2_SEXO": {
+      "title": "Sex",
+      "what": [
+        "Sex as the system records it: `F`/`M`, `Femenino`/`Masculino`, `Mujer`/`Hombre`, `H`/`M` or the codes 1 and 2."
+      ],
+      "masking": [
+        "Replaced within its own vocabulary: `F` stays `F` or `M`, `1` stays `1` or `2`."
+      ]
+    },
+    "GT_L2_MUNICIPIO": {
+      "title": "Municipio",
+      "what": [
+        "The municipio of residence, birth or care, by name — alone or with the departamento, `San José - Petén` —, as systems write it: with or without accents, in capitals, with the short name (`Nebaj`, `Comalapa`) or the long one (`Santa María Nebaj`, `San Juan Comalapa`)."
+      ],
+      "masking": [
+        "A municipio with fewer than 20,000 inhabitants becomes the nearest municipio of its departamento with at least 20,000. The larger ones and the 22 departamentos stay. See *Where people live*."
+      ]
+    },
+    "GT_L2_CODIGO_MUNICIPIO": {
+      "title": "Municipio code",
+      "what": [
+        "The code of the Instituto Nacional de Estadística: two digits for the departamento and two for the municipio, from `0101` to `2217`. They are the same four digits that close the CUI."
+      ],
+      "masking": [
+        "The same generalization as the name: the code of a small municipio becomes that of the municipio that replaces its name. The two still match — and match the end of the masked CUI too."
+      ]
+    },
+    "GT_L2_LUGAR_POBLADO": {
+      "title": "Aldea, caserío and populated place",
+      "what": [
+        "The aldea, caserío, cantón, paraje or finca of a rural address: communities of a few hundred people, and the address of much of the country."
+      ],
+      "masking": [
+        "Replaced by `Área rural`."
+      ]
+    },
+    "GT_L2_COLONIA": {
+      "title": "Colonia, zona and barrio",
+      "what": [
+        "The colonia, residential development, condominium, lotificación or barrio of residence."
+      ],
+      "masking": [
+        "Replaced by a colonia, zona or barrio name common in Guatemala, unrelated to the original."
+      ]
+    },
+    "GT_L2_CODIGO_POSTAL": {
+      "title": "Postal code",
+      "what": [
+        "The five-digit postal code: the first two digits are the departamento."
+      ],
+      "masking": [
+        "The first two digits stay and the other three become `001`: `01010` becomes `01001`."
+      ]
+    },
+    "GT_L2_ESTADO_CIVIL": {
+      "title": "Marital status",
+      "what": [
+        "Single, married, in a union — the de facto union the Civil Code recognizes —, separated, divorced or widowed, in words or as a code."
+      ],
+      "masking": [
+        "Replaced by another marital status from the list; a code stays a code. The *family situation* as such has its own data class among the sensitive data."
+      ]
+    },
+    "GT_L2_NACIONALIDAD": {
+      "title": "Nationality",
+      "what": [
+        "Nationality and country of origin. It is not sensitive data in article 9.2, but in a mostly Guatemalan database a foreign nationality narrows the crowd very quickly."
+      ],
+      "masking": [
+        "Replaced by a nationality from the list: the Guatemalan one and the largest foreign communities in the country."
+      ]
+    },
+    "GT_L2_OCUPACION": {
+      "title": "Occupation",
+      "what": [
+        "Occupation, profession or trade, in words or by the code of the occupational classification. A rare occupation in a small municipio identifies."
+      ],
+      "masking": [
+        "A text is replaced by a common occupation; a code is mapped digit by digit."
+      ]
+    },
+    "GT_L2_EMPLEADOR": {
+      "title": "Employer",
+      "what": [
+        "The name of the company or institution where the person works."
+      ],
+      "masking": [
+        "Replaced by a fictitious company."
+      ]
+    },
+    "GT_L2_ESCOLARIDAD": {
+      "title": "Education",
+      "what": [
+        "The level of education reached — from none to doctorate, with the Guatemalan levels of primaria, básico and diversificado —, in words or as a code."
+      ],
+      "masking": [
+        "Replaced by another level from the list; a code stays a code."
+      ]
+    },
+    "GT_L2_CENTRO_EDUCATIVO": {
+      "title": "School",
+      "what": [
+        "The school, institute, colegio or university, by name or by the Ministry of Education's establishment code."
+      ],
+      "masking": [
+        "Replaced by a fictitious school."
+      ]
+    },
+    "GT_L2_PERSONAS_A_CARGO": {
+      "title": "Dependants and children",
+      "what": [
+        "Number of dependants, children or household members."
+      ],
+      "masking": [
+        "Values from 0 to 5 stay; above 5 they become 5. Very large households are rare, and a rare count identifies."
+      ]
+    },
+    "GT_L3_PUEBLO": {
+      "title": "Pueblo",
+      "what": [
+        "Self-identification as Maya, Garífuna, Xinka, Afro-descendant, Creole or Afromestizo, or Ladino, as the 2018 census asked it; in words, as a code or as a flag. It is the *racial and ethnic origin* of article 9.2."
+      ],
+      "masking": [
+        "A flag stays a flag, a code is replaced by another code and any other value by a category from the list."
+      ]
+    },
+    "GT_L3_COMUNIDAD_LINGUISTICA": {
+      "title": "Linguistic community and language",
+      "what": [
+        "The mother tongue or linguistic community: one of the 22 Mayan ones — K’iche’, Q’eqchi’, Kaqchikel, Mam, Q’anjob’al… —, Garífuna, Xinka or Spanish. Several are spoken in a handful of municipios, so the language points at a region."
+      ],
+      "masking": [
+        "Replaced by a language from the list; a flag stays a flag."
+      ]
+    },
+    "GT_L3_IDEOLOGIA_POLITICA": {
+      "title": "Political ideology",
+      "what": [
+        "Ideology, leaning, sympathy and voting intention, from surveys and records. Article 9.2 names *political ideologies and opinions*."
+      ],
+      "masking": [
+        "Replaced by a position from the list."
+      ]
+    },
+    "GT_L3_AFILIACION_PARTIDARIA": {
+      "title": "Party affiliation",
+      "what": [
+        "The political party the person belongs to. The Constitution **forbids registers and files of political affiliation**, except those of the electoral authorities and of the parties themselves (art. 31): outside them, the column should not exist."
+      ],
+      "masking": [
+        "Replaced by another party from the list; a flag stays a flag."
+      ]
+    },
+    "GT_L3_RELIGION": {
+      "title": "Religion",
+      "what": [
+        "The religion, church or congregation the person belongs to."
+      ],
+      "masking": [
+        "A flag stays a flag and any other value is replaced by a religion from the list."
+      ]
+    },
+    "GT_L3_CONVICCION_MORAL": {
+      "title": "Moral convictions",
+      "what": [
+        "The *moral characteristics* and convictions that article 9.2 names beside the religious ones: conscientious objection, refusal of treatments, membership of lodges."
+      ],
+      "masking": [
+        "The values share no vocabulary: they are suppressed to `Sin información`. Flags and codes keep their form."
+      ]
+    },
+    "GT_L3_AFILIACION_SINDICAL": {
+      "title": "Trade union membership",
+      "what": [
+        "The union, being unionized and the union dues deducted from the payroll. It is not on the list of article 9.2, but the bills name it and its misuse discriminates."
+      ],
+      "masking": [
+        "A flag stays a flag; any other value becomes `Sin información`."
+      ]
+    },
+    "GT_L3_MEDIDA_CORPORAL": {
+      "title": "Height and weight",
+      "what": [
+        "Height and weight: the *physical characteristics* of article 9.2."
+      ],
+      "masking": [
+        "The first figure and the unit stay and the others are mapped: `1.65 m` stays a height of one metre and something, `68 kg` a weight of 60 to 69 kilos."
+      ]
+    },
+    "GT_L3_RASGOS_FISICOS": {
+      "title": "Physical features",
+      "what": [
+        "Distinguishing marks, scars, tattoos, eye, skin and hair colour."
+      ],
+      "masking": [
+        "The values share no vocabulary: they are suppressed to `Sin información`. Flags and codes keep their form."
+      ]
+    },
+    "GT_L3_BIOMETRICO": {
+      "title": "Biometric data",
+      "what": [
+        "Fingerprint templates — the DPI carries its holder's —, face, iris, voice and digitized signature."
+      ],
+      "masking": [
+        "Each character becomes `X`. A masked template authenticates no one."
+      ]
+    },
+    "GT_L3_GENETICO": {
+      "title": "Genetic data",
+      "what": [
+        "Results of genetic and DNA tests, paternity tests, genetic profiles, mutations, karyotype and newborn screening."
+      ],
+      "masking": [
+        "Each character becomes `X`."
+      ]
+    },
+    "GT_L3_ORIENTACION_SEXUAL": {
+      "title": "Sexual preference",
+      "what": [
+        "Self-declared sexual orientation or preference, in health and diversity records."
+      ],
+      "masking": [
+        "Replaced by a category from the list."
+      ]
+    },
+    "GT_L3_VIDA_SEXUAL": {
+      "title": "Sex life",
+      "what": [
+        "Sexual activity and behaviour, number of partners, sexual debut."
+      ],
+      "masking": [
+        "A flag stays a flag; any other value becomes `Sin información`."
+      ]
+    },
+    "GT_L3_IDENTIDAD_GENERO": {
+      "title": "Gender identity",
+      "what": [
+        "Self-declared gender identity. The law does not name it, but it falls squarely within the *physical or moral characteristics* and the *intimate matters of a similar nature* of article 9.2."
+      ],
+      "masking": [
+        "Replaced by a category from the list."
+      ]
+    },
+    "GT_L3_SITUACION_FAMILIAR": {
+      "title": "Moral and family situation",
+      "what": [
+        "The *moral and family situation* that article 9.2 names among sensitive data: family make-up and ties, who the person lives with, children born outside marriage, child support, character references."
+      ],
+      "masking": [
+        "A flag stays a flag; any other value becomes `Sin información`. Marital status — single, married — has its own data class among the quasi-identifiers."
+      ]
+    },
+    "GT_L3_HABITOS": {
+      "title": "Personal habits",
+      "what": [
+        "The *personal habits* of article 9.2: consumption, lifestyle and browsing habits, preferences, interests and purchase or search history — the profile a company builds of its customer."
+      ],
+      "masking": [
+        "A flag stays a flag; any other value becomes `Sin información`."
+      ]
+    },
+    "GT_L3_VICTIMA": {
+      "title": "Victims of violence",
+      "what": [
+        "Being a victim of violence against women, domestic or sexual violence, trafficking, or the internal armed conflict, the kind of violence and the protective measures. The Ley contra el Femicidio (Decreto 22-2008), the Ley contra la Violencia Sexual, Explotación y Trata de Personas (Decreto 9-2009) and the domestic violence law (Decreto 97-96) protect the identity of the victim."
+      ],
+      "masking": [
+        "A flag stays a flag; any other value becomes `Sin información`."
+      ]
+    },
+    "GT_SALUD_IDENTIFICADOR": {
+      "title": "Health identifiers",
+      "what": [
+        "Clinical record, admission, encounter, consultation, prescription and sick-leave certificate numbers."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "GT_SALUD_COBERTURA": {
+      "title": "Health coverage",
+      "what": [
+        "The IGSS, the public network of the Ministry of Health, Sanidad Militar, private insurance or the company clinic, by name or by code. Who pays for care says a lot about a person."
+      ],
+      "masking": [
+        "A name is replaced by another coverage from the list; a code is mapped digit by digit; a flag stays a flag."
+      ]
+    },
+    "GT_SALUD_DIAGNOSTICO": {
+      "title": "Diagnosis and ICD-10",
+      "what": [
+        "Diagnoses in words or by ICD-10 code, with a dot (`F33.1`) or without (`F331`); causes of death, of sick leave and of hospitalization, history and allergies."
+      ],
+      "masking": [
+        "An ICD-10 code becomes another common code in the same format, and a text a common diagnosis: an HIV or mental disorder diagnosis does not survive as a category."
+      ]
+    },
+    "GT_SALUD_PROCEDIMIENTO": {
+      "title": "Procedures",
+      "what": [
+        "Procedures, tests and surgeries, in words or by code. A viral load or a pregnancy test gives the diagnosis away."
+      ],
+      "masking": [
+        "A code is mapped digit by digit; a text is replaced by a common procedure."
+      ]
+    },
+    "GT_SALUD_MEDICAMENTO": {
+      "title": "Medicines",
+      "what": [
+        "Medicines prescribed or dispensed, by name or by active ingredient. An antiretroviral, an antipsychotic or a contraceptive gives a diagnosis away."
+      ],
+      "masking": [
+        "Replaced by a common medicine from the list; a flag stays a flag."
+      ]
+    },
+    "GT_SALUD_TEXTO_CLINICO": {
+      "title": "Clinical text",
+      "what": [
+        "Medical history, present illness, progress notes, physical examination, plan, discharge summary and nursing notes."
+      ],
+      "masking": [
+        "The same treatment as free text: documents, contacts and names from the list are redacted, also when the CUI or the phone number is written with spaces. The clinical content stays — if it must not be in the copy, suppress the column."
+      ]
+    },
+    "GT_SALUD_RESULTADO_EXAMEN": {
+      "title": "Test results",
+      "what": [
+        "Laboratory and test results — glucose, pregnancy, toxicology, blood alcohol —, also as numeric values."
+      ],
+      "masking": [
+        "Character by character, keeping the format: a number stays a number."
+      ]
+    },
+    "GT_SALUD_VIH": {
+      "title": "HIV and sexually transmitted infections",
+      "what": [
+        "Serological status, viral load and antiretroviral treatment, hepatitis, tuberculosis and sexually transmitted infections. The Ley General para el Combate del VIH y del SIDA (Decreto 27-2000) requires their confidentiality."
+      ],
+      "masking": [
+        "A flag stays a flag; any other value becomes `Sin información`."
+      ]
+    },
+    "GT_SALUD_GRUPO_SANGUINEO": {
+      "title": "Blood group and Rh",
+      "what": [
+        "Blood group and Rh factor."
+      ],
+      "masking": [
+        "BloodType SL, which comes with Delphix: replaced by another blood group."
+      ]
+    },
+    "GT_SALUD_DISCAPACIDAD": {
+      "title": "Disability",
+      "what": [
+        "Disability status and type, and registration with CONADI, under the Ley de Atención a las Personas con Discapacidad (Decreto 135-96)."
+      ],
+      "masking": [
+        "A flag stays a flag and any other value is replaced by a category from the list."
+      ]
+    },
+    "GT_SALUD_OCUPACIONAL": {
+      "title": "Occupational health",
+      "what": [
+        "The fitness assessment of occupational medical exams, work accidents, IGSS sick leave and absenteeism."
+      ],
+      "masking": [
+        "An assessment is replaced by another from the list — fit, unfit —; a flag stays a flag; the diagnosis falls in its own data class."
+      ]
+    },
+    "GT_SALUD_REPRODUCTIVA": {
+      "title": "Sexual and reproductive health",
+      "what": [
+        "Pregnancy, date of last menstrual period, prenatal care, childbirth, family planning, fertility."
+      ],
+      "masking": [
+        "Flags keep their form; any other value becomes `Sin información`."
+      ]
+    },
+    "GT_SALUD_MENTAL": {
+      "title": "Mental health",
+      "what": [
+        "Mental disorders, psychiatric or psychological care, suicide attempts and substance use. Article 9.2 names **physical or mental** states of health."
+      ],
+      "masking": [
+        "Flags keep their form; any other value becomes `Sin información`."
+      ]
+    },
+    "GT_FIN_HISTORIAL_CREDITICIO": {
+      "title": "Credit history",
+      "what": [
+        "The credit bureau report, the score, days past due, the status of the obligation and debt collection proceedings."
+      ],
+      "masking": [
+        "A score gets other digits of the same length; a flag stays a flag; a status is replaced by another from the list."
+      ]
+    },
+    "GT_FIN_DEUDA": {
+      "title": "Debts",
+      "what": [
+        "Loan and portfolio balances, overdue amounts, instalments, amounts disbursed and limits."
+      ],
+      "masking": [
+        "Masked by CM Numeric, which comes with Delphix: each digit becomes another, and the amount keeps its number of digits, its sign and its decimals — the same order of magnitude, unrelated to the real value."
+      ]
+    },
+    "GT_FIN_INGRESOS": {
+      "title": "Income and salary",
+      "what": [
+        "Salary, monthly or household income, fees, the bonificación incentivo and the salary subject to IGSS contributions."
+      ],
+      "masking": [
+        "Masked by CM Numeric, which comes with Delphix: each digit becomes another, and the amount keeps its number of digits, its sign and its decimals — the same order of magnitude, unrelated to the real value."
+      ]
+    },
+    "GT_FIN_PATRIMONIO": {
+      "title": "Assets",
+      "what": [
+        "Net worth, assets, appraisals, account balances and term deposits."
+      ],
+      "masking": [
+        "Masked by CM Numeric, which comes with Delphix: each digit becomes another, and the amount keeps its number of digits, its sign and its decimals — the same order of magnitude, unrelated to the real value."
+      ]
+    },
+    "GT_FIN_PENSION": {
+      "title": "Pension and benefits",
+      "what": [
+        "The amount of the IGSS or Clases Pasivas pension, of the benefit, and child support."
+      ],
+      "masking": [
+        "Masked by CM Numeric, which comes with Delphix: each digit becomes another, and the amount keeps its number of digits, its sign and its decimals — the same order of magnitude, unrelated to the real value."
+      ]
+    },
+    "GT_FIN_REMESAS": {
+      "title": "Remittances",
+      "what": [
+        "The amount and frequency of family remittances and being a recipient. Remittances are about a fifth of the Guatemalan economy, and the data tells who emigrated and who supports the family from abroad."
+      ],
+      "masking": [
+        "Masked by CM Numeric, which comes with Delphix: each digit becomes another, and the amount keeps its number of digits, its sign and its decimals — the same order of magnitude, unrelated to the real value."
+      ]
+    },
+    "GT_FIN_TRIBUTARIO": {
+      "title": "Tax data",
+      "what": [
+        "Taxes paid or withheld — ISR, IVA, IUSI —, taxable income, profits, losses and costs. Article 24 of the Constitution makes it **punishable to reveal them**."
+      ],
+      "masking": [
+        "Masked by CM Numeric, which comes with Delphix: each digit becomes another, and the amount keeps its number of digits, its sign and its decimals — the same order of magnitude, unrelated to the real value."
+      ]
+    },
+    "GT_FIN_PROGRAMA_SOCIAL": {
+      "title": "Social programmes",
+      "what": [
+        "The transfers of the Ministry of Social Development — Bono Social, Bolsa Social, Beca Social —, the old-age contribution and other programmes, often as a flag."
+      ],
+      "masking": [
+        "A flag stays a flag and any other value is replaced by a programme from the list."
+      ]
+    },
+    "GT_FIN_VIVIENDA": {
+      "title": "Housing tenure",
+      "what": [
+        "Housing tenure: owned outright or being paid for, rented, lent, occupied de facto."
+      ],
+      "masking": [
+        "Replaced by another tenure from the list."
+      ]
+    },
+    "GT_PENAL_ANTECEDENTES": {
+      "title": "Criminal and police records",
+      "what": [
+        "The certificate of criminal records of the Organismo Judicial and that of police records of the Policía Nacional Civil, the type of offence, the procedural status, being in custody and arrest warrants."
+      ],
+      "masking": [
+        "Replaced by a generic status from the list — no records, convicted, acquitted —, whatever the outcome; a flag stays a flag."
+      ]
+    },
+    "GT_PENAL_EXPEDIENTE": {
+      "title": "Prosecution or court file",
+      "what": [
+        "The number with which the Ministerio Público and the courts identify a case: the prosecutor's office or the court, the year and a sequence number, `MP001-2024-12345` or `01079-2019-00123`."
+      ],
+      "masking": [
+        "The sequence number is mapped digit by digit; the office or court and the year stay. Other numbers are masked character by character."
+      ]
+    }
+  },
+  "closing": [
+    {
+      "title": "The CUI and NIT check digits",
+      "body": [
+        "The **CUI** has its check digit in the ninth position: the sum of the first eight digits weighted 2, 3, 4 … 9 from the left, modulus 11. The digit **is the remainder**, and a remainder of 10 is never issued: no CUI has those eight digits.",
+        {
+          "list": [
+            "The Delphix Check Digit algorithm writes *eleven minus the remainder*. With the **complementary weights** — 9, 8, 7 … 2, eleven minus each weight — the remainder is inverted and what Check Digit writes is the true remainder.",
+            "What Check Digit cannot do is avoid the remainder 10. The policy **walks the cycle**: a first Check Digit maps the eight digits and writes a flag that is 1 exactly when the remainder is 10; while the flag is up, the same digit mapping is applied again to the masked body and the flag is recomputed. Since the mapping is a bijection of eight-digit bodies, walking its cycle until a valid remainder is a bijection of the valid bodies: **two CUIs never collide**. Five rounds leave about one body in two million unresolved.",
+            "The last four digits — departamento and municipio of registration — go through the municipio table: that of a small municipio is generalized, just as in the municipio column."
+          ]
+        },
+        "The **NIT** has weights 2, 3, 4 … from the right, modulus 11, and the digit is eleven minus the remainder: 0 when that is eleven and **K** when it is ten. Check Digit writes both as 0. An **auxiliary Check Digit with doubled weights** tells them apart — doubling keeps the remainder 0 at 0 and turns 1 into 2, so the auxiliary writes zero in the first case and nine in the second — and a Regex Decompose writes 0 or K and drops the auxiliary. The weights depend on the length, so each length from two to eleven digits has its own pair of Check Digits; the steps around them are shared. The body keeps its length: its first digit never becomes a zero."
+      ]
+    },
+    {
+      "title": "Where people live: municipios and postal code",
+      "body": [
+        "With the population the INE projects for 2024 from the XII Population and VII Housing Census (2018) and the location of each municipal seat, the policy knows the size, the departamento and the position of the 340 municipios.",
+        {
+          "list": [
+            "A **municipio** with fewer than 20,000 inhabitants becomes the nearest municipio of its **departamento** with at least 20,000. That is 97 of 340, with 1.2 million inhabitants. Santa María Visitación becomes Santa Catarina Ixtahuacán; Santa Catarina Barahona, Pastores.",
+            "The **22 departamentos** stay: the smallest is far above the threshold.",
+            "Distance is measured between the municipal seats, in a straight line.",
+            "Some names repeat — San José, San Andrés, Santa Bárbara, San Miguel. A name is generalized only when every municipio bearing it is small, and then it follows the largest of them. With the departamento (`San José - Petén`, `San José (Escuintla)`) the same rule applies within the departamento.",
+            "Names are recognized as systems write them: with or without accents, in capitals, and with the short or the long name — `Nebaj` and `Santa María Nebaj`, `Comalapa` and `San Juan Comalapa`, `Antigua Guatemala` and `La Antigua Guatemala`.",
+            "The **INE codes** follow the same table, and a person's name and code still match — and match the last four digits of their CUI too.",
+            "The **aldea** and the **caserío** become `Área rural`, the **colonia** is replaced by another and the **postal code** keeps only the departamento."
+          ]
+        },
+        "Names of municipios that are also given names or surnames, and those of departamentos, are left out of the detection list, so that a column of surnames is not taken for municipios."
+      ]
+    },
+    {
+      "title": "Limits",
+      "body": [
+        {
+          "list": [
+            "**Binary columns** — photos of the DPI, fingerprints, validation selfies, PDFs of clinical records in BLOBs — cannot be masked by these algorithms. Inventory them and report them as residual risk.",
+            "**Every NIT is masked**, a company's too: the shape does not tell a natural person from a legal one. If invoices to companies must keep the real NIT, separate those rows with Multi-Column Condition.",
+            "**`CF` stays**: consumidor final identifies no one.",
+            "**A check digit in a column of its own** is not recomputed: it is masked and no longer matches the masked CUI or NIT.",
+            "**The departamento of the CUI, the bank code and the first digit of the phone number stay.**",
+            "**Unconfirmed formats** — the cédula de vecindad, the passport, the court file and the university card are masked character by character or in parts, so a format other than the expected one is still masked, but with less structure.",
+            "**Data Cleansing lets through what it does not know**: a municipio written in a way the table does not have — abbreviated, misspelled — passes unchanged.",
+            "**Free text** is redacted word by word after removing the spaced forms the policy knows; other data written with spaces is not found, and a name that is also a common word (`Rosa`, `Cruz`, `Paz`) is redacted wherever it appears.",
+            "**Children and adolescents** — the birth date moves by at most 60 days, so few people cross the age of 13 or 18, but some do. Where it matters, split the rule by age group with Multi-Column Condition.",
+            "**Addresses** are replaced as a whole line. Avenida, colonia, municipio and postal code in separate columns are masked independently and no longer form a coherent address.",
+            "**The engine key** links the masked values back to production for whoever has both: the result is **pseudonymized** data, not dissociated in the sense of article 32.1, and it is still personal data. Keep the key separate and protected."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Verification",
+      "body": [
+        "Before publication, the policy was checked outside Delphix:",
+        {
+          "list": [
+            "The CUI check-digit rule was checked against CUIs published as examples, and the NIT rule against numbers published as valid, with and without `K`.",
+            "Every classifier configuration was reviewed against what Delphix accepts.",
+            "Discovery was simulated on 159 columns with the whole policy at its assignment threshold — well named, badly named and 31 columns that are not personal data —, again with the values padded with spaces and zeros as `CHAR` columns store them, and once more with only the classifiers of the essential pack.",
+            "The table that generalizes municipios was audited for all 340: by name, by name with the departamento and by code.",
+            "The algorithms, run with the Delphix algorithm plugin, masked each data class's sample values and placeholders such as `N/A`, checking every output against its vocabulary; 5,000 CUIs for validity, collisions and writing with or without spaces, and 4,600 distinct NITs of two to eleven digits for validity and collisions, with and without `K`. Every algorithm also masked its own sample value."
+          ]
+        },
+        "Every column was assigned as expected and every value was masked as expected. Before using the policy on real data, run a discovery job and a masking job on a representative copy."
+      ]
+    },
+    {
+      "title": "Sources",
+      "body": [
+        {
+          "list": [
+            "Ley de Acceso a la Información Pública, Decreto 57-2008 of the Congress of the Republic. Political Constitution of the Republic of Guatemala, articles 22, 24, 31 and 90. Criminal Code, Decreto 17-73, articles 274 \"A\" to 274 \"G\". Bills 6464 and 6572 (personal data protection).",
+            "Ley del Registro Nacional de las Personas, Decreto 90-2005. Ley de Bancos y Grupos Financieros, Decreto 19-2002. Ley General para el Combate del VIH y del SIDA, Decreto 27-2000. Ley de Atención a las Personas con Discapacidad, Decreto 135-96. Ley contra el Femicidio y Otras Formas de Violencia contra la Mujer, Decreto 22-2008. Ley contra la Violencia Sexual, Explotación y Trata de Personas, Decreto 9-2009. Ley para Prevenir, Sancionar y Erradicar la Violencia Intrafamiliar, Decreto 97-96.",
+            "Superintendencia de Administración Tributaria: the NIT and its check digit; acceptance of the CUI as the NIT of a natural person.",
+            "Instituto Nacional de Estadística: XII National Population and VII Housing Census 2018 and population projections by municipio for 2024 (subnational boundaries and population dataset published on HDX).",
+            "Superintendencia de Bancos: structure of the Guatemalan IBAN. Departamento de Tránsito of the Policía Nacional Civil and SAT: plate classes."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -15,7 +15,7 @@ executar um masking job.
 Cobre também a descoberta de dado sensível: as **classes de dados** a que uma coluna pode pertencer, os
 **classifiers** que decidem isso — cada um testável contra uma coluna que você descreve — e as
 **políticas de descoberta** que um job de descoberta roda. Políticas de descoberta prontas para as leis de proteção de
-dados do **Chile, México, Panamá, Belize, Brasil, Colômbia, Argentina, El Salvador, Peru, Equador, Uruguai, Costa Rica, Espanha e Jamaica** vêm com a ferramenta, cada uma carregada com um clique
+dados do **Chile, México, Panamá, Belize, Brasil, Colômbia, Argentina, El Salvador, Peru, Equador, Uruguai, Costa Rica, Espanha, Jamaica, Reino Unido, Portugal e Guatemala** vêm com a ferramenta, cada uma carregada com um clique
 e documentada em PDF.
 
 > **A nomenclatura segue a da Delphix, e a do Data Control Tower.** Um **framework** é uma técnica
@@ -464,7 +464,7 @@ A lista é agrupada por região — América do Norte, América Central, Caribe,
 e estreitada por uma caixa de filtro (país, lei, número; acentos são ignorados), pelos botões de
 região e por *Só as carregadas aqui*.
 
-**Baixadas quando usadas.** A instalação não traz os arquivos das políticas: são dezesseis, cada
+**Baixadas quando usadas.** A instalação não traz os arquivos das políticas: são dezessete, cada
 uma com dezenas de megabytes, e você vai usar uma ou duas. A lista vem de um catálogo pequeno, e os
 arquivos de uma política descem da release instalada no GitHub — um zip, `preset-<id>.zip` — na
 primeira vez que ela é carregada (0,3 a 4 MB); cada PDF da documentação desce quando é aberto, um
@@ -486,7 +486,7 @@ da importação, e o que o Delphix se recusar a apagar — porque algo mais o us
 disso. Cada passo vai para `import-<data>.log` ao lado do script; segredos, nunca. Rodar de novo
 retoma de onde parou.
 
-Hoje são dezesseis, uma por país, todas com limiar de 60. Os números abaixo são do pacote
+Hoje são dezessete, uma por país, todas com limiar de 60. Os números abaixo são do pacote
 estendido; cada pacote essencial tem de 11 a 14 classes de dados:
 
 | Política de descoberta | Lei | Classes de dados | Classifiers | Algoritmos | Documentação |
@@ -507,6 +507,7 @@ estendido; cada pacote essencial tem de 11 a 14 classes de dados:
 | [Jamaica](presets/jamaica-dpa-2020/) | Data Protection Act, 2020 | 74 | 129 | 83 | [pt-BR](presets/jamaica-dpa-2020/doc.pt-BR.pdf) · [en](presets/jamaica-dpa-2020/doc.en.pdf) · [es](presets/jamaica-dpa-2020/doc.es.pdf) |
 | [Reino Unido](presets/uk-gdpr-dpa-2018/) | UK GDPR + DPA 2018 | 73 | 130 | 105 | [pt-BR](presets/uk-gdpr-dpa-2018/doc.pt-BR.pdf) · [en](presets/uk-gdpr-dpa-2018/doc.en.pdf) · [es](presets/uk-gdpr-dpa-2018/doc.es.pdf) |
 | [Portugal](presets/portugal-lei-58-2019/) | RGPD + Lei 58/2019 | 87 | 155 | 299 | [pt-BR](presets/portugal-lei-58-2019/doc.pt-BR.pdf) · [en](presets/portugal-lei-58-2019/doc.en.pdf) · [es](presets/portugal-lei-58-2019/doc.es.pdf) |
+| [Guatemala](presets/guatemala-decreto-57-2008/) | LAIP (Decreto 57-2008) | 88 | 149 | 150 | [pt-BR](presets/guatemala-decreto-57-2008/doc.pt-BR.pdf) · [en](presets/guatemala-decreto-57-2008/doc.en.pdf) · [es](presets/guatemala-decreto-57-2008/doc.es.pdf) |
 
 A descoberta não depende só do nome da coluna. Bancos de dados completam os valores — uma coluna CHAR
 os preenche com espaços, um código guardado como texto muitas vezes vem com zeros à esquerda — e a
@@ -518,7 +519,7 @@ e-mails, telefones, cartões, lugares, nomes.
 
 Cada uma agrupa as classes de dados em identificadores diretos, quase-identificadores e os dados sensíveis
 que a sua lei nomeia, e mascara os identificadores nacionais com dígito verificador válido onde o
-número tem um — o RUT do Chile, o CURP e o RFC do México, o RUC de pessoa natural no Panamá, o CPF, o CNPJ (inclusive o alfanumérico), o PIS, o título de eleitor e o CNS no Brasil, o NIT na Colômbia, o CUIT, o CUIL, o CBU e o CVU na Argentina, o DUI e o NIT em El Salvador, o DNI e o RUC no Peru, a cédula e o RUC no Equador, a cédula de identidad e o RUT no Uruguai, e os dois dígitos de controle do IBAN costarriquenho — o único número da Costa Rica que tem algum —, e na Espanha a letra do DNI e do NIE, o número da Seguridad Social, os dígitos da conta e do IBAN, a referencia catastral e o CUPS. O
+número tem um — o RUT do Chile, o CURP e o RFC do México, o RUC de pessoa natural no Panamá, o CPF, o CNPJ (inclusive o alfanumérico), o PIS, o título de eleitor e o CNS no Brasil, o NIT na Colômbia, o CUIT, o CUIL, o CBU e o CVU na Argentina, o DUI e o NIT em El Salvador, o CUI e o NIT na Guatemala, o DNI e o RUC no Peru, a cédula e o RUC no Equador, a cédula de identidad e o RUT no Uruguai, e os dois dígitos de controle do IBAN costarriquenho — o único número da Costa Rica que tem algum —, e na Espanha a letra do DNI e do NIE, o número da Seguridad Social, os dígitos da conta e do IBAN, a referencia catastral e o CUPS. O
 README de cada pasta explica o desenho e os limites; o PDF lista cada classe de dados, classifier,
 algoritmo e arquivo, com exemplos mascarados.
 

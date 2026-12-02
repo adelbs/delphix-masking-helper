@@ -1,0 +1,1087 @@
+{
+  "title": "Guatemala — Ley de Acceso a la Información Pública (Decreto 57-2008)",
+  "subtitle": "Descubrimiento y enmascaramiento de datos personales guatemaltecos: CUI y NIT con dígito verificador válido, cuasi-identificadores, los datos sensibles del artículo 9.2, datos de salud, datos financieros y tributarios y antecedentes penales.",
+  "sections": [
+    {
+      "title": "Acerca de esta política de descubrimiento",
+      "body": [
+        "Esta política de descubrimiento encuentra los datos personales de una base de datos guatemalteca y los enmascara, para que una copia no productiva — de pruebas, desarrollo, capacitación o análisis — deje de identificar a alguien.",
+        "Enmascarar solo nombres y CUI no alcanza: una fecha de nacimiento, un sexo y un municipio pequeño ya apuntan a una persona. La política trabaja en las capas donde está el riesgo:",
+        {
+          "list": [
+            "**Identificadores directos** — CUI del DPI, NIT, cédula de vecindad, documentos de extranjeros, pasaporte, partidas del RENAP, afiliación al IGSS, licencia de conducir, número de colegiado, código de estudiante, nombres, contacto, dirección, cuentas e IBAN, tarjetas, dispositivos, cookies, placas, inmuebles, texto libre.",
+            "**Cuasi-identificadores** — fecha de nacimiento, edad, sexo, municipio y su código, aldea o caserío, colonia, código postal, estado civil, nacionalidad, ocupación, patrono, escolaridad.",
+            "**Datos sensibles** — los del artículo 9.2: características físicas y morales, **hábitos personales**, origen racial y étnico — el **pueblo** y la **comunidad lingüística** —, ideologías y opiniones políticas, creencias religiosas, preferencia y vida sexual y **situación moral y familiar**; más los datos biométricos y genéticos, la afiliación sindical y la condición de víctima de violencia.",
+            "**Datos de salud** — los *estados de salud físicos o psíquicos* del artículo 9.2, en un grupo propio: expediente clínico, cobertura, CIE-10, procedimientos, medicamentos, VIH, grupo sanguíneo, discapacidad, salud ocupacional, reproductiva y mental.",
+            "**Datos financieros y tributarios** — el historial crediticio, las deudas, ingresos, patrimonio, pensiones, **remesas**, los montos tributarios que el artículo 24 de la Constitución protege, los programas sociales y la tenencia de la vivienda.",
+            "**Antecedentes penales** — antecedentes penales y policiacos, situación procesal y números de expediente fiscal o judicial."
+          ]
+        },
+        "En Data Control Tower, la política es una política de descubrimiento con sus classifiers, las clases de datos por las que votan, los algoritmos que esas clases de datos nombran — y los algoritmos en los que esos se apoyan — y los archivos de lookup que leen. Los apéndices listan cada uno con su configuración completa.",
+        "El umbral de asignación es 60%. Un nombre de columna inequívoco lo alcanza por sí solo; uno ambiguo — `NOMBRE`, `DOCUMENTO`, `EXPEDIENTE`, `CODIGO` — necesita que los valores concuerden. Una columna de nombre sin sentido (`CAMPO1`, `OBS`) igual se encuentra cuando los valores tienen formato o vocabulario reconocible: un CUI, un NIT con su guion, un teléfono de ocho dígitos, una dirección con avenida y zona, una placa, un municipio.",
+        "Los nombres de columna se reconocen en español, en las abreviaturas de los sistemas guatemaltecos (`NO_DPI`, `CUI`, `FEC_NAC`, `COD_MUNI`, `NIT`, `AFILIACION_IGSS`, `NO_COLEGIADO`) y en inglés.",
+        {
+          "tip": "Antes de enmascarar, inventaríe las columnas binarias (BLOB, imágenes, PDF). Los procesos de alta suelen guardar la foto del DPI — con la huella, la firma y el código de barras — y una selfie de validación. Reporte esas columnas como riesgo residual."
+        }
+      ]
+    },
+    {
+      "title": "Guatemala no tiene ley de protección de datos: la LAIP",
+      "body": [
+        "Guatemala no tiene, a diciembre de 2026, una ley general de protección de datos personales. Varias iniciativas se han presentado al Congreso — las más recientes, las **iniciativas 6464 y 6572** — sin llegar a aprobarse. La norma que define y protege los datos personales es la **Ley de Acceso a la Información Pública** (Decreto 57-2008 del Congreso, vigente desde abril de 2009), cuyo capítulo de *hábeas data* rige el tratamiento de datos personales por los sujetos obligados: los organismos del Estado, las municipalidades, las entidades autónomas y descentralizadas y quienes administran fondos públicos. La supervisa el **Procurador de los Derechos Humanos**.",
+        "Para una empresa privada que no administra fondos públicos, la LAIP no es obligatoria; sigue siendo la referencia más cercana que tiene el país — es la que define qué es un dato personal y qué es un dato sensible — y la Constitución y el Código Penal se aplican a todos. Esta política toma la LAIP como base y suma lo que esas otras normas protegen.",
+        "Lo que importa para una copia de datos de producción:",
+        {
+          "list": [
+            "**Datos personales** son los relativos a cualquier información concerniente a personas naturales identificadas o identificables (art. 9.1).",
+            "**Datos sensibles** son los que se refieren a las características físicas o morales de las personas o a hechos o circunstancias de su vida privada o actividad, *tales como* los hábitos personales, el origen racial y étnico, las ideologías y opiniones políticas, las creencias o convicciones religiosas, los estados de salud físicos o psíquicos, la preferencia o vida sexual, la situación moral y familiar u otras cuestiones íntimas de similar naturaleza (art. 9.2). La lista es enunciativa.",
+            "**Confidencialidad.** Los datos sensibles son información confidencial que solo puede conocer su titular (art. 22.5), y también lo es la información que la Ley de Bancos y Grupos Financieros protege con el secreto bancario (art. 22.2).",
+            "**Seguridad.** Los sujetos obligados son responsables de los datos personales y deben adoptar las medidas que garanticen su seguridad y eviten su alteración, pérdida, transmisión y acceso no autorizado (art. 30, numeral 5). No pueden difundir, distribuir ni comercializar los datos personales sin el consentimiento expreso por escrito de su titular (art. 31).",
+            "**La excepción estadística es la disociación.** No hace falta consentimiento para los datos necesarios por razones estadísticas, científicas o de interés general previstas en ley, *previo procedimiento por el cual no puedan asociarse los datos personales con el individuo a quien se refieran* (art. 32, numeral 1).",
+            "**Delitos.** Comercializar o distribuir archivos de datos personales o sensibles sin autorización expresa del titular se castiga con prisión de cinco a ocho años y multa de cincuenta mil a cien mil quetzales (art. 64), y alterar o destruir sin autorización datos personales en archivos de instituciones públicas, con la misma pena (art. 65). Revelar información confidencial es delito del servidor público (art. 67)."
+          ]
+        },
+        "**La Constitución** reconoce el derecho de toda persona a conocer lo que de ella conste en archivos y registros estatales y **prohíbe los registros y archivos de filiación política**, salvo los de las autoridades electorales y los partidos (art. 31); hace **punible revelar el monto de los impuestos pagados**, las utilidades, pérdidas y costos de una persona o empresa (art. 24); y establece que los antecedentes penales y policiacos no restringen los derechos de nadie (art. 22).",
+        "**El Código Penal**, en los artículos 274 \"A\" a 274 \"G\", castiga los delitos informáticos. Dos tocan directamente una copia de datos: el **274 \"D\" (Registros prohibidos)** castiga a quien cree un banco de datos o un registro informático con datos que puedan afectar la intimidad de las personas, y el **274 \"F\" (Uso de información)** a quien, sin autorización, utilice u obtenga datos contenidos en registros informáticos, bancos de datos o archivos electrónicos. Una copia de producción sin enmascarar, en manos de quien no la necesita, es exactamente eso."
+      ]
+    },
+    {
+      "title": "Disociación, seudonimización y copias no productivas",
+      "body": [
+        "La LAIP no usa la palabra *seudonimización*, pero define la prueba: el dato deja de ser un problema cuando *no puede asociarse con el individuo a quien se refiere* (art. 32.1). Las iniciativas de ley en el Congreso distinguen ya el dato disociado del seudonimizado, como las leyes vecinas.",
+        "Los algoritmos de esta política son deterministas para la clave de enmascaramiento de Delphix: el mismo CUI se enmascara igual en todas las tablas, lo que mantiene los joins. Quien tiene la clave y la producción puede volver a asociar los valores: la copia enmascarada está **seudonimizada**, no disociada en el sentido del artículo 32.1.",
+        {
+          "list": [
+            "Guarde la clave del engine separada y resguardada, como parte de las medidas de seguridad del artículo 30.5.",
+            "Enmascare **copias**, nunca la base de origen: el artículo 65 castiga alterar datos personales en archivos de instituciones públicas, y el enmascaramiento en sitio sobre la base productiva los altera.",
+            "Si lo que necesita es tratar los datos como disociados — estadística o ciencia, art. 32.1 —, mida el riesgo de reidentificación de los cuasi-identificadores que quedan; es un estándar más alto que el de esta política."
+          ]
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "L1",
+      "title": "Identificadores directos",
+      "intro": [
+        "Datos que identifican a una persona por sí solos. El CUI que el RENAP asigna al nacer es la llave de casi todo registro guatemalteco: es el número del DPI y, desde 2017, también el de la licencia de conducir, el pasaporte y la afiliación al IGSS; desde 2025 la SAT lo acepta como NIT de la persona individual. Se enmascara igual en todas partes, y CUI y NIT salen con dígito verificador válido, porque las aplicaciones lo validan."
+      ],
+      "domains": [
+        "GT_L1_CUI",
+        "GT_L1_NIT",
+        "GT_L1_CEDULA_VECINDAD",
+        "GT_L1_DOCUMENTO_EXTRANJERO",
+        "GT_L1_PASAPORTE",
+        "GT_L1_PARTIDA",
+        "GT_L1_AFILIACION_IGSS",
+        "GT_L1_LICENCIA",
+        "GT_L1_COLEGIADO",
+        "GT_L1_CODIGO_ESTUDIANTE",
+        "GT_L1_NOMBRE",
+        "GT_L1_APELLIDO",
+        "GT_L1_NOMBRE_COMPLETO",
+        "GT_L1_EMAIL",
+        "GT_L1_TELEFONO",
+        "GT_L1_DIRECCION",
+        "GT_L1_DIRECCION_COMPLEMENTO",
+        "GT_L1_CUENTA_BANCARIA",
+        "GT_L1_TARJETA",
+        "GT_L1_IP",
+        "GT_L1_DISPOSITIVO",
+        "GT_L1_COOKIE",
+        "GT_L1_PLACA",
+        "GT_L1_VEHICULO",
+        "GT_L1_INMUEBLE",
+        "GT_L1_CONTRATO",
+        "GT_L1_USUARIO",
+        "GT_L1_CREDENCIAL",
+        "GT_L1_GEOLOCALIZACION",
+        "GT_L1_TEXTO_LIBRE"
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "Cuasi-identificadores",
+      "intro": [
+        "Datos que no identifican a nadie por sí solos, pero sí en combinación. Según la proyección del INE para 2024, 97 de los 340 municipios tienen menos de 20.000 habitantes — 1,2 millones de personas — y el más pequeño ronda los 2.700. Una fecha de nacimiento, un sexo y uno de esos municipios apuntan a un puñado de personas. Estos atributos se generalizan o desplazan en lugar de reemplazarse, y el dato conserva su valor analítico."
+      ],
+      "domains": [
+        "GT_L2_FECHA_NACIMIENTO",
+        "GT_L2_ANIO_NACIMIENTO",
+        "GT_L2_EDAD",
+        "GT_L2_FECHA_EVENTO",
+        "GT_L2_SEXO",
+        "GT_L2_MUNICIPIO",
+        "GT_L2_CODIGO_MUNICIPIO",
+        "GT_L2_LUGAR_POBLADO",
+        "GT_L2_COLONIA",
+        "GT_L2_CODIGO_POSTAL",
+        "GT_L2_ESTADO_CIVIL",
+        "GT_L2_NACIONALIDAD",
+        "GT_L2_OCUPACION",
+        "GT_L2_EMPLEADOR",
+        "GT_L2_ESCOLARIDAD",
+        "GT_L2_CENTRO_EDUCATIVO",
+        "GT_L2_PERSONAS_A_CARGO"
+      ]
+    },
+    {
+      "id": "L3",
+      "title": "Datos sensibles",
+      "intro": [
+        "Las categorías del artículo 9.2 que no son de salud — que tiene grupo propio. Guatemala es un país plural: según el Censo 2018, el 41,7% de la población se identifica como maya, el 1,8% como xinka y una fracción como garífuna o afrodescendiente, y 22 comunidades lingüísticas mayas conviven con el español. El **pueblo** y la **comunidad lingüística** son el *origen racial y étnico* de la ley, y la segunda apunta además a una región. La política añade los datos biométricos y genéticos y la afiliación sindical, que las iniciativas de ley nombran, y la condición de víctima de violencia, que otras leyes guatemaltecas mandan proteger. Las columnas categóricas conservan su forma: una bandera S/N sigue siendo bandera, un código se reemplaza por otro código y cualquier otro valor por uno de la lista de su categoría. Donde los valores no comparten vocabulario, se suprimen a `Sin información`."
+      ],
+      "domains": [
+        "GT_L3_PUEBLO",
+        "GT_L3_COMUNIDAD_LINGUISTICA",
+        "GT_L3_IDEOLOGIA_POLITICA",
+        "GT_L3_AFILIACION_PARTIDARIA",
+        "GT_L3_RELIGION",
+        "GT_L3_CONVICCION_MORAL",
+        "GT_L3_AFILIACION_SINDICAL",
+        "GT_L3_MEDIDA_CORPORAL",
+        "GT_L3_RASGOS_FISICOS",
+        "GT_L3_BIOMETRICO",
+        "GT_L3_GENETICO",
+        "GT_L3_ORIENTACION_SEXUAL",
+        "GT_L3_VIDA_SEXUAL",
+        "GT_L3_IDENTIDAD_GENERO",
+        "GT_L3_SITUACION_FAMILIAR",
+        "GT_L3_HABITOS",
+        "GT_L3_VICTIMA"
+      ]
+    },
+    {
+      "id": "SALUD",
+      "title": "Datos de salud",
+      "intro": [
+        "Los *estados de salud físicos o psíquicos* son dato sensible (art. 9.2), y la Ley General para el Combate del VIH y del SIDA (Decreto 27-2000) añade su propia confidencialidad. El grupo cubre lo que guardan el IGSS, el Ministerio de Salud Pública y Asistencia Social, Sanidad Militar, las clínicas privadas, los laboratorios y las áreas de salud ocupacional."
+      ],
+      "domains": [
+        "GT_SALUD_IDENTIFICADOR",
+        "GT_SALUD_COBERTURA",
+        "GT_SALUD_DIAGNOSTICO",
+        "GT_SALUD_PROCEDIMIENTO",
+        "GT_SALUD_MEDICAMENTO",
+        "GT_SALUD_TEXTO_CLINICO",
+        "GT_SALUD_RESULTADO_EXAMEN",
+        "GT_SALUD_VIH",
+        "GT_SALUD_GRUPO_SANGUINEO",
+        "GT_SALUD_DISCAPACIDAD",
+        "GT_SALUD_OCUPACIONAL",
+        "GT_SALUD_REPRODUCTIVA",
+        "GT_SALUD_MENTAL"
+      ]
+    },
+    {
+      "id": "FIN",
+      "title": "Datos financieros y tributarios",
+      "intro": [
+        "El secreto bancario de la Ley de Bancos y Grupos Financieros es información confidencial (art. 22.2), y la Constitución hace punible revelar los impuestos pagados y las cuentas de una persona o empresa (art. 24). A eso se suman los montos que dicen cuánto tiene alguien y las **remesas**, cerca de una quinta parte de la economía, que delatan quién emigró. Las categorías se reemplazan dentro de su propia notación; los montos se mapean a otro valor del mismo orden de magnitud, sin relación con el real."
+      ],
+      "domains": [
+        "GT_FIN_HISTORIAL_CREDITICIO",
+        "GT_FIN_DEUDA",
+        "GT_FIN_INGRESOS",
+        "GT_FIN_PATRIMONIO",
+        "GT_FIN_PENSION",
+        "GT_FIN_REMESAS",
+        "GT_FIN_TRIBUTARIO",
+        "GT_FIN_PROGRAMA_SOCIAL",
+        "GT_FIN_VIVIENDA"
+      ]
+    },
+    {
+      "id": "PENAL",
+      "title": "Antecedentes penales y expedientes",
+      "intro": [
+        "La LAIP no los nombra aparte, pero son *hechos o circunstancias de la vida privada* cuyo conocimiento discrimina — la prueba del artículo 9.2 —, y el artículo 22 de la Constitución dice que no restringen los derechos de la persona. Reciben el mismo cuidado que los datos sensibles."
+      ],
+      "domains": [
+        "GT_PENAL_ANTECEDENTES",
+        "GT_PENAL_EXPEDIENTE"
+      ]
+    }
+  ],
+  "domains": {
+    "GT_L1_CUI": {
+      "title": "CUI (DPI)",
+      "what": [
+        "El Código Único de Identificación que el Registro Nacional de las Personas asigna al inscribir el nacimiento y que se imprime en el Documento Personal de Identificación: trece dígitos, escritos `1234 56789 0101` — ocho asignados, un dígito verificador, y el departamento y el municipio donde se inscribió el nacimiento.",
+        "Las columnas `DOCUMENTO` suelen mezclar CUI, NIT y pasaportes: cada valor se enmascara según su forma."
+      ],
+      "masking": [
+        "Los ocho dígitos asignados se mapean y el dígito verificador se recalcula: todo CUI enmascarado es válido, y el mapeo es uno a uno, así que un CUI usado como llave no colisiona. El código de municipio pasa por la misma tabla que generaliza los municipios pequeños, y el departamento se mantiene. Con o sin espacios, el mismo CUI da el mismo resultado. Vea *Los dígitos verificadores del CUI y del NIT*."
+      ]
+    },
+    "GT_L1_NIT": {
+      "title": "NIT",
+      "what": [
+        "El Número de Identificación Tributaria de la Superintendencia de Administración Tributaria: de uno a once dígitos y un dígito verificador que puede ser `K`, escrito `576937-K`. Desde 2025 la SAT acepta el CUI como NIT de la persona individual, así que una columna de NIT trae los dos.",
+        "`CF` — *consumidor final* — es lo que lleva una factura cuando el comprador no da su NIT."
+      ],
+      "masking": [
+        "Los dígitos se mapean manteniendo la cantidad — el primero nunca pasa a cero — y el dígito verificador se recalcula, `K` incluido: todo NIT enmascarado es válido y no hay colisiones. Un CUI en la columna se enmascara como CUI, y `CF` se mantiene. El NIT de una persona jurídica no se distingue del de una persona individual, así que todos se enmascaran."
+      ]
+    },
+    "GT_L1_CEDULA_VECINDAD": {
+      "title": "Cédula de vecindad",
+      "what": [
+        "La cédula que extendían las municipalidades hasta que el DPI la reemplazó. Perdió validez en 2013, pero sigue en registros antiguos: un orden — una letra y el número del departamento — y un número de registro, `A-1 123456`."
+      ],
+      "masking": [
+        "Carácter a carácter, manteniendo longitud y formato."
+      ]
+    },
+    "GT_L1_DOCUMENTO_EXTRANJERO": {
+      "title": "Documentos de extranjeros",
+      "what": [
+        "El DPI de extranjero domiciliado, que lleva un CUI propio, y los documentos anteriores: carné de residente, número de residencia temporal o permanente, permiso de trabajo y visa."
+      ],
+      "masking": [
+        "Un CUI se enmascara como CUI; cualquier otro número, carácter a carácter, manteniendo longitud y formato."
+      ]
+    },
+    "GT_L1_PASAPORTE": {
+      "title": "Pasaporte",
+      "what": [
+        "Números de pasaporte guatemaltecos — desde 2017 el pasaporte lleva el CUI de su titular — y extranjeros."
+      ],
+      "masking": [
+        "Un CUI se enmascara como CUI; cualquier otro número, carácter a carácter, manteniendo longitud y formato."
+      ]
+    },
+    "GT_L1_PARTIDA": {
+      "title": "Partidas del RENAP",
+      "what": [
+        "El número de las inscripciones de nacimiento, matrimonio, unión de hecho y defunción, y en sistemas antiguos el libro, folio y partida del registro civil."
+      ],
+      "masking": [
+        "Carácter a carácter, manteniendo longitud y formato."
+      ]
+    },
+    "GT_L1_AFILIACION_IGSS": {
+      "title": "Afiliación al IGSS",
+      "what": [
+        "El número de afiliación al Instituto Guatemalteco de Seguridad Social. Desde 2017 el de un guatemalteco es su CUI; las afiliaciones anteriores conservan su propio número. También el número patronal y el de pensionado."
+      ],
+      "masking": [
+        "Un CUI se enmascara como CUI; cualquier otro número, dígito a dígito."
+      ]
+    },
+    "GT_L1_LICENCIA": {
+      "title": "Licencia de conducir",
+      "what": [
+        "El número de la licencia de conducir, que desde 2017 es el CUI de su titular."
+      ],
+      "masking": [
+        "Un CUI se enmascara como CUI — el mismo resultado que en la columna del DPI —; cualquier otro número, carácter a carácter."
+      ]
+    },
+    "GT_L1_COLEGIADO": {
+      "title": "Número de colegiado",
+      "what": [
+        "La Constitución hace obligatoria la colegiación profesional (art. 90): el número de colegiado de un médico, abogado, ingeniero, contador o maestro se publica junto a su nombre y lo identifica."
+      ],
+      "masking": [
+        "Carácter a carácter, manteniendo longitud y formato."
+      ]
+    },
+    "GT_L1_CODIGO_ESTUDIANTE": {
+      "title": "Código de estudiante y carné",
+      "what": [
+        "El código personal que el Ministerio de Educación asigna a cada estudiante y el carné universitario — en la Universidad de San Carlos, el año de ingreso y un correlativo, `201912345`."
+      ],
+      "masking": [
+        "Carácter a carácter, manteniendo longitud y formato."
+      ]
+    },
+    "GT_L1_NOMBRE": {
+      "title": "Nombre",
+      "what": [
+        "El nombre de pila, uno o más: `Petrona`, `Juan Carlos`, `María de los Ángeles`."
+      ],
+      "masking": [
+        "Palabra por palabra, reemplazando cada nombre por uno de la lista, que reúne nombres de uso común en Guatemala. `de`, `del` y `la` se quedan en su lugar. Más de cuatro palabras se enmascaran carácter a carácter."
+      ]
+    },
+    "GT_L1_APELLIDO": {
+      "title": "Apellido",
+      "what": [
+        "Los apellidos — el del padre y el de la madre —, en columnas separadas o juntos, y el de casada con `de`: `Tzul Batz de López`. Muchos son apellidos mayas: Ixcoy, Tzul, Batz, Xicará, Cumes, Pop."
+      ],
+      "masking": [
+        "Palabra por palabra, reemplazando cada apellido por uno de la lista — hispanos y mayas —; las partículas se quedan en su lugar."
+      ]
+    },
+    "GT_L1_NOMBRE_COMPLETO": {
+      "title": "Nombre completo",
+      "what": [
+        "Nombres y apellidos en una sola columna: `Juan Carlos Tzul Batz`. También los de la madre, el padre, el cónyuge, el beneficiario, el fiador o la referencia personal."
+      ],
+      "masking": [
+        "En el orden guatemalteco: dos palabras son nombre y apellido; tres, un nombre y dos apellidos; cuatro, dos y dos; cinco, dos nombres y tres apellidos. `APELLIDOS, NOMBRES` con coma, como en los listados, también se reconoce. El resultado es un nombre plausible, nunca el original."
+      ]
+    },
+    "GT_L1_EMAIL": {
+      "title": "Correo electrónico",
+      "what": [
+        "Direcciones de correo personales y corporativas."
+      ],
+      "masking": [
+        "El usuario y el dominio se mapean carácter a carácter, y el dominio de nivel superior — `.com`, `.com.gt` — pasa a `.test`, reservado para pruebas: una dirección enmascarada nunca entrega un mensaje."
+      ]
+    },
+    "GT_L1_TELEFONO": {
+      "title": "Teléfono",
+      "what": [
+        "Números de ocho dígitos, escritos `5555-1234`, con o sin `+502`: los fijos empiezan con 2, 6 o 7 y los celulares con 3, 4 o 5."
+      ],
+      "masking": [
+        "El `+502` y el primer dígito — que dice si es fijo o celular — se mantienen; los otros siete dígitos se mapean."
+      ]
+    },
+    "GT_L1_DIRECCION": {
+      "title": "Dirección",
+      "what": [
+        "Las direcciones guatemaltecas cuentan las calles: `5a. Avenida 12-34, Zona 10` es la quinta avenida, entre la calle 12 y la 13, casa 34, en la zona 10. Fuera de la cuadrícula nombran la colonia, el lote y la manzana, o el kilómetro de una carretera: `Km 17.5 Carretera a El Salvador`."
+      ],
+      "masking": [
+        "La línea entera se reemplaza por una dirección guatemalteca ficticia con la misma forma — avenida, calle, número y zona; colonia, lote y manzana; kilómetro. Colonia, aldea, municipio y código postal en columnas propias los tratan sus clases de datos."
+      ]
+    },
+    "GT_L1_DIRECCION_COMPLEMENTO": {
+      "title": "Complemento de la dirección",
+      "what": [
+        "Lote, manzana, sector, casa, apartamento, torre o nivel en columnas propias."
+      ],
+      "masking": [
+        "Carácter a carácter, manteniendo longitud y formato."
+      ]
+    },
+    "GT_L1_CUENTA_BANCARIA": {
+      "title": "Cuenta bancaria e IBAN",
+      "what": [
+        "Números de cuentas monetarias y de ahorro, y el IBAN guatemalteco de 28 caracteres: `GT82 TRAJ 0102 0000 0012 1002 9690`, con el código del banco, la moneda, el tipo de cuenta y la cuenta."
+      ],
+      "masking": [
+        "Un IBAN, compacto o impreso en grupos de cuatro, pasa por el algoritmo IBAN de Delphix: la cuenta se enmascara y los dos dígitos de control se recalculan, así que el IBAN sigue siendo válido; el código del banco se mantiene. Cualquier otro número de cuenta se mapea dígito a dígito."
+      ]
+    },
+    "GT_L1_TARJETA": {
+      "title": "Tarjeta de pago",
+      "what": [
+        "Números de tarjetas de crédito y débito, reconocidos por el algoritmo de Luhn."
+      ],
+      "masking": [
+        "Credit Card, que viene con Delphix: otro número que pasa el control de Luhn, manteniendo los seis primeros dígitos — el emisor, no el titular. Solo los valores con forma de tarjeta llegan a él; los demás pasan sin cambio en lugar de hacer fallar la fila."
+      ]
+    },
+    "GT_L1_IP": {
+      "title": "Dirección IP",
+      "what": [
+        "Direcciones IPv4 e IPv6 de registros de acceso y transacciones."
+      ],
+      "masking": [
+        "Cada octeto IPv4 se mapea a 1–254; una IPv6 se mapea manteniendo sus caracteres hexadecimales."
+      ]
+    },
+    "GT_L1_DISPOSITIVO": {
+      "title": "Identificador de dispositivo",
+      "what": [
+        "IMEI, IMSI, ICCID, dirección MAC, identificadores publicitarios y de sesión."
+      ],
+      "masking": [
+        "Carácter a carácter, con los dígitos hexadecimales en su propio grupo: una MAC sigue siendo MAC."
+      ]
+    },
+    "GT_L1_COOKIE": {
+      "title": "Cookies e identificadores de seguimiento",
+      "what": [
+        "Identificadores de cookie, de analítica web y de campañas: sirven para reconocer a la misma persona en cada visita."
+      ],
+      "masking": [
+        "Carácter a carácter, manteniendo longitud y formato."
+      ]
+    },
+    "GT_L1_PLACA": {
+      "title": "Placa de vehículo",
+      "what": [
+        "La placa con la letra del uso — P particular, M motocicleta, C comercial, A alquiler, O oficial, U urbano, TC transporte de carga, CD cuerpo diplomático, MI misión internacional —, tres dígitos y tres letras: `P 123BCD`."
+      ],
+      "masking": [
+        "La letra del uso se mantiene; los dígitos pasan a dígitos y las letras a letras, posición por posición: el formato de la placa se mantiene."
+      ]
+    },
+    "GT_L1_VEHICULO": {
+      "title": "Vehículo",
+      "what": [
+        "El VIN o número de chasis, el número de motor y la tarjeta de circulación."
+      ],
+      "masking": [
+        "Carácter a carácter, manteniendo longitud y formato."
+      ]
+    },
+    "GT_L1_INMUEBLE": {
+      "title": "Inmueble",
+      "what": [
+        "La finca, folio y libro del Registro General de la Propiedad y la matrícula fiscal del catastro municipal: llevan al domicilio y al propietario."
+      ],
+      "masking": [
+        "Carácter a carácter, manteniendo longitud y formato."
+      ]
+    },
+    "GT_L1_CONTRATO": {
+      "title": "Números de cliente y contrato",
+      "what": [
+        "Números de contrato, póliza, crédito, solicitud, socio, suscriptor, contador, caso o expediente administrativo, y códigos de cliente o empleado."
+      ],
+      "masking": [
+        "Carácter a carácter, manteniendo longitud y formato. El mapeo es determinista, así que los joins siguen funcionando."
+      ]
+    },
+    "GT_L1_USUARIO": {
+      "title": "Usuario y redes sociales",
+      "what": [
+        "Login, alias y perfiles en redes sociales."
+      ],
+      "masking": [
+        "Carácter a carácter, manteniendo longitud y formato."
+      ]
+    },
+    "GT_L1_CREDENCIAL": {
+      "title": "Credenciales",
+      "what": [
+        "Contraseñas y sus hashes, PIN, códigos de seguridad y OTP, CVV, tokens, claves de API, llaves privadas y frases semilla."
+      ],
+      "masking": [
+        "Cada carácter pasa a `X`. Una credencial no tiene uso en una copia de pruebas, y un hash enmascarado carácter a carácter todavía podría atacarse."
+      ]
+    },
+    "GT_L1_GEOLOCALIZACION": {
+      "title": "Geolocalización",
+      "what": [
+        "Latitud y longitud, juntas o en columnas separadas, de aplicaciones, visitas, domicilios y entregas."
+      ],
+      "masking": [
+        "La parte entera y el primer decimal se mantienen — unos 11 km — y los demás decimales se mapean: el lugar se generaliza, no se desplaza lejos."
+      ]
+    },
+    "GT_L1_TEXTO_LIBRE": {
+      "title": "Texto libre",
+      "what": [
+        "Observaciones, descripciones de quejas, relatos de hechos y mensajes donde se escribe cualquier cosa — incluidos CUI, NIT, teléfono y nombre."
+      ],
+      "masking": [
+        "Primero, un Regex Decompose redacta a `[DATO]` las formas escritas con espacios — el CUI `1234 56789 0101`, teléfonos, placas e IBAN —, porque Free Text Redaction mira una palabra a la vez. Después, Free Text Redaction: CUI y NIT, correo, teléfonos, tarjetas, placas, IP e IBAN pasan a `[DATO]`, y los nombres y apellidos de la lista a `[NOMBRE]`. El resto del texto se mantiene."
+      ]
+    },
+    "GT_L2_FECHA_NACIMIENTO": {
+      "title": "Fecha de nacimiento",
+      "what": [
+        "La fecha de nacimiento, como fecha, timestamp o texto."
+      ],
+      "masking": [
+        "Desplazada hasta 60 días hacia cualquier lado. Edades y años escolares cambian para pocas personas; la fecha sigue siendo plausible y el mismo nacimiento se desplaza igual en todas las tablas."
+      ]
+    },
+    "GT_L2_ANIO_NACIMIENTO": {
+      "title": "Año de nacimiento",
+      "what": [
+        "El año de nacimiento en columna propia."
+      ],
+      "masking": [
+        "La década se mantiene y el último dígito se mapea: `1985` pasa a un año de 1980 a 1989."
+      ]
+    },
+    "GT_L2_EDAD": {
+      "title": "Edad",
+      "what": [
+        "La edad en años, también grupo etario o quinquenio."
+      ],
+      "masking": [
+        "La decena se mantiene y la unidad se mapea (37 pasa a 30–39). Cien años o más pasan a 90: las edades raras identifican."
+      ]
+    },
+    "GT_L2_FECHA_EVENTO": {
+      "title": "Fechas de eventos personales",
+      "what": [
+        "Fechas que dicen algo de la persona: defunción, matrimonio, ingreso y retiro laboral, jubilación, hospitalización, diagnóstico, parto, detención, sentencia."
+      ],
+      "masking": [
+        "Desplazadas hasta 30 días hacia cualquier lado."
+      ]
+    },
+    "GT_L2_SEXO": {
+      "title": "Sexo",
+      "what": [
+        "El sexo como lo registra el sistema: `F`/`M`, `Femenino`/`Masculino`, `Mujer`/`Hombre`, `H`/`M` o los códigos 1 y 2."
+      ],
+      "masking": [
+        "Reemplazado dentro de su propio vocabulario: `F` sigue siendo `F` o `M`, `1` sigue siendo `1` o `2`."
+      ]
+    },
+    "GT_L2_MUNICIPIO": {
+      "title": "Municipio",
+      "what": [
+        "El municipio de residencia, de nacimiento o de atención, por el nombre — solo o con el departamento, `San José - Petén` —, como lo escriben los sistemas: con o sin tildes, en mayúsculas, con el nombre corto (`Nebaj`, `Comalapa`) o el largo (`Santa María Nebaj`, `San Juan Comalapa`)."
+      ],
+      "masking": [
+        "Un municipio con menos de 20.000 habitantes pasa al municipio más cercano de su departamento con al menos 20.000. Los mayores y los 22 departamentos se mantienen. Vea *Dónde vive la gente*."
+      ]
+    },
+    "GT_L2_CODIGO_MUNICIPIO": {
+      "title": "Código de municipio",
+      "what": [
+        "El código del Instituto Nacional de Estadística: dos dígitos del departamento y dos del municipio, de `0101` a `2217`. Son los mismos cuatro dígitos que cierran el CUI."
+      ],
+      "masking": [
+        "La misma generalización que el nombre: el código de un municipio pequeño pasa al del municipio que reemplaza su nombre. Los dos siguen coincidiendo — y coinciden también con el final del CUI enmascarado."
+      ]
+    },
+    "GT_L2_LUGAR_POBLADO": {
+      "title": "Aldea, caserío y lugar poblado",
+      "what": [
+        "La aldea, el caserío, el cantón, el paraje o la finca de una dirección rural: comunidades de unos cientos de personas, y la dirección de buena parte del país."
+      ],
+      "masking": [
+        "Reemplazado por `Área rural`."
+      ]
+    },
+    "GT_L2_COLONIA": {
+      "title": "Colonia, zona y barrio",
+      "what": [
+        "La colonia, el residencial, el condominio, la lotificación o el barrio de residencia."
+      ],
+      "masking": [
+        "Reemplazado por un nombre de colonia, zona o barrio común en Guatemala, sin relación con el original."
+      ]
+    },
+    "GT_L2_CODIGO_POSTAL": {
+      "title": "Código postal",
+      "what": [
+        "El código postal de cinco dígitos: los dos primeros son el departamento."
+      ],
+      "masking": [
+        "Los dos primeros dígitos se mantienen y los otros tres pasan a `001`: `01010` pasa a `01001`."
+      ]
+    },
+    "GT_L2_ESTADO_CIVIL": {
+      "title": "Estado civil",
+      "what": [
+        "Soltero, casado, unido — la unión de hecho que reconoce el Código Civil —, separado, divorciado o viudo, en palabras o en código."
+      ],
+      "masking": [
+        "Reemplazado por otro estado civil de la lista; un código sigue siendo código. La *situación familiar* como tal tiene su propia clase de datos entre los datos sensibles."
+      ]
+    },
+    "GT_L2_NACIONALIDAD": {
+      "title": "Nacionalidad",
+      "what": [
+        "La nacionalidad y el país de origen. No es dato sensible en el artículo 9.2, pero en una base mayoritariamente guatemalteca una nacionalidad extranjera reduce el grupo muy rápido."
+      ],
+      "masking": [
+        "Reemplazada por una nacionalidad de la lista: la guatemalteca y las mayores comunidades extranjeras del país."
+      ]
+    },
+    "GT_L2_OCUPACION": {
+      "title": "Ocupación",
+      "what": [
+        "La ocupación, profesión u oficio, en palabras o por el código de la clasificación de ocupaciones. Una ocupación rara en un municipio pequeño identifica."
+      ],
+      "masking": [
+        "Un texto se reemplaza por una ocupación común; un código se mapea dígito a dígito."
+      ]
+    },
+    "GT_L2_EMPLEADOR": {
+      "title": "Patrono",
+      "what": [
+        "El nombre de la empresa o institución donde trabaja la persona."
+      ],
+      "masking": [
+        "Reemplazado por una empresa ficticia."
+      ]
+    },
+    "GT_L2_ESCOLARIDAD": {
+      "title": "Escolaridad",
+      "what": [
+        "El nivel educativo alcanzado — de ninguno a doctorado, con los niveles guatemaltecos de primaria, básico y diversificado —, en palabras o en código."
+      ],
+      "masking": [
+        "Reemplazado por otro nivel de la lista; un código sigue siendo código."
+      ]
+    },
+    "GT_L2_CENTRO_EDUCATIVO": {
+      "title": "Centro educativo",
+      "what": [
+        "La escuela, el instituto, el colegio o la universidad, por el nombre o por el código del establecimiento del Ministerio de Educación."
+      ],
+      "masking": [
+        "Reemplazado por un centro ficticio."
+      ]
+    },
+    "GT_L2_PERSONAS_A_CARGO": {
+      "title": "Personas a cargo e hijos",
+      "what": [
+        "Número de personas a cargo, hijos o miembros del hogar."
+      ],
+      "masking": [
+        "Los valores de 0 a 5 se mantienen; por encima de 5 pasan a 5. Los hogares muy grandes son raros, y un conteo raro identifica."
+      ]
+    },
+    "GT_L3_PUEBLO": {
+      "title": "Pueblo de pertenencia",
+      "what": [
+        "La autoidentificación como maya, garífuna, xinka, afrodescendiente, creole o afromestizo, o ladino, como la pregunta el Censo 2018; en palabras, en código o como bandera. Es el *origen racial y étnico* del artículo 9.2."
+      ],
+      "masking": [
+        "Una bandera sigue siendo bandera, un código se reemplaza por otro código y cualquier otro valor por una categoría de la lista."
+      ]
+    },
+    "GT_L3_COMUNIDAD_LINGUISTICA": {
+      "title": "Comunidad lingüística e idioma",
+      "what": [
+        "El idioma materno o la comunidad lingüística: una de las 22 mayas — k’iche’, q’eqchi’, kaqchikel, mam, q’anjob’al… —, el garífuna, el xinka o el español. Varias se hablan en un puñado de municipios, así que el idioma señala una región."
+      ],
+      "masking": [
+        "Reemplazado por un idioma de la lista; una bandera sigue siendo bandera."
+      ]
+    },
+    "GT_L3_IDEOLOGIA_POLITICA": {
+      "title": "Ideología política",
+      "what": [
+        "Ideología, tendencia, simpatía e intención de voto, de encuestas y registros. El artículo 9.2 nombra las *ideologías y opiniones políticas*."
+      ],
+      "masking": [
+        "Reemplazada por una posición de la lista."
+      ]
+    },
+    "GT_L3_AFILIACION_PARTIDARIA": {
+      "title": "Afiliación partidaria",
+      "what": [
+        "El partido político al que la persona está afiliada. La Constitución **prohíbe los registros y archivos de filiación política**, salvo los de las autoridades electorales y los propios partidos (art. 31): fuera de ellos, la columna no debería existir."
+      ],
+      "masking": [
+        "Reemplazada por otro partido de la lista; una bandera sigue siendo bandera."
+      ]
+    },
+    "GT_L3_RELIGION": {
+      "title": "Religión",
+      "what": [
+        "La religión, iglesia o congregación a la que pertenece la persona."
+      ],
+      "masking": [
+        "Una bandera sigue siendo bandera y cualquier otro valor se reemplaza por una religión de la lista."
+      ]
+    },
+    "GT_L3_CONVICCION_MORAL": {
+      "title": "Convicciones morales",
+      "what": [
+        "Las *características morales* y las convicciones que el artículo 9.2 nombra junto a las religiosas: objeción de conciencia, negativa a tratamientos, pertenencia a logias."
+      ],
+      "masking": [
+        "Los valores no comparten vocabulario: se suprimen a `Sin información`. Banderas y códigos conservan su forma."
+      ]
+    },
+    "GT_L3_AFILIACION_SINDICAL": {
+      "title": "Afiliación sindical",
+      "what": [
+        "El sindicato, la condición de sindicalizado y la cuota sindical descontada en planilla. No está en la lista del artículo 9.2, pero las iniciativas de ley la nombran y su uso indebido discrimina."
+      ],
+      "masking": [
+        "Una bandera sigue siendo bandera; cualquier otro valor pasa a `Sin información`."
+      ]
+    },
+    "GT_L3_MEDIDA_CORPORAL": {
+      "title": "Estatura y peso",
+      "what": [
+        "La estatura y el peso: las *características físicas* del artículo 9.2."
+      ],
+      "masking": [
+        "La primera cifra y la unidad se mantienen y las demás se mapean: `1.65 m` sigue siendo una estatura de 1 metro y algo, `68 kg` un peso de 60 a 69 kilos."
+      ]
+    },
+    "GT_L3_RASGOS_FISICOS": {
+      "title": "Rasgos físicos",
+      "what": [
+        "Señas particulares, cicatrices, tatuajes, color de ojos, de piel y de cabello."
+      ],
+      "masking": [
+        "Los valores no comparten vocabulario: se suprimen a `Sin información`. Banderas y códigos conservan su forma."
+      ]
+    },
+    "GT_L3_BIOMETRICO": {
+      "title": "Datos biométricos",
+      "what": [
+        "Plantillas de huella — el DPI lleva la del titular —, rostro, iris, voz y firma digitalizada."
+      ],
+      "masking": [
+        "Cada carácter pasa a `X`. Una plantilla enmascarada no autentica a nadie."
+      ]
+    },
+    "GT_L3_GENETICO": {
+      "title": "Datos genéticos",
+      "what": [
+        "Resultados de pruebas genéticas y de ADN, pruebas de paternidad, perfiles genéticos, mutaciones, cariotipo y tamizaje neonatal."
+      ],
+      "masking": [
+        "Cada carácter pasa a `X`."
+      ]
+    },
+    "GT_L3_ORIENTACION_SEXUAL": {
+      "title": "Preferencia sexual",
+      "what": [
+        "La orientación o preferencia sexual autodeclarada, en registros de salud y de diversidad."
+      ],
+      "masking": [
+        "Reemplazada por una categoría de la lista."
+      ]
+    },
+    "GT_L3_VIDA_SEXUAL": {
+      "title": "Vida sexual",
+      "what": [
+        "Actividad y conducta sexual, número de parejas, inicio de la vida sexual."
+      ],
+      "masking": [
+        "Una bandera sigue siendo bandera; cualquier otro valor pasa a `Sin información`."
+      ]
+    },
+    "GT_L3_IDENTIDAD_GENERO": {
+      "title": "Identidad de género",
+      "what": [
+        "La identidad de género autodeclarada. No está nombrada en la ley, pero cae de lleno en las *características físicas o morales* y las *cuestiones íntimas de similar naturaleza* del artículo 9.2."
+      ],
+      "masking": [
+        "Reemplazada por una categoría de la lista."
+      ]
+    },
+    "GT_L3_SITUACION_FAMILIAR": {
+      "title": "Situación moral y familiar",
+      "what": [
+        "La *situación moral y familiar* que el artículo 9.2 nombra entre los datos sensibles: composición y vínculos familiares, con quién vive la persona, hijos fuera del matrimonio, pensión alimenticia, referencias de conducta."
+      ],
+      "masking": [
+        "Una bandera sigue siendo bandera; cualquier otro valor pasa a `Sin información`. El estado civil — soltero, casado — tiene su propia clase de datos entre los cuasi-identificadores."
+      ]
+    },
+    "GT_L3_HABITOS": {
+      "title": "Hábitos personales",
+      "what": [
+        "Los *hábitos personales* del artículo 9.2: hábitos de consumo, de vida y de navegación, preferencias, intereses e historial de compras o búsquedas — el perfil que una empresa arma de su cliente."
+      ],
+      "masking": [
+        "Una bandera sigue siendo bandera; cualquier otro valor pasa a `Sin información`."
+      ]
+    },
+    "GT_L3_VICTIMA": {
+      "title": "Víctimas de violencia",
+      "what": [
+        "La condición de víctima de violencia contra la mujer, intrafamiliar o sexual, de trata, o del conflicto armado interno, el tipo de violencia y las medidas de seguridad. La Ley contra el Femicidio (Decreto 22-2008), la Ley contra la Violencia Sexual, Explotación y Trata de Personas (Decreto 9-2009) y la ley de violencia intrafamiliar (Decreto 97-96) protegen la identidad de la víctima."
+      ],
+      "masking": [
+        "Una bandera sigue siendo bandera; cualquier otro valor pasa a `Sin información`."
+      ]
+    },
+    "GT_SALUD_IDENTIFICADOR": {
+      "title": "Identificadores de salud",
+      "what": [
+        "Números de expediente o historia clínica, ingreso, atención, consulta, receta y certificado de incapacidad."
+      ],
+      "masking": [
+        "Carácter a carácter, manteniendo longitud y formato."
+      ]
+    },
+    "GT_SALUD_COBERTURA": {
+      "title": "Cobertura de salud",
+      "what": [
+        "El IGSS, la red pública del Ministerio de Salud, Sanidad Militar, un seguro privado o la clínica de la empresa, por nombre o por código. Quién paga la atención dice mucho de la persona."
+      ],
+      "masking": [
+        "Un nombre se reemplaza por otra cobertura de la lista; un código se mapea dígito a dígito; una bandera sigue siendo bandera."
+      ]
+    },
+    "GT_SALUD_DIAGNOSTICO": {
+      "title": "Diagnóstico y CIE-10",
+      "what": [
+        "Diagnósticos en palabras o por el código CIE-10, con punto (`F33.1`) o sin él (`F331`); causas de muerte, de suspensión y de hospitalización, antecedentes y alergias."
+      ],
+      "masking": [
+        "Un código CIE-10 pasa a otro código común en el mismo formato, y un texto a un diagnóstico común: un diagnóstico de VIH o de trastorno mental no sobrevive como categoría."
+      ]
+    },
+    "GT_SALUD_PROCEDIMIENTO": {
+      "title": "Procedimientos",
+      "what": [
+        "Procedimientos, exámenes y cirugías, en palabras o por código. Una carga viral o una prueba de embarazo revelan el diagnóstico."
+      ],
+      "masking": [
+        "Un código se mapea dígito a dígito; un texto se reemplaza por un procedimiento común."
+      ]
+    },
+    "GT_SALUD_MEDICAMENTO": {
+      "title": "Medicamentos",
+      "what": [
+        "Medicamentos recetados o despachados, por nombre o por principio activo. Un antirretroviral, un antipsicótico o un anticonceptivo revelan un diagnóstico."
+      ],
+      "masking": [
+        "Reemplazado por un medicamento común de la lista; una bandera sigue siendo bandera."
+      ]
+    },
+    "GT_SALUD_TEXTO_CLINICO": {
+      "title": "Texto clínico",
+      "what": [
+        "Anamnesis, historia de la enfermedad actual, evolución, examen físico, plan, epicrisis y notas de enfermería."
+      ],
+      "masking": [
+        "El mismo tratamiento del texto libre: documentos, contactos y nombres de la lista se redactan, también cuando el CUI o el teléfono se escriben con espacios. El contenido clínico se mantiene — si no debe estar en la copia, suprima la columna."
+      ]
+    },
+    "GT_SALUD_RESULTADO_EXAMEN": {
+      "title": "Resultados de exámenes",
+      "what": [
+        "Resultados de laboratorio y pruebas — glucosa, embarazo, toxicológico, alcoholemia —, también como valores numéricos."
+      ],
+      "masking": [
+        "Carácter a carácter, manteniendo el formato: un número sigue siendo número."
+      ]
+    },
+    "GT_SALUD_VIH": {
+      "title": "VIH e infecciones de transmisión sexual",
+      "what": [
+        "El estado serológico, la carga viral y el tratamiento antirretroviral, las hepatitis, la tuberculosis y las infecciones de transmisión sexual. La Ley General para el Combate del VIH y del SIDA (Decreto 27-2000) manda su confidencialidad."
+      ],
+      "masking": [
+        "Una bandera sigue siendo bandera; cualquier otro valor pasa a `Sin información`."
+      ]
+    },
+    "GT_SALUD_GRUPO_SANGUINEO": {
+      "title": "Grupo sanguíneo y Rh",
+      "what": [
+        "El grupo sanguíneo y el factor Rh."
+      ],
+      "masking": [
+        "BloodType SL, que viene con Delphix: reemplazado por otro grupo sanguíneo."
+      ]
+    },
+    "GT_SALUD_DISCAPACIDAD": {
+      "title": "Discapacidad",
+      "what": [
+        "La condición y el tipo de discapacidad, y el registro ante el CONADI, en el marco de la Ley de Atención a las Personas con Discapacidad (Decreto 135-96)."
+      ],
+      "masking": [
+        "Una bandera sigue siendo bandera y cualquier otro valor se reemplaza por una categoría de la lista."
+      ]
+    },
+    "GT_SALUD_OCUPACIONAL": {
+      "title": "Salud ocupacional",
+      "what": [
+        "El concepto de aptitud de los exámenes médicos ocupacionales, los accidentes de trabajo, las suspensiones del IGSS y el ausentismo."
+      ],
+      "masking": [
+        "Un concepto se reemplaza por otro de la lista — apto, no apto —; una bandera sigue siendo bandera; el diagnóstico cae en su clase de datos."
+      ]
+    },
+    "GT_SALUD_REPRODUCTIVA": {
+      "title": "Salud sexual y reproductiva",
+      "what": [
+        "Embarazo, fecha de la última regla, control prenatal, parto, planificación familiar, fertilidad."
+      ],
+      "masking": [
+        "Las banderas conservan su forma; cualquier otro valor pasa a `Sin información`."
+      ]
+    },
+    "GT_SALUD_MENTAL": {
+      "title": "Salud mental",
+      "what": [
+        "Trastornos mentales, atención psiquiátrica o psicológica, intento de suicidio y consumo de sustancias. El artículo 9.2 nombra los estados de salud **físicos o psíquicos**."
+      ],
+      "masking": [
+        "Las banderas conservan su forma; cualquier otro valor pasa a `Sin información`."
+      ]
+    },
+    "GT_FIN_HISTORIAL_CREDITICIO": {
+      "title": "Historial crediticio",
+      "what": [
+        "El reporte del buró de crédito, el puntaje, los días de mora, el estado de la obligación y el cobro judicial."
+      ],
+      "masking": [
+        "Un puntaje recibe otros dígitos con la misma longitud; una bandera sigue siendo bandera; un estado se reemplaza por otro de la lista."
+      ]
+    },
+    "GT_FIN_DEUDA": {
+      "title": "Deudas",
+      "what": [
+        "Saldos de crédito y de cartera, valor en mora, cuotas, montos desembolsados y límites."
+      ],
+      "masking": [
+        "Enmascarado por CM Numeric, que viene con Delphix: cada dígito pasa a ser otro, y el monto mantiene la cantidad de dígitos, el signo y los decimales — el mismo orden de magnitud, sin relación con el valor real."
+      ]
+    },
+    "GT_FIN_INGRESOS": {
+      "title": "Ingresos y salario",
+      "what": [
+        "Salario, ingresos mensuales o familiares, honorarios, bonificación incentivo y salario afecto al IGSS."
+      ],
+      "masking": [
+        "Enmascarado por CM Numeric, que viene con Delphix: cada dígito pasa a ser otro, y el monto mantiene la cantidad de dígitos, el signo y los decimales — el mismo orden de magnitud, sin relación con el valor real."
+      ]
+    },
+    "GT_FIN_PATRIMONIO": {
+      "title": "Patrimonio",
+      "what": [
+        "Patrimonio, activos, avalúos, saldos en cuentas y depósitos a plazo."
+      ],
+      "masking": [
+        "Enmascarado por CM Numeric, que viene con Delphix: cada dígito pasa a ser otro, y el monto mantiene la cantidad de dígitos, el signo y los decimales — el mismo orden de magnitud, sin relación con el valor real."
+      ]
+    },
+    "GT_FIN_PENSION": {
+      "title": "Pensión y prestaciones",
+      "what": [
+        "El monto de la pensión del IGSS o de Clases Pasivas, de la prestación o del beneficio, y la pensión alimenticia."
+      ],
+      "masking": [
+        "Enmascarado por CM Numeric, que viene con Delphix: cada dígito pasa a ser otro, y el monto mantiene la cantidad de dígitos, el signo y los decimales — el mismo orden de magnitud, sin relación con el valor real."
+      ]
+    },
+    "GT_FIN_REMESAS": {
+      "title": "Remesas",
+      "what": [
+        "El monto y la frecuencia de las remesas familiares y la condición de receptor. Las remesas son cerca de una quinta parte de la economía guatemalteca, y el dato dice quién emigró y quién sostiene a la familia desde el exterior."
+      ],
+      "masking": [
+        "Enmascarado por CM Numeric, que viene con Delphix: cada dígito pasa a ser otro, y el monto mantiene la cantidad de dígitos, el signo y los decimales — el mismo orden de magnitud, sin relación con el valor real."
+      ]
+    },
+    "GT_FIN_TRIBUTARIO": {
+      "title": "Datos tributarios",
+      "what": [
+        "Impuestos pagados o retenidos — ISR, IVA, IUSI —, renta imponible, utilidades, pérdidas y costos. El artículo 24 de la Constitución hace **punible revelarlos**."
+      ],
+      "masking": [
+        "Enmascarado por CM Numeric, que viene con Delphix: cada dígito pasa a ser otro, y el monto mantiene la cantidad de dígitos, el signo y los decimales — el mismo orden de magnitud, sin relación con el valor real."
+      ]
+    },
+    "GT_FIN_PROGRAMA_SOCIAL": {
+      "title": "Programas sociales",
+      "what": [
+        "Las transferencias del Ministerio de Desarrollo Social — Bono Social, Bolsa Social, Beca Social —, el aporte al adulto mayor y otros programas, muchas veces como bandera."
+      ],
+      "masking": [
+        "Una bandera sigue siendo bandera y cualquier otro valor se reemplaza por un programa de la lista."
+      ]
+    },
+    "GT_FIN_VIVIENDA": {
+      "title": "Tenencia de la vivienda",
+      "what": [
+        "La tenencia de la vivienda: propia pagada o pagándose, alquilada, cedida o prestada, ocupada de hecho."
+      ],
+      "masking": [
+        "Reemplazada por otra condición de la lista."
+      ]
+    },
+    "GT_PENAL_ANTECEDENTES": {
+      "title": "Antecedentes penales y policiacos",
+      "what": [
+        "La constancia de antecedentes penales del Organismo Judicial y la de antecedentes policiacos de la Policía Nacional Civil, el tipo de delito, la situación procesal, la condición de privado de libertad y las órdenes de captura."
+      ],
+      "masking": [
+        "Reemplazado por una situación genérica de la lista — no registra antecedentes, condenado, absuelto —, sea cual sea el desenlace; una bandera sigue siendo bandera."
+      ]
+    },
+    "GT_PENAL_EXPEDIENTE": {
+      "title": "Expediente fiscal o judicial",
+      "what": [
+        "El número con que el Ministerio Público y los tribunales identifican un caso: la fiscalía o el juzgado, el año y un correlativo, `MP001-2024-12345` o `01079-2019-00123`."
+      ],
+      "masking": [
+        "El correlativo se mapea dígito a dígito; la fiscalía o el juzgado y el año se mantienen. Los demás números se enmascaran carácter a carácter."
+      ]
+    }
+  },
+  "closing": [
+    {
+      "title": "Los dígitos verificadores del CUI y del NIT",
+      "body": [
+        "El **CUI** tiene su dígito verificador en la novena posición: la suma de los ocho primeros dígitos con pesos 2, 3, 4 … 9 desde la izquierda, módulo 11. El dígito **es el residuo**, y un residuo de 10 no se emite: ningún CUI tiene esos ocho dígitos.",
+        {
+          "list": [
+            "El algoritmo Check Digit de Delphix escribe *once menos el residuo*. Con los **pesos complementarios** — 9, 8, 7 … 2, once menos cada peso — el residuo se invierte y lo que Check Digit escribe es el residuo verdadero.",
+            "Lo que Check Digit no puede es evitar el residuo 10. La política **recorre el ciclo**: un primer Check Digit mapea los ocho dígitos y escribe una marca que vale 1 justamente cuando el residuo es 10; mientras la marca está arriba, el mismo mapeo de dígitos se aplica otra vez al cuerpo enmascarado y la marca se recalcula. Como el mapeo es una biyección de los cuerpos de ocho dígitos, recorrer su ciclo hasta un residuo válido es una biyección de los cuerpos válidos: **dos CUI nunca colisionan**. Cinco vueltas dejan sin resolver un cuerpo de cada dos millones, aproximadamente.",
+            "Los cuatro últimos dígitos — departamento y municipio de inscripción — pasan por la tabla de municipios: el de un municipio pequeño se generaliza, igual que en la columna del municipio."
+          ]
+        },
+        "El **NIT** tiene pesos 2, 3, 4 … desde la derecha, módulo 11, y el dígito es once menos el residuo: 0 cuando da once y **K** cuando da diez. Check Digit escribe los dos como 0. Un **Check Digit auxiliar con los pesos duplicados** los distingue — al duplicar, el residuo 0 sigue siendo 0 y el 1 pasa a 2, así que el auxiliar escribe cero en el primer caso y nueve en el segundo — y un Regex Decompose escribe 0 o K y descarta el auxiliar. Los pesos dependen de la longitud, así que cada longitud de dos a once dígitos tiene su par de Check Digit; los pasos que los rodean se comparten. El cuerpo mantiene su longitud: su primer dígito nunca pasa a cero."
+      ]
+    },
+    {
+      "title": "Dónde vive la gente: municipios y código postal",
+      "body": [
+        "Con la población que el INE proyecta para 2024 a partir del XII Censo de Población y VII de Vivienda (2018) y la ubicación de cada cabecera, la política conoce el tamaño, el departamento y la posición de los 340 municipios.",
+        {
+          "list": [
+            "Un **municipio** con menos de 20.000 habitantes pasa al municipio más cercano de su **departamento** con al menos 20.000. Son 97 de 340, con 1,2 millones de habitantes. Santa María Visitación pasa a Santa Catarina Ixtahuacán; Santa Catarina Barahona, a Pastores.",
+            "Los **22 departamentos** se mantienen: el más pequeño supera con creces el umbral.",
+            "La distancia se mide entre las cabeceras, en línea recta.",
+            "Hay nombres repetidos — San José, San Andrés, Santa Bárbara, San Miguel. Un nombre solo se generaliza cuando todos los municipios que lo llevan son pequeños, y entonces sigue al mayor de ellos. Con el departamento (`San José - Petén`, `San José (Escuintla)`) se aplica la misma regla dentro del departamento.",
+            "Los nombres se reconocen como los escriben los sistemas: con o sin tildes, en mayúsculas, y con el nombre corto o el largo — `Nebaj` y `Santa María Nebaj`, `Comalapa` y `San Juan Comalapa`, `Antigua Guatemala` y `La Antigua Guatemala`.",
+            "Los **códigos del INE** siguen la misma tabla, y el nombre y el código de una persona siguen coincidiendo — también con los cuatro últimos dígitos de su CUI.",
+            "La **aldea** y el **caserío** pasan a `Área rural`, la **colonia** se reemplaza por otra y el **código postal** conserva solo el departamento."
+          ]
+        },
+        "Los nombres de municipios que también son nombres o apellidos de personas, y los de departamentos, quedan fuera de la lista de detección, para que una columna de apellidos no se tome por municipios."
+      ]
+    },
+    {
+      "title": "Límites",
+      "body": [
+        {
+          "list": [
+            "**Columnas binarias** — fotos del DPI, huellas, selfies de validación, PDF de expedientes clínicos en BLOB — no pueden enmascararse con estos algoritmos. Inventaríelas y repórtelas como riesgo residual.",
+            "**Todo NIT se enmascara**, también el de una empresa: la forma no distingue a una persona individual de una jurídica. Si las facturas a empresas deben conservar el NIT real, separe esas filas con Multi-Column Condition.",
+            "**`CF` se mantiene**: consumidor final no identifica a nadie.",
+            "**El dígito verificador en columna propia** no se recalcula: se enmascara y deja de corresponder al CUI o al NIT enmascarado.",
+            "**El departamento del CUI, el código del banco y el primer dígito del teléfono se mantienen.**",
+            "**Formatos sin confirmar** — la cédula de vecindad, el pasaporte, el expediente judicial y el carné universitario se enmascaran carácter a carácter o por partes, así que un formato distinto del esperado sigue enmascarado, pero con menos estructura.",
+            "**Data Cleansing deja pasar lo que no conoce**: un municipio escrito de una forma que la tabla no tiene — abreviado, con error de ortografía — pasa sin cambios.",
+            "**El texto libre** se redacta palabra por palabra después de quitar las formas con espacios que la política conoce; otro dato escrito con espacios no se encuentra, y un nombre que también es palabra común (`Rosa`, `Cruz`, `Paz`) se redacta donde aparezca.",
+            "**Niñas, niños y adolescentes** — la fecha de nacimiento se mueve como máximo 60 días, así que pocas personas cruzan los 13 o los 18 años, pero algunas sí. Donde importe, divida la regla por grupo etario con Multi-Column Condition.",
+            "**Las direcciones** se reemplazan como una línea entera. Avenida, colonia, municipio y código postal en columnas separadas se enmascaran de forma independiente y dejan de formar una dirección coherente.",
+            "**La clave del engine** vuelve a vincular los valores enmascarados con producción para quien tiene ambas cosas: el resultado es dato **seudonimizado**, no disociado en el sentido del artículo 32.1, y sigue siendo dato personal. Guarde la clave separada y resguardada."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Verificación",
+      "body": [
+        "Antes de la publicación, la política se verificó fuera de Delphix:",
+        {
+          "list": [
+            "La regla del dígito verificador del CUI se contrastó con CUI publicados como ejemplo, y la del NIT con números publicados como válidos, con y sin `K`.",
+            "La configuración de cada classifier se revisó contra lo que acepta Delphix.",
+            "El descubrimiento se simuló en 159 columnas con la política completa en su umbral de asignación — bien nombradas, mal nombradas y 31 columnas que no son dato personal —, de nuevo con los valores completados con espacios y ceros como los guardan las columnas `CHAR`, y otra vez solo con los classifiers del paquete esencial.",
+            "La tabla que generaliza municipios se auditó para los 340: por nombre, por nombre con el departamento y por código.",
+            "Los algoritmos, ejecutados con el plugin de algoritmos de Delphix, enmascararon los valores de muestra de cada clase de datos y marcadores como `N/A`, contrastando cada salida con su vocabulario; 5.000 CUI en cuanto a validez, colisiones y escritura con o sin espacios, y 4.600 NIT distintos de dos a once dígitos en cuanto a validez y colisiones, con y sin `K`. Cada algoritmo enmascaró además su propio valor de ejemplo."
+          ]
+        },
+        "Todas las columnas se asignaron como se esperaba y todos los valores se enmascararon como se esperaba. Antes de usar la política con datos reales, ejecute un job de descubrimiento y uno de enmascaramiento sobre una copia representativa."
+      ]
+    },
+    {
+      "title": "Fuentes",
+      "body": [
+        {
+          "list": [
+            "Ley de Acceso a la Información Pública, Decreto 57-2008 del Congreso de la República. Constitución Política de la República de Guatemala, artículos 22, 24, 31 y 90. Código Penal, Decreto 17-73, artículos 274 \"A\" a 274 \"G\". Iniciativas de ley 6464 y 6572 (protección de datos personales).",
+            "Ley del Registro Nacional de las Personas, Decreto 90-2005. Ley de Bancos y Grupos Financieros, Decreto 19-2002. Ley General para el Combate del VIH y del SIDA, Decreto 27-2000. Ley de Atención a las Personas con Discapacidad, Decreto 135-96. Ley contra el Femicidio y Otras Formas de Violencia contra la Mujer, Decreto 22-2008. Ley contra la Violencia Sexual, Explotación y Trata de Personas, Decreto 9-2009. Ley para Prevenir, Sancionar y Erradicar la Violencia Intrafamiliar, Decreto 97-96.",
+            "Superintendencia de Administración Tributaria: NIT y su dígito verificador; aceptación del CUI como NIT de la persona individual.",
+            "Instituto Nacional de Estadística: XII Censo Nacional de Población y VII de Vivienda 2018 y proyecciones de población por municipio para 2024 (conjunto de límites y población subnacional publicado en HDX).",
+            "Superintendencia de Bancos: estructura del IBAN guatemalteco. Departamento de Tránsito de la Policía Nacional Civil y SAT: clases de placa."
+          ]
+        }
+      ]
+    }
+  ]
+}
