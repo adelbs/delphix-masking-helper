@@ -1,0 +1,1091 @@
+{
+  "title": "Dominican Republic — Ley 172-13 on Personal Data Protection",
+  "subtitle": "Discovery and masking of Dominican personal data: cédula and RNC with a valid check digit, quasi-identifiers, the sensitive and specially protected data of the law, health data, financial and credit data and criminal records.",
+  "sections": [
+    {
+      "title": "About this discovery policy",
+      "body": [
+        "This discovery policy finds the personal data in a Dominican database and masks it, so that a non-production copy — for testing, development, training or analysis — no longer identifies anyone.",
+        "Masking names and cédulas alone is not enough: a birth date, a sex and a small municipio already point at one person. The policy works in the layers where the risk is:",
+        {
+          "list": [
+            "**Direct identifiers** — identity and electoral card (cédula), RNC, passport, foreigner documents, civil registry records, social security number, driving licence, exequátur, student ID, names, contact, address, accounts and IBAN, cards, devices, cookies, plates, property, free text.",
+            "**Quasi-identifiers** — birth date, age, sex, municipio and its code, distrito municipal, sección and paraje, sector, postal code, marital status, nationality, occupation, employer, education.",
+            "**Sensitive data** — that of articles 6.8 and 6.31: **racial and ethnic origin**, political opinions, religious, philosophical or moral convictions, trade-union membership and sexual life; the **moral or emotional traits** and **affective life** that article 66 names; plus physical traits, biometric and genetic data, gender identity, **migratory status** and being a victim of violence.",
+            "**Health data** — the *information concerning health* of the same articles, in a group of its own: clinical record, Family Health Insurance coverage, ICD-10, procedures, medicines, HIV, blood group, disability, occupational, reproductive and mental health.",
+            "**Financial and credit data** — the history the credit information bureaus keep, debts, the **account balances and movements** that article 66 forbids them, income, assets, pensions, **remittances**, tax amounts, social programmes and housing tenure.",
+            "**Criminal records** — criminal record certificates, procedural status and prosecution or court file numbers (art. 77)."
+          ]
+        },
+        "In Data Control Tower, the policy is a discovery policy with its classifiers, the data classes they vote for, the algorithms those data classes name — and the algorithms those rely on — and the lookup files they read. The appendices list each one with its full configuration.",
+        "The assignment threshold is 60%. An unambiguous column name reaches it on its own; an ambiguous one — `NOMBRE`, `DOCUMENTO`, `EXPEDIENTE`, `CODIGO` — needs the values to agree. A meaningless column name (`CAMPO1`, `OBS`) is still found when the values have a recognizable format or vocabulary: a cédula, an RNC with its hyphens, a phone number with 809, 829 or 849, an address with a street and number, a municipio.",
+        "Column names are recognized in Spanish, in the abbreviations of Dominican systems (`CED`, `NO_CEDULA`, `RNC`, `NSS`, `FEC_NAC`, `COD_MUNI`, `ARS`, `NO_ACTA`) and in English.",
+        {
+          "tip": "Before masking, inventory the binary columns (BLOB, images, PDF). Onboarding processes often store a picture of the cédula — with the photograph, the signature and the fingerprints — and a validation selfie. Report those columns as residual risk."
+        }
+      ]
+    },
+    {
+      "title": "Ley 172-13",
+      "body": [
+        "The **Ley 172-13 sobre Protección de Datos de Carácter Personal** (Gaceta Oficial 10737, 15 December 2013) develops the right to privacy and to access one's own data of **article 44 of the Constitution**, and repeals the Ley 288-05 on credit information bureaus (art. 91). It creates no data protection authority: data subjects exercise their rights before the controller and, failing an answer, through the *habeas data* action in court (arts. 17 to 24, and art. 70 of the Constitution). The Superintendencia de Bancos supervises the credit information bureaus.",
+        "What matters for a copy of production data:",
+        {
+          "list": [
+            "**Scope.** The law applies to personal data recorded in any database and to every later use of it, **in the public and private sectors alike** (art. 2). Personal data is *any numeric, alphabetic, graphic, photographic, acoustic or other information* concerning an identified or identifiable natural person (art. 6.9).",
+            "**Legal persons are left out** (art. 4.4): their data is not personal data, nor are the names, positions and business contacts of the people who work for them when a file holds only that.",
+            "**Specially protected data** is data revealing racial and ethnic origin, political opinions, religious, philosophical or moral convictions, trade-union membership and information concerning health or sexual life (art. 6.8); **sensitive data** is the same without racial and ethnic origin (art. 6.31). No one can be forced to provide it, and **files that reveal it are forbidden** without the person's free consent (art. 75); processing it requires **express written** consent (art. 76).",
+            "**Security and secrecy.** The controller and the processor must adopt the technical, organizational and security measures that prevent alteration, loss, processing, consultation or unauthorized access (art. 5.5), and recording personal data in files that lack technical conditions of integrity and security is forbidden (art. 5.5 a). Everyone involved in any phase of the processing is bound to secrecy (art. 5.6), and access may be given only to those entitled to it (art. 13.6).",
+            "**Criminal offences.** Data on the commission of criminal offences enter a file only once a **trial has been opened** (art. 77).",
+            "**Sanctions.** Knowingly and unlawfully accessing a personal database, or revealing information that the law requires to be kept secret, is punished with a fine of ten to fifty minimum wages, plus damages (art. 84, items 3 and 4); fraudulent use of a credit report, with fines and prison (arts. 86 and 87)."
+          ]
+        },
+        "**The credit information bureaus** have a regime of their own in the same law: they may report only what the law allows, for the periods it sets, and **article 66** forbids them to keep the balances and movements of current and savings accounts, certificates of deposit, a person's moral or emotional traits, affective life, ideologies and political opinions, religious beliefs, physical or mental health and sexual conduct, preference or orientation. The policy uses that list: each of those categories has its data class."
+      ]
+    },
+    {
+      "title": "Dissociation, pseudonymization and non-production copies",
+      "body": [
+        "The law defines a **dissociation procedure** as any processing of personal data such that the information obtained cannot be associated with a determined or determinable person, *by means of coding techniques*, so that it does not allow the natural person to be identified **by third parties** (art. 6.17). Once applied, processing and disclosure need no consent (art. 27.9), and sensitive data may be used for statistical or scientific purposes *when their holders cannot be identified* (art. 75).",
+        "The algorithms of this policy are deterministic for the Delphix masking key: the same cédula masks the same way in every table, which keeps joins working. For a third party with neither the key nor production, the copy is a coding that identifies no one; whoever holds both can link the values again. That makes the masked copy **pseudonymized** data: treat it as personal data.",
+        {
+          "list": [
+            "Keep the engine key separate and safeguarded, as part of the security measures of article 5.5.",
+            "Mask **copies**, never the source database: in-place masking of the production database alters data the controller must keep accurate.",
+            "If you need to rely on the dissociation of article 27.9 or the statistical use of article 75, also measure the re-identification risk of the remaining quasi-identifiers; that is a higher standard than this policy's."
+          ]
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "L1",
+      "title": "Direct identifiers",
+      "intro": [
+        "Data that identifies a person on its own. The **identity and electoral card** (cédula) issued by the Junta Central Electoral is the key of almost every Dominican record: it is also the natural person's RNC, the number of the driving licence and the social security number. It masks the same way everywhere, and cédula and RNC come out with a valid check digit, because applications validate it."
+      ],
+      "domains": [
+        "DO_L1_CEDULA",
+        "DO_L1_RNC",
+        "DO_L1_PASAPORTE",
+        "DO_L1_DOCUMENTO_EXTRANJERO",
+        "DO_L1_ACTA",
+        "DO_L1_SEGURIDAD_SOCIAL",
+        "DO_L1_LICENCIA",
+        "DO_L1_EXEQUATUR",
+        "DO_L1_CODIGO_ESTUDIANTE",
+        "DO_L1_NOMBRE",
+        "DO_L1_APELLIDO",
+        "DO_L1_NOMBRE_COMPLETO",
+        "DO_L1_EMAIL",
+        "DO_L1_TELEFONO",
+        "DO_L1_DIRECCION",
+        "DO_L1_DIRECCION_COMPLEMENTO",
+        "DO_L1_CUENTA_BANCARIA",
+        "DO_L1_TARJETA",
+        "DO_L1_IP",
+        "DO_L1_DISPOSITIVO",
+        "DO_L1_COOKIE",
+        "DO_L1_PLACA",
+        "DO_L1_VEHICULO",
+        "DO_L1_INMUEBLE",
+        "DO_L1_CONTRATO",
+        "DO_L1_USUARIO",
+        "DO_L1_CREDENCIAL",
+        "DO_L1_GEOLOCALIZACION",
+        "DO_L1_TEXTO_LIBRE"
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "Quasi-identifiers",
+      "intro": [
+        "Data that identifies no one on its own, but does in combination. According to the X Censo Nacional de Población y Vivienda (2022), 71 of the 158 municipios have fewer than 20,000 inhabitants and the smallest, Juan Santiago, about 3,500. Below the municipio are the distritos municipales, the secciones and the parajes, of a few thousand or a few hundred people. A birth date, a sex and one of those places point at a handful of people. These attributes are generalized or shifted instead of replaced, and the data keeps its analytical value."
+      ],
+      "domains": [
+        "DO_L2_FECHA_NACIMIENTO",
+        "DO_L2_ANIO_NACIMIENTO",
+        "DO_L2_EDAD",
+        "DO_L2_FECHA_EVENTO",
+        "DO_L2_SEXO",
+        "DO_L2_MUNICIPIO",
+        "DO_L2_CODIGO_MUNICIPIO",
+        "DO_L2_DISTRITO_MUNICIPAL",
+        "DO_L2_LUGAR_POBLADO",
+        "DO_L2_SECTOR",
+        "DO_L2_CODIGO_POSTAL",
+        "DO_L2_ESTADO_CIVIL",
+        "DO_L2_NACIONALIDAD",
+        "DO_L2_OCUPACION",
+        "DO_L2_EMPLEADOR",
+        "DO_L2_ESCOLARIDAD",
+        "DO_L2_CENTRO_EDUCATIVO",
+        "DO_L2_PERSONAS_A_CARGO"
+      ]
+    },
+    {
+      "id": "L3",
+      "title": "Sensitive data",
+      "intro": [
+        "The categories of articles 6.8 and 6.31 that are not about health — which has a group of its own — and those article 66 forbids the bureaus: moral or emotional traits and affective life. The policy adds physical traits, biometric and genetic data and gender identity, which the law does not name but which no one chooses to reveal, **migratory status** — which in the country says who may be deported — and being a victim of violence, which other Dominican laws protect. Categorical columns keep their shape: a Y/N flag stays a flag, a code is replaced by another code and any other value by one from its category's list. Where the values share no vocabulary, they are suppressed to `Sin información`."
+      ],
+      "domains": [
+        "DO_L3_ORIGEN_ETNICO",
+        "DO_L3_IDEOLOGIA_POLITICA",
+        "DO_L3_AFILIACION_PARTIDARIA",
+        "DO_L3_RELIGION",
+        "DO_L3_CONVICCION_MORAL",
+        "DO_L3_AFILIACION_SINDICAL",
+        "DO_L3_PERFIL_EMOCIONAL",
+        "DO_L3_MEDIDA_CORPORAL",
+        "DO_L3_RASGOS_FISICOS",
+        "DO_L3_BIOMETRICO",
+        "DO_L3_GENETICO",
+        "DO_L3_ORIENTACION_SEXUAL",
+        "DO_L3_VIDA_SEXUAL",
+        "DO_L3_IDENTIDAD_GENERO",
+        "DO_L3_CONDICION_MIGRATORIA",
+        "DO_L3_VICTIMA"
+      ]
+    },
+    {
+      "id": "SALUD",
+      "title": "Health data",
+      "intro": [
+        "Information concerning health is sensitive and specially protected data (arts. 6.8 and 6.31); health centres process it under professional secrecy (art. 78) and a credit bureau may not touch it (art. 66.9). The Ley 135-11 on HIV and AIDS adds a confidentiality of its own. The group covers what the health insurers (ARS), the Servicio Nacional de Salud, private hospitals and clinics, laboratories and occupational health departments keep."
+      ],
+      "domains": [
+        "DO_SALUD_IDENTIFICADOR",
+        "DO_SALUD_COBERTURA",
+        "DO_SALUD_DIAGNOSTICO",
+        "DO_SALUD_PROCEDIMIENTO",
+        "DO_SALUD_MEDICAMENTO",
+        "DO_SALUD_TEXTO_CLINICO",
+        "DO_SALUD_RESULTADO_EXAMEN",
+        "DO_SALUD_VIH",
+        "DO_SALUD_GRUPO_SANGUINEO",
+        "DO_SALUD_DISCAPACIDAD",
+        "DO_SALUD_OCUPACIONAL",
+        "DO_SALUD_REPRODUCTIVA",
+        "DO_SALUD_MENTAL"
+      ]
+    },
+    {
+      "id": "FIN",
+      "title": "Financial and credit data",
+      "intro": [
+        "Half of the law is about credit information. Credit history is what the bureaus may report, for limited periods; **account balances and movements** and certificates of deposit are what they may not touch (art. 66, items 1 to 3), and banking secrecy and the Tax Code (Ley 11-92, art. 47) protect them too. Add the amounts that say how much someone has and **remittances**, about a tenth of the economy, which reveal who emigrated. Categories are replaced within their own notation; amounts are mapped to another value of the same order of magnitude, unrelated to the real one."
+      ],
+      "domains": [
+        "DO_FIN_HISTORIAL_CREDITICIO",
+        "DO_FIN_DEUDA",
+        "DO_FIN_SALDOS_MOVIMIENTOS",
+        "DO_FIN_INGRESOS",
+        "DO_FIN_PATRIMONIO",
+        "DO_FIN_PENSION",
+        "DO_FIN_REMESAS",
+        "DO_FIN_TRIBUTARIO",
+        "DO_FIN_PROGRAMA_SOCIAL",
+        "DO_FIN_VIVIENDA"
+      ]
+    },
+    {
+      "id": "PENAL",
+      "title": "Criminal records and case files",
+      "intro": [
+        "Data on the commission of criminal offences may enter a file only once a trial has been opened (art. 77). A record a database has kept from before, or a closed investigation, should not be there; in a copy, they get the same care as sensitive data."
+      ],
+      "domains": [
+        "DO_PENAL_ANTECEDENTES",
+        "DO_PENAL_EXPEDIENTE"
+      ]
+    }
+  ],
+  "domains": {
+    "DO_L1_CEDULA": {
+      "title": "Identity and electoral card (cédula)",
+      "what": [
+        "The document the Junta Central Electoral issues to every Dominican from age 16: eleven digits, written `001-1391820-5` — three for the oficialía where it was issued, seven sequential digits and a Luhn check digit.",
+        "`DOCUMENTO` columns often mix cédulas, RNCs and passports: each value is masked by its shape."
+      ],
+      "masking": [
+        "The eleven digits are mapped keeping the Luhn residue: every masked cédula is valid, and the mapping is one-to-one, so a cédula used as a key does not collide. With or without hyphens, the same cédula gives the same result. An RNC is masked as an RNC; any other value, character by character. See *The cédula and RNC check digits*."
+      ]
+    },
+    "DO_L1_RNC": {
+      "title": "RNC",
+      "what": [
+        "The taxpayer number of the Dirección General de Impuestos Internos: nine digits, written `1-01-85004-3`; the first says who holds it — 1 company, 4 non-profit or public body, 5 foreign natural person — and the last is a check digit. A Dominican natural person's RNC is their cédula, so an RNC column holds both forms."
+      ],
+      "masking": [
+        "An RNC of the 5 series keeps its first digit, the rest are mapped and the check digit is recomputed: it is valid and there are no collisions. A cédula is masked as a cédula. A legal person's RNC — series 1 and 4 — stays, because the law does not protect it (art. 4.4)."
+      ]
+    },
+    "DO_L1_PASAPORTE": {
+      "title": "Passport",
+      "what": [
+        "Dominican passport numbers — two letters and seven digits, `SC1234567` — and foreign ones."
+      ],
+      "masking": [
+        "A cédula or an RNC is masked by its shape; any other number, character by character, keeping length and format."
+      ]
+    },
+    "DO_L1_DOCUMENTO_EXTRANJERO": {
+      "title": "Foreigner documents",
+      "what": [
+        "The residence card of the Dirección General de Migración, the documents of the National Plan for the Regularization of Foreigners (Decreto 327-13) and of the Ley 169-14 — which gave papers of their own to hundreds of thousands of people, most of Haitian origin —, work permits and visas. A foreigner without a cédula pays taxes with an RNC of the 5 series."
+      ],
+      "masking": [
+        "A cédula or an RNC is masked by its shape; any other number, character by character, keeping length and format."
+      ]
+    },
+    "DO_L1_ACTA": {
+      "title": "Civil registry records",
+      "what": [
+        "The book, page and number of the birth, marriage, divorce and death records of the Oficialías del Estado Civil: `Libro 12, Folio 34, Acta 567`."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "DO_L1_SEGURIDAD_SOCIAL": {
+      "title": "Social security number",
+      "what": [
+        "The number of affiliation to the Dominican Social Security System (Ley 87-01). An adult Dominican's is their cédula; minors and foreigners get one of their own from the Tesorería de la Seguridad Social. Also the member number at a health insurer (ARS) or pension fund (AFP)."
+      ],
+      "masking": [
+        "A cédula is masked as a cédula — the same result as in the cédula column —; any other number, digit by digit."
+      ]
+    },
+    "DO_L1_LICENCIA": {
+      "title": "Driving licence",
+      "what": [
+        "The number of the INTRANT driving licence, which is its holder's cédula."
+      ],
+      "masking": [
+        "A cédula is masked as a cédula — the same result as in the cédula column —; any other number, character by character."
+      ]
+    },
+    "DO_L1_EXEQUATUR": {
+      "title": "Exequátur and professional registration",
+      "what": [
+        "The number of the exequátur with which the Executive authorizes doctors, lawyers and other professionals to practise, and the professional association number: it is published next to their name and identifies them."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "DO_L1_CODIGO_ESTUDIANTE": {
+      "title": "Student ID and enrolment number",
+      "what": [
+        "The identifier the Ministry of Education gives each student in the SIGERD and the university enrolment number — the year of entry and a sequence number, `2019-1234`."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "DO_L1_NOMBRE": {
+      "title": "Given name",
+      "what": [
+        "The given name, one or more: `Yokasta`, `Juan Carlos`, `María de los Ángeles`."
+      ],
+      "masking": [
+        "Word by word, replacing each name with one from the list, which gathers names in common use in the Dominican Republic. `de`, `del` and `la` stay in place. More than four words are masked character by character."
+      ]
+    },
+    "DO_L1_APELLIDO": {
+      "title": "Surname",
+      "what": [
+        "The surnames — the father's and the mother's —, in separate columns or together, with their particles: `Tavárez Almonte`, `De la Cruz`, `De los Santos`."
+      ],
+      "masking": [
+        "Word by word, replacing each surname with one from the list; particles stay in place."
+      ]
+    },
+    "DO_L1_NOMBRE_COMPLETO": {
+      "title": "Full name",
+      "what": [
+        "Given names and surnames in a single column: `Juan Carlos Tavárez Almonte`. Also those of the mother, father, spouse, beneficiary, guarantor or personal reference."
+      ],
+      "masking": [
+        "In Dominican order: two words are a given name and a surname; three, a given name and two surnames; four, two and two; five, two given names and three surnames. `SURNAMES, NAMES` with a comma, as in listings, is recognized too. The result is a plausible name, never the original."
+      ]
+    },
+    "DO_L1_EMAIL": {
+      "title": "Email",
+      "what": [
+        "Personal and corporate email addresses."
+      ],
+      "masking": [
+        "The user and the domain are mapped character by character, and the top-level domain — `.com`, `.com.do` — becomes `.test`, reserved for testing: a masked address never delivers a message."
+      ]
+    },
+    "DO_L1_TELEFONO": {
+      "title": "Phone number",
+      "what": [
+        "The country is in the North American Numbering Plan: area code 809, 829 or 849 and seven digits, written `(809) 555-1234`, `809-555-1234` or `+1 829 555 1234`. Landlines and mobiles share the shape."
+      ],
+      "masking": [
+        "The `+1`, the area code and the first digit of the number stay; the other six digits are mapped."
+      ]
+    },
+    "DO_L1_DIRECCION": {
+      "title": "Address",
+      "what": [
+        "Dominican addresses name the street and number, the sector and the municipio: `Calle El Conde No. 45, Ciudad Colonial`, `Av. Winston Churchill #1099, Piantini`, `C/ 5 No. 12, Ensanche Luperón`. In residential complexes, the block, building and apartment; in the countryside, the kilometre of a road."
+      ],
+      "masking": [
+        "The whole line is replaced by a fictitious Dominican address of the same shape — street, number and sector; complex, building and apartment. Sector, municipio and postal code in columns of their own are handled by their data classes."
+      ]
+    },
+    "DO_L1_DIRECCION_COMPLEMENTO": {
+      "title": "Address details",
+      "what": [
+        "Lote, manzana, sector, house, apartment, tower or floor in columns of their own."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "DO_L1_CUENTA_BANCARIA": {
+      "title": "Bank account and IBAN",
+      "what": [
+        "Current and savings account numbers, and the 28-character Dominican IBAN: `DO28 BAGR 0000 0001 2124 5361 1324`, with the bank code and twenty account digits."
+      ],
+      "masking": [
+        "An IBAN, compact or printed in groups of four, goes through the Delphix IBAN algorithm: the account is masked and the two check digits are recomputed, so the IBAN stays valid; the bank code stays. Any other account number is mapped digit by digit."
+      ]
+    },
+    "DO_L1_TARJETA": {
+      "title": "Payment card",
+      "what": [
+        "Credit and debit card numbers, recognized by the Luhn algorithm."
+      ],
+      "masking": [
+        "Credit Card, which comes with Delphix: another number that passes the Luhn check, keeping the first six digits — the issuer, not the holder. Only values shaped like a card reach it; the others pass unchanged instead of failing the row."
+      ]
+    },
+    "DO_L1_IP": {
+      "title": "IP address",
+      "what": [
+        "IPv4 and IPv6 addresses from access and transaction logs."
+      ],
+      "masking": [
+        "Each IPv4 octet is mapped to 1–254; an IPv6 address is mapped keeping its hexadecimal characters."
+      ]
+    },
+    "DO_L1_DISPOSITIVO": {
+      "title": "Device identifier",
+      "what": [
+        "IMEI, IMSI, ICCID, MAC address, advertising and session identifiers."
+      ],
+      "masking": [
+        "Character by character, with the hexadecimal digits in a group of their own: a MAC stays a MAC."
+      ]
+    },
+    "DO_L1_COOKIE": {
+      "title": "Cookies and tracking identifiers",
+      "what": [
+        "Cookie, web analytics and campaign identifiers: they recognize the same person on every visit."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "DO_L1_PLACA": {
+      "title": "Vehicle plate",
+      "what": [
+        "The plate with the class letter — A car, G jeep, L cargo, K motorcycle, and others for public, official, diplomatic or exhibition use — and six digits: `A554189`."
+      ],
+      "masking": [
+        "The letters stay and the six digits are mapped: the plate format is kept."
+      ]
+    },
+    "DO_L1_VEHICULO": {
+      "title": "Vehicle",
+      "what": [
+        "The VIN or chassis number, the engine number, the vehicle registration and the marbete (annual tax sticker)."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "DO_L1_INMUEBLE": {
+      "title": "Real estate",
+      "what": [
+        "The certificate of title (matrícula) and the cadastral designation — parcel and cadastral district — of the Jurisdicción Inmobiliaria: they lead to the home and to the owner."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "DO_L1_CONTRATO": {
+      "title": "Customer and contract numbers",
+      "what": [
+        "Contract, policy, loan, application, member, subscriber, meter, case or administrative file numbers, and customer or employee codes."
+      ],
+      "masking": [
+        "Character by character, keeping length and format. The mapping is deterministic, so joins keep working."
+      ]
+    },
+    "DO_L1_USUARIO": {
+      "title": "User name and social media",
+      "what": [
+        "Login, alias and social media profiles."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "DO_L1_CREDENCIAL": {
+      "title": "Credentials",
+      "what": [
+        "Passwords and their hashes, PINs, security codes and OTPs, CVVs, tokens, API keys, private keys and seed phrases."
+      ],
+      "masking": [
+        "Each character becomes `X`. A credential has no use in a test copy, and a hash masked character by character could still be attacked."
+      ]
+    },
+    "DO_L1_GEOLOCALIZACION": {
+      "title": "Geolocation",
+      "what": [
+        "Latitude and longitude, together or in separate columns, from apps, visits, homes and deliveries."
+      ],
+      "masking": [
+        "The integer part and the first decimal stay — about 11 km — and the other decimals are mapped: the place is generalized, not moved far away."
+      ]
+    },
+    "DO_L1_TEXTO_LIBRE": {
+      "title": "Free text",
+      "what": [
+        "Remarks, complaint descriptions, accounts of events and messages where anything gets written — cédula, RNC, phone and name included."
+      ],
+      "masking": [
+        "First, a Regex Decompose redacts to `[DATO]` the forms written with spaces — phone numbers, the cédula `001 1391820 5`, plates and IBANs —, because Free Text Redaction looks at one word at a time. Then Free Text Redaction: cédula, RNC, passport, email, phones, cards, plates, IP and IBAN become `[DATO]`, and the names and surnames of the list `[NOMBRE]`. The rest of the text stays."
+      ]
+    },
+    "DO_L2_FECHA_NACIMIENTO": {
+      "title": "Birth date",
+      "what": [
+        "The birth date, as a date, timestamp or text."
+      ],
+      "masking": [
+        "Shifted by up to 60 days either way. Ages and school years change for few people; the date stays plausible and the same birth is shifted the same way in every table."
+      ]
+    },
+    "DO_L2_ANIO_NACIMIENTO": {
+      "title": "Birth year",
+      "what": [
+        "The birth year in a column of its own."
+      ],
+      "masking": [
+        "The decade stays and the last digit is mapped: `1985` becomes a year from 1980 to 1989."
+      ]
+    },
+    "DO_L2_EDAD": {
+      "title": "Age",
+      "what": [
+        "Age in years, also age group or five-year band."
+      ],
+      "masking": [
+        "The tens stay and the units are mapped (37 becomes 30–39). A hundred years or more become 90: rare ages identify."
+      ]
+    },
+    "DO_L2_FECHA_EVENTO": {
+      "title": "Dates of personal events",
+      "what": [
+        "Dates that say something about the person: death, marriage, hiring and leaving a job, retirement, hospitalization, diagnosis, childbirth, arrest, sentence."
+      ],
+      "masking": [
+        "Shifted by up to 30 days either way."
+      ]
+    },
+    "DO_L2_SEXO": {
+      "title": "Sex",
+      "what": [
+        "Sex as the system records it: `F`/`M`, `Femenino`/`Masculino`, `Mujer`/`Hombre`, `H`/`M` or the codes 1 and 2."
+      ],
+      "masking": [
+        "Replaced within its own vocabulary: `F` stays `F` or `M`, `1` stays `1` or `2`."
+      ]
+    },
+    "DO_L2_MUNICIPIO": {
+      "title": "Municipio",
+      "what": [
+        "The municipio of residence, birth or care, by name — alone or with the province, `Mella - Independencia` —, as systems write it: with or without accents, in capitals, with the short or the long name."
+      ],
+      "masking": [
+        "A municipio with fewer than 20,000 inhabitants becomes the nearest municipio of its province with at least 20,000; in Independencia, Jimaní. The larger ones and the provinces stay. See *Where people live*."
+      ]
+    },
+    "DO_L2_CODIGO_MUNICIPIO": {
+      "title": "Municipio code",
+      "what": [
+        "The code of the Oficina Nacional de Estadística: two digits for the province and two for the municipio, from `0101` to `3207`."
+      ],
+      "masking": [
+        "The same generalization as the name: a small municipio's code becomes that of the municipio that replaces its name, and the two still match."
+      ]
+    },
+    "DO_L2_DISTRITO_MUNICIPAL": {
+      "title": "Distrito municipal",
+      "what": [
+        "Most municipios are divided into distritos municipales, each with its own board: communities of a few thousand people."
+      ],
+      "masking": [
+        "Replaced by `Distrito municipal`."
+      ]
+    },
+    "DO_L2_LUGAR_POBLADO": {
+      "title": "Sección and paraje",
+      "what": [
+        "The sección, paraje, batey or campo of a rural address: communities of a few hundred people."
+      ],
+      "masking": [
+        "Replaced by `Zona rural`."
+      ]
+    },
+    "DO_L2_SECTOR": {
+      "title": "Sector, barrio and ensanche",
+      "what": [
+        "The sector, barrio, ensanche, urbanización or residential complex of an urban address: `Villa Consuelo`, `Los Mina`, `Ensanche Ozama`."
+      ],
+      "masking": [
+        "Replaced by a common urban sector, unrelated to the original."
+      ]
+    },
+    "DO_L2_CODIGO_POSTAL": {
+      "title": "Postal code",
+      "what": [
+        "The five-digit postal code of the Instituto Postal Dominicano: the first two are the zone."
+      ],
+      "masking": [
+        "The first two digits stay and the other three become `001`: `10101` becomes `10001`."
+      ]
+    },
+    "DO_L2_ESTADO_CIVIL": {
+      "title": "Marital status",
+      "what": [
+        "Single, married, in a free union (unión libre — the most common form of union in the country), separated, divorced or widowed, in words or as a code."
+      ],
+      "masking": [
+        "Replaced by another marital status from the list; a code stays a code."
+      ]
+    },
+    "DO_L2_NACIONALIDAD": {
+      "title": "Nationality",
+      "what": [
+        "Nationality and country of origin. It is not sensitive data in the law, but in a mostly Dominican database a foreign nationality narrows the crowd very quickly, and Haitian nationality points at an origin the country's history makes delicate."
+      ],
+      "masking": [
+        "Replaced by a nationality from the list: Dominican and the largest foreign communities in the country."
+      ]
+    },
+    "DO_L2_OCUPACION": {
+      "title": "Occupation",
+      "what": [
+        "Occupation, profession or trade, in words or by the code of the occupational classification. A rare occupation in a small municipio identifies."
+      ],
+      "masking": [
+        "A text is replaced by a common occupation; a code is mapped digit by digit."
+      ]
+    },
+    "DO_L2_EMPLEADOR": {
+      "title": "Employer",
+      "what": [
+        "The name of the company or institution where the person works."
+      ],
+      "masking": [
+        "Replaced by a fictitious company."
+      ]
+    },
+    "DO_L2_ESCOLARIDAD": {
+      "title": "Education",
+      "what": [
+        "The level of education reached — from none to doctorate, with the Dominican levels of inicial, primaria, secundaria and técnico profesional —, in words or as a code."
+      ],
+      "masking": [
+        "Replaced by another level from the list; a code stays a code."
+      ]
+    },
+    "DO_L2_CENTRO_EDUCATIVO": {
+      "title": "School",
+      "what": [
+        "The school, institute, colegio or university, by name or by the Ministry of Education's establishment code."
+      ],
+      "masking": [
+        "Replaced by a fictitious school."
+      ]
+    },
+    "DO_L2_PERSONAS_A_CARGO": {
+      "title": "Dependants and children",
+      "what": [
+        "Number of dependants, children or household members."
+      ],
+      "masking": [
+        "Values from 0 to 5 stay; above 5 they become 5. Very large households are rare, and a rare count identifies."
+      ]
+    },
+    "DO_L3_ORIGEN_ETNICO": {
+      "title": "Racial and ethnic origin",
+      "what": [
+        "Skin colour or self-identification — mestizo, indio, moreno, mulato, negro, blanco —, in words, as a code or as a flag. In the country *indio* is the word for a brown skin, not indigenous ancestry. It is the *racial and ethnic origin* article 6.8 counts among specially protected data."
+      ],
+      "masking": [
+        "A flag stays a flag, a code is replaced by another code and any other value by a category from the list."
+      ]
+    },
+    "DO_L3_IDEOLOGIA_POLITICA": {
+      "title": "Political opinions",
+      "what": [
+        "Ideology, leaning, sympathy and voting intention, from surveys and records. *Political opinions* are sensitive data (art. 6.31) and a bureau may not keep them (art. 66.7)."
+      ],
+      "masking": [
+        "Replaced by a position from the list."
+      ]
+    },
+    "DO_L3_AFILIACION_PARTIDARIA": {
+      "title": "Party membership",
+      "what": [
+        "The political party the person belongs to. Parties may keep a register of their members (arts. 75 and 76); anywhere else, a file that reveals it needs the person's written consent."
+      ],
+      "masking": [
+        "Replaced by another party from the list; a flag stays a flag."
+      ]
+    },
+    "DO_L3_RELIGION": {
+      "title": "Religion",
+      "what": [
+        "The religion, church or congregation the person belongs to: the *religious convictions* of articles 6.8 and 6.31."
+      ],
+      "masking": [
+        "A flag stays a flag and any other value is replaced by a religion from the list."
+      ]
+    },
+    "DO_L3_CONVICCION_MORAL": {
+      "title": "Philosophical or moral convictions",
+      "what": [
+        "The *philosophical or moral* convictions the law names beside religious ones: conscientious objection, refusal of treatments, membership of lodges."
+      ],
+      "masking": [
+        "The values share no vocabulary: they are suppressed to `Sin información`. Flags and codes keep their shape."
+      ]
+    },
+    "DO_L3_AFILIACION_SINDICAL": {
+      "title": "Trade-union membership",
+      "what": [
+        "The union or professional association, being a union member and union dues deducted from payroll: sensitive data (art. 6.31)."
+      ],
+      "masking": [
+        "A flag stays a flag; any other value becomes `Sin información`."
+      ]
+    },
+    "DO_L3_PERFIL_EMOCIONAL": {
+      "title": "Moral or emotional traits",
+      "what": [
+        "A person's *moral or emotional traits* and the *facts or circumstances of their affective life*, which article 66 forbids the bureaus: psychological profiles, personality or behaviour assessments, interview notes, relationships."
+      ],
+      "masking": [
+        "The values share no vocabulary: they are suppressed to `Sin información`. Flags and codes keep their shape."
+      ]
+    },
+    "DO_L3_MEDIDA_CORPORAL": {
+      "title": "Height and weight",
+      "what": [
+        "Height and weight."
+      ],
+      "masking": [
+        "The first figure and the unit stay and the others are mapped: `1.65 m` is still a height of 1 metre and something, `68 kg` a weight of 60 to 69 kilos."
+      ]
+    },
+    "DO_L3_RASGOS_FISICOS": {
+      "title": "Physical features",
+      "what": [
+        "Distinguishing marks, scars, tattoos, eye, skin and hair colour."
+      ],
+      "masking": [
+        "The values share no vocabulary: they are suppressed to `Sin información`. Flags and codes keep their form."
+      ]
+    },
+    "DO_L3_BIOMETRICO": {
+      "title": "Biometric data",
+      "what": [
+        "Fingerprint templates — the cédula carries the holder's —, face, iris, voice and digitized signature."
+      ],
+      "masking": [
+        "Every character becomes `X`. A masked template authenticates no one."
+      ]
+    },
+    "DO_L3_GENETICO": {
+      "title": "Genetic data",
+      "what": [
+        "Results of genetic and DNA tests, paternity tests, genetic profiles, mutations, karyotype and newborn screening."
+      ],
+      "masking": [
+        "Each character becomes `X`."
+      ]
+    },
+    "DO_L3_ORIENTACION_SEXUAL": {
+      "title": "Sexual orientation",
+      "what": [
+        "Self-declared sexual orientation, in health and diversity records. *Sexual life* is sensitive data (art. 6.31), and *sexual conduct, preference or orientation* is forbidden to the bureaus (art. 66.10)."
+      ],
+      "masking": [
+        "Replaced by a category from the list."
+      ]
+    },
+    "DO_L3_VIDA_SEXUAL": {
+      "title": "Sex life",
+      "what": [
+        "Sexual activity and behaviour, number of partners, sexual debut."
+      ],
+      "masking": [
+        "A flag stays a flag; any other value becomes `Sin información`."
+      ]
+    },
+    "DO_L3_IDENTIDAD_GENERO": {
+      "title": "Gender identity",
+      "what": [
+        "Self-declared gender identity. The law does not name it, but it falls squarely within the sexual life and privacy it protects."
+      ],
+      "masking": [
+        "Replaced by a category from the list."
+      ]
+    },
+    "DO_L3_CONDICION_MIGRATORIA": {
+      "title": "Migratory status",
+      "what": [
+        "Migratory status — permanent or temporary resident, non-resident, regularized under the National Regularization Plan, registered under the Ley 169-14, undocumented — in words, as a code or as a flag. The law does not name it, but since the Constitutional Court's judgment TC/0168/13 it says who may be deported and who lost a nationality."
+      ],
+      "masking": [
+        "A flag stays a flag and any other value is replaced by a status from the list."
+      ]
+    },
+    "DO_L3_VICTIMA": {
+      "title": "Victims of violence",
+      "what": [
+        "Being a victim of violence against women, domestic or sexual violence or trafficking, the type of violence and protection orders. The Ley 24-97, the Ley 137-03 on human trafficking and the Ley 136-03 on children and adolescents protect the victim's identity."
+      ],
+      "masking": [
+        "A flag stays a flag; any other value becomes `Sin información`."
+      ]
+    },
+    "DO_SALUD_IDENTIFICADOR": {
+      "title": "Health identifiers",
+      "what": [
+        "Clinical record, admission, encounter, consultation, prescription and sick-leave certificate numbers."
+      ],
+      "masking": [
+        "Character by character, keeping length and format."
+      ]
+    },
+    "DO_SALUD_COBERTURA": {
+      "title": "Health coverage",
+      "what": [
+        "The health insurer (ARS) of the Family Health Insurance — SeNaSa, in the subsidized and contributory regimes, or a private ARS —, a supplementary plan or international insurance, by name or by code. The subsidized regime says a lot about the person's income."
+      ],
+      "masking": [
+        "A name is replaced by another coverage from the list; a code is mapped digit by digit; a flag stays a flag."
+      ]
+    },
+    "DO_SALUD_DIAGNOSTICO": {
+      "title": "Diagnosis and ICD-10",
+      "what": [
+        "Diagnoses in words or by ICD-10 code, with a dot (`F33.1`) or without (`F331`); causes of death, of sick leave and of hospitalization, history and allergies."
+      ],
+      "masking": [
+        "An ICD-10 code becomes another common code in the same format, and a text a common diagnosis: an HIV or mental disorder diagnosis does not survive as a category."
+      ]
+    },
+    "DO_SALUD_PROCEDIMIENTO": {
+      "title": "Procedures",
+      "what": [
+        "Procedures, tests and surgeries, in words or by code. A viral load or a pregnancy test gives the diagnosis away."
+      ],
+      "masking": [
+        "A code is mapped digit by digit; a text is replaced by a common procedure."
+      ]
+    },
+    "DO_SALUD_MEDICAMENTO": {
+      "title": "Medicines",
+      "what": [
+        "Medicines prescribed or dispensed, by name or by active ingredient. An antiretroviral, an antipsychotic or a contraceptive gives a diagnosis away."
+      ],
+      "masking": [
+        "Replaced by a common medicine from the list; a flag stays a flag."
+      ]
+    },
+    "DO_SALUD_TEXTO_CLINICO": {
+      "title": "Clinical text",
+      "what": [
+        "Anamnesis, history of the present illness, progress, physical examination, plan, discharge summary and nursing notes."
+      ],
+      "masking": [
+        "The same treatment as free text: documents, contacts and the names of the list are redacted, also when the cédula or the phone is written with spaces. The clinical content stays — if it should not be in the copy, suppress the column."
+      ]
+    },
+    "DO_SALUD_RESULTADO_EXAMEN": {
+      "title": "Test results",
+      "what": [
+        "Laboratory and test results — glucose, pregnancy, toxicology, blood alcohol —, also as numeric values."
+      ],
+      "masking": [
+        "Character by character, keeping the format: a number stays a number."
+      ]
+    },
+    "DO_SALUD_VIH": {
+      "title": "HIV and sexually transmitted infections",
+      "what": [
+        "Serological status, viral load and antiretroviral treatment, hepatitis, tuberculosis and sexually transmitted infections. The Ley 135-11 forbids revealing a person's status and requiring the test for a job."
+      ],
+      "masking": [
+        "A flag stays a flag; any other value becomes `Sin información`."
+      ]
+    },
+    "DO_SALUD_GRUPO_SANGUINEO": {
+      "title": "Blood group and Rh",
+      "what": [
+        "Blood group and Rh factor."
+      ],
+      "masking": [
+        "BloodType SL, which comes with Delphix: replaced by another blood group."
+      ]
+    },
+    "DO_SALUD_DISCAPACIDAD": {
+      "title": "Disability",
+      "what": [
+        "The condition and type of disability and the CONADIS certificate, under the Ley 5-13 on disability."
+      ],
+      "masking": [
+        "A flag stays a flag and any other value is replaced by a category from the list."
+      ]
+    },
+    "DO_SALUD_OCUPACIONAL": {
+      "title": "Occupational health",
+      "what": [
+        "The fitness assessment of occupational medical examinations, work accidents, medical leave and absenteeism."
+      ],
+      "masking": [
+        "An assessment is replaced by another from the list — fit, unfit —; a flag stays a flag; the diagnosis falls into its own data class."
+      ]
+    },
+    "DO_SALUD_REPRODUCTIVA": {
+      "title": "Sexual and reproductive health",
+      "what": [
+        "Pregnancy, date of last menstrual period, prenatal care, childbirth, family planning, fertility."
+      ],
+      "masking": [
+        "Flags keep their form; any other value becomes `Sin información`."
+      ]
+    },
+    "DO_SALUD_MENTAL": {
+      "title": "Mental health",
+      "what": [
+        "Mental disorders, psychiatric or psychological care, suicide attempts and substance use. The law protects **physical or mental** health (art. 66.9) and the Ley 12-06 on mental health adds confidentiality of care."
+      ],
+      "masking": [
+        "Flags keep their shape; any other value becomes `Sin información`."
+      ]
+    },
+    "DO_FIN_HISTORIAL_CREDITICIO": {
+      "title": "Credit history",
+      "what": [
+        "The report of the credit information bureaus — TransUnion, DataCrédito —, the score, days past due, the status of the obligation (`Legal`, `Castigado`, `Incobrable`) and collection in court. The law sets what they may report and for how long."
+      ],
+      "masking": [
+        "A score gets other digits of the same length; a flag stays a flag; a status is replaced by another from the list."
+      ]
+    },
+    "DO_FIN_DEUDA": {
+      "title": "Debts",
+      "what": [
+        "Loan and portfolio balances, overdue amounts, instalments, amounts disbursed and limits."
+      ],
+      "masking": [
+        "Masked by CM Numeric, which comes with Delphix: each digit becomes another, and the amount keeps its number of digits, its sign and its decimals — the same order of magnitude, unrelated to the real value."
+      ]
+    },
+    "DO_FIN_SALDOS_MOVIMIENTOS": {
+      "title": "Account balances and movements",
+      "what": [
+        "Balances and movements of current and savings accounts and certificates of deposit: article 66 forbids the bureaus to keep them, and banking secrecy protects them."
+      ],
+      "masking": [
+        "Masked by CM Numeric, which comes with Delphix: each digit becomes another, and the amount keeps its number of digits, its sign and its decimals — the same order of magnitude, unrelated to the real value."
+      ]
+    },
+    "DO_FIN_INGRESOS": {
+      "title": "Income and salary",
+      "what": [
+        "Salary, salary subject to social security contributions, monthly or household income, commissions and the Christmas bonus (regalía pascual)."
+      ],
+      "masking": [
+        "Masked by CM Numeric, which comes with Delphix: each digit becomes another, and the amount keeps its number of digits, its sign and its decimals — the same order of magnitude, unrelated to the real value."
+      ]
+    },
+    "DO_FIN_PATRIMONIO": {
+      "title": "Assets",
+      "what": [
+        "Net worth, assets, appraisals and investments."
+      ],
+      "masking": [
+        "Masked by CM Numeric, which comes with Delphix: each digit becomes another, and the amount keeps its number of digits, its sign and its decimals — the same order of magnitude, unrelated to the real value."
+      ]
+    },
+    "DO_FIN_PENSION": {
+      "title": "Pensions and benefits",
+      "what": [
+        "The amount of the pension from a pension fund (AFP) or the pay-as-you-go scheme, of the benefit, and child support."
+      ],
+      "masking": [
+        "Masked by CM Numeric, which comes with Delphix: each digit becomes another, and the amount keeps its number of digits, its sign and its decimals — the same order of magnitude, unrelated to the real value."
+      ]
+    },
+    "DO_FIN_REMESAS": {
+      "title": "Remittances",
+      "what": [
+        "The amount and frequency of family remittances and being a recipient. Remittances are about a tenth of the Dominican economy, and the data says who emigrated and who supports the family from abroad."
+      ],
+      "masking": [
+        "Masked by CM Numeric, which comes with Delphix: each digit becomes another, and the amount keeps its number of digits, its sign and its decimals — the same order of magnitude, unrelated to the real value."
+      ]
+    },
+    "DO_FIN_TRIBUTARIO": {
+      "title": "Tax data",
+      "what": [
+        "Taxes paid or withheld — ISR, ITBIS, IPI —, taxable income, profits and losses. The Tax Code (Ley 11-92, art. 47) makes what the taxpayer declares confidential."
+      ],
+      "masking": [
+        "Masked by CM Numeric, which comes with Delphix: each digit becomes another, and the amount keeps its number of digits, its sign and its decimals — the same order of magnitude, unrelated to the real value."
+      ]
+    },
+    "DO_FIN_PROGRAMA_SOCIAL": {
+      "title": "Social programmes",
+      "what": [
+        "The transfers of Supérate — Aliméntate, Bono Gas Hogar, Bonoluz, the study grant —, other programmes and the socioeconomic classification of the SIUBEN, often as a flag."
+      ],
+      "masking": [
+        "A flag stays a flag and any other value is replaced by a programme from the list."
+      ]
+    },
+    "DO_FIN_VIVIENDA": {
+      "title": "Housing tenure",
+      "what": [
+        "Housing tenure: owned outright or being paid, rented, lent, occupied without title."
+      ],
+      "masking": [
+        "Replaced by another tenure from the list."
+      ]
+    },
+    "DO_PENAL_ANTECEDENTES": {
+      "title": "Criminal records",
+      "what": [
+        "The criminal record certificate of the Procuraduría General de la República, the type of offence, procedural status, imprisonment and arrest warrants. They may enter a file only once a trial has been opened (art. 77)."
+      ],
+      "masking": [
+        "Replaced by a generic status from the list — no record, convicted, acquitted —, whatever the outcome; a flag stays a flag."
+      ]
+    },
+    "DO_PENAL_EXPEDIENTE": {
+      "title": "Prosecution or court file",
+      "what": [
+        "The number with which the Public Prosecutor's Office and the courts identify a case: the office or court, the year and a sequence number, `NCI-2024-12345` or `01079-2019-00123`."
+      ],
+      "masking": [
+        "The sequence number is mapped digit by digit; the office or court and the year stay. Other numbers are masked character by character."
+      ]
+    }
+  },
+  "closing": [
+    {
+      "title": "The cédula and RNC check digits",
+      "body": [
+        "The **cédula** has eleven digits, written `001-1391820-5`: three for the registry office (oficialía) where it was issued, seven sequential digits and a check digit that is the **Luhn algorithm**'s, computed over all eleven.",
+        {
+          "list": [
+            "The Delphix Payment Card algorithm maps the digits **keeping the Luhn residue** of its input: a valid cédula becomes another valid cédula in a single step, with or without hyphens, and the mapping is one-to-one, so a cédula used as a key does not collide.",
+            "The three digits of the oficialía are mapped too, always the same way: every cédula of one oficialía goes to the same masked oficialía. Aggregates by oficialía survive, but they no longer say where the person registered.",
+            "The few cédulas issued with a check digit that fails Luhn keep their residue, so they stay consistent across tables."
+          ]
+        },
+        "The **RNC** of the Dirección General de Impuestos Internos has nine digits, written `1-01-85004-3`. The first says who holds it — **1** a company, **4** a non-profit or public body, **5** a foreign natural person without a cédula — and the last is a check digit: weights 7 9 8 6 5 4 3 2 from the left, modulus 11, eleven minus the remainder, except that a remainder of 0 gives **2** and one of 1 gives **1**.",
+        {
+          "list": [
+            "The law does not protect legal persons (art. 4.4): an RNC that starts with 1 or 4 **stays as it is**. Only the 5 series — natural persons — is masked, its first digit kept.",
+            "The Delphix Check Digit algorithm writes eleven minus the remainder, and writes both remainder 0 and remainder 1 as 0. An **auxiliary Check Digit with doubled weights** tells them apart — doubling keeps remainder 0 at 0 and turns 1 into 2, so the auxiliary writes zero in the first case and nine in the second — and a Regex Decompose writes 2 or 1 and drops the auxiliary.",
+            "A Dominican natural person's RNC is their cédula: in an RNC column, a cédula is masked as a cédula."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Where people live: municipios, distritos municipales and postal code",
+      "body": [
+        "With the population of the X Censo Nacional de Población y Vivienda (2022) and the location of each municipio, the policy knows the size, the province and the position of the 158 municipios.",
+        {
+          "list": [
+            "A **municipio** with fewer than 20,000 inhabitants becomes the nearest municipio of its **province** with at least 20,000. That is 70 of 158, with about 845,000 people. Juan Santiago becomes Comendador; Las Salinas, Barahona; Restauración, Dajabón.",
+            "The province of **Independencia** has no municipio of 20,000: its largest, **Jimaní** (19,153), stays and takes the others — Cristóbal, Duvergé, Mella, La Descubierta and Postrer Río.",
+            "The **31 provinces and the Distrito Nacional** stay: the smallest is well above the threshold.",
+            "Distance is measured between the centres of the municipios, in a straight line.",
+            "Names are recognized as systems write them: with or without accents, in capitals, alone or with the province (`Mella - Independencia`, `Restauración (Dajabón)`), and with the short or the long name — `Higüey` and `Salvaleón de Higüey`, `Santiago` and `Santiago de los Caballeros`.",
+            "The **municipio codes** of the Oficina Nacional de Estadística — two digits for the province and two for the municipio — follow the same table, so a person's name and code still match.",
+            "The **distrito municipal** becomes `Distrito municipal`, the **sección** and **paraje** `Zona rural`, the **sector** is replaced by another common urban sector and the **postal code** keeps only its first two digits."
+          ]
+        },
+        "Names of municipios that are also given names or surnames, and those of provinces, are left out of the detection list, so that a surname column is not taken for municipios."
+      ]
+    },
+    {
+      "title": "Limits",
+      "body": [
+        {
+          "list": [
+            "**Binary columns** — cédula pictures, fingerprints, validation selfies, PDFs of clinical records in BLOBs — cannot be masked with these algorithms. Inventory them and report them as residual risk.",
+            "**A company's RNC stays**, and so does its business name: the law does not protect legal persons. If an internal policy requires masking them, change the algorithm of the RNC data class.",
+            "**A nine-digit RNC padded with zeros** (`00101850043`) has the shape of a cédula and is masked as one.",
+            "**A check digit in a column of its own** is not recomputed: it is masked and no longer matches the masked cédula or RNC.",
+            "**The phone's area code, the IBAN's bank code and the plate letter stay.**",
+            "**Unconfirmed formats** — the passport, foreigner cards, civil registry records, university enrolment numbers and court files are masked character by character or in parts, so a format other than the expected one is still masked, but with less structure.",
+            "**Data Cleansing lets through what it does not know**: a municipio written in a form the table lacks — abbreviated, misspelled — passes unchanged.",
+            "**Free text** is redacted word by word after the spaced forms the policy knows are removed; other data written with spaces is not found, and a name that is also a common word (`Rosa`, `Cruz`, `Paz`) is redacted wherever it appears.",
+            "**Children and adolescents** — article 79 refers to the Code for the Protection of the Rights of Children and Adolescents (Ley 136-03). The birth date moves at most 60 days, so few people cross the age of 18, but some do. Where it matters, split the rule by age group with Multi-Column Condition.",
+            "**Addresses** are replaced as a whole line. Street, sector, municipio and postal code in separate columns are masked independently and no longer form a coherent address.",
+            "**The engine key** links masked values back to production for whoever holds both: the result is **pseudonymized** data and remains personal data. Keep the key separate and safeguarded."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Verification",
+      "body": [
+        "Before publication, the policy was verified outside Delphix:",
+        {
+          "list": [
+            "The Luhn rule of the cédula was checked against cédulas published as examples, and the RNC rule against numbers published as valid, check digits 1 and 2 included.",
+            "Each classifier's configuration was checked against what Delphix accepts.",
+            "Discovery was simulated on 158 columns with the full policy at its assignment threshold — well named, badly named and 31 columns that are not personal data —, again with the values padded with spaces and zeros as `CHAR` columns store them, and once more with only the essential pack's classifiers.",
+            "The table that generalizes municipios was audited for all 158: by name, by name with the province and by code.",
+            "The algorithms, run with the Delphix algorithm plugin, masked each data class's sample values and placeholders such as `N/A`, checking each output against its vocabulary; 5,000 cédulas for validity, collisions and writing with or without hyphens, 5,000 RNCs of the 5 series for validity and collisions, and 200 RNCs of legal persons, which came out unchanged. Each algorithm also masked its own example value."
+          ]
+        },
+        "Every column was assigned as expected and every value was masked as expected. Before using the policy on real data, run a discovery job and a masking job on a representative copy."
+      ]
+    },
+    {
+      "title": "Sources",
+      "body": [
+        {
+          "list": [
+            "Ley 172-13 sobre Protección de Datos de Carácter Personal (Gaceta Oficial 10737, 15 December 2013). Constitution of the Dominican Republic (2010), articles 44 and 70.",
+            "Ley 87-01 creating the Dominican Social Security System. Ley 135-11 on HIV and AIDS. Ley 5-13 on disability. Ley 12-06 on mental health. Ley 24-97 on violence against women and domestic violence. Ley 137-03 on migrant smuggling and human trafficking. Ley 136-03, Code for the Protection of the Rights of Children and Adolescents. Ley 11-92, Tax Code. Ley 169-14 and Decreto 327-13 (National Plan for the Regularization of Foreigners). Constitutional Court, judgment TC/0168/13.",
+            "Junta Central Electoral: identity and electoral card. Dirección General de Impuestos Internos: the RNC and its check digit.",
+            "Oficina Nacional de Estadística: X Censo Nacional de Población y Vivienda 2022 and territorial division (administrative boundaries published on HDX).",
+            "Superintendencia de Bancos: structure of the Dominican IBAN. Dirección General de Impuestos Internos: plate classes."
+          ]
+        }
+      ]
+    }
+  ]
+}

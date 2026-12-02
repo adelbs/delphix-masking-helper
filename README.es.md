@@ -15,7 +15,7 @@ masking job.
 Cubre también el descubrimiento de dato sensible: las **clases de datos** a las que puede pertenecer
 una columna, los **classifiers** que lo deciden — cada uno se puede probar con una columna que
 describes — y las **políticas de descubrimiento** que ejecuta un job de descubrimiento. Con la herramienta vienen
-políticas de descubrimiento listas para las leyes de protección de datos de **Chile, México, Panamá, Belice, Brasil, Colombia, Argentina, El Salvador, Perú, Ecuador, Uruguay, Costa Rica, España, Jamaica, el Reino Unido, Portugal y Guatemala**,
+políticas de descubrimiento listas para las leyes de protección de datos de **Chile, México, Panamá, Belice, Brasil, Colombia, Argentina, El Salvador, Perú, Ecuador, Uruguay, Costa Rica, España, Jamaica, el Reino Unido, Portugal, Guatemala y República Dominicana**,
 cada una se carga con un clic y está documentada en PDF.
 
 > **La nomenclatura sigue la de Delphix, y la de Data Control Tower.** Un **framework** es una
@@ -468,7 +468,7 @@ La lista se agrupa por región — América del Norte, Centroamérica, Caribe, A
 y se acota con una caja de filtro (país, ley, número; se ignoran los acentos), los botones de región
 y *Solo las cargadas aquí*.
 
-**Descargadas al usarlas.** La instalación no trae los archivos de las políticas: son diecisiete,
+**Descargadas al usarlas.** La instalación no trae los archivos de las políticas: son dieciocho,
 cada una con decenas de megabytes, y usarás una o dos. La lista viene de un catálogo pequeño, y los
 archivos de una política bajan de la release instalada en GitHub — un zip, `preset-<id>.zip` — la
 primera vez que se carga (0,3 a 4 MB); cada PDF de la documentación baja al abrirse, un idioma a la
@@ -491,7 +491,7 @@ la importación, y lo que Delphix se niegue a borrar — porque algo más lo usa
 lugar. Cada paso queda en `import-<fecha>.log` junto al script; los secretos, nunca. Ejecutarlo de
 nuevo retoma donde se detuvo.
 
-Hoy vienen diecisiete, una por país, todas con umbral de 60. Las cifras de abajo son
+Hoy vienen dieciocho, una por país, todas con umbral de 60. Las cifras de abajo son
 del paquete extendido; cada paquete esencial tiene de 11 a 14 clases de datos:
 
 | Política de descubrimiento | Ley | Clases de datos | Classifiers | Algoritmos | Documentación |
@@ -513,6 +513,7 @@ del paquete extendido; cada paquete esencial tiene de 11 a 14 clases de datos:
 | [Reino Unido](presets/uk-gdpr-dpa-2018/) | UK GDPR + DPA 2018 | 73 | 130 | 105 | [es](presets/uk-gdpr-dpa-2018/doc.es.pdf) · [en](presets/uk-gdpr-dpa-2018/doc.en.pdf) · [pt-BR](presets/uk-gdpr-dpa-2018/doc.pt-BR.pdf) |
 | [Portugal](presets/portugal-lei-58-2019/) | RGPD + Lei 58/2019 | 87 | 155 | 299 | [es](presets/portugal-lei-58-2019/doc.es.pdf) · [en](presets/portugal-lei-58-2019/doc.en.pdf) · [pt-BR](presets/portugal-lei-58-2019/doc.pt-BR.pdf) |
 | [Guatemala](presets/guatemala-decreto-57-2008/) | LAIP (Decreto 57-2008) | 88 | 149 | 150 | [es](presets/guatemala-decreto-57-2008/doc.es.pdf) · [en](presets/guatemala-decreto-57-2008/doc.en.pdf) · [pt-BR](presets/guatemala-decreto-57-2008/doc.pt-BR.pdf) |
+| [República Dominicana](presets/dominicana-ley-172-13/) | Ley 172-13 | 88 | 149 | 116 | [es](presets/dominicana-ley-172-13/doc.es.pdf) · [en](presets/dominicana-ley-172-13/doc.en.pdf) · [pt-BR](presets/dominicana-ley-172-13/doc.pt-BR.pdf) |
 
 El descubrimiento no depende solo del nombre de la columna. Las bases de datos rellenan los valores
 — una columna CHAR los completa con espacios, un código guardado como texto suele venir con ceros a la
@@ -526,7 +527,7 @@ nombres.
 Cada una agrupa sus clases de datos en identificadores directos, cuasi-identificadores y los datos
 sensibles que nombra su ley, y enmascara los identificadores nacionales con un dígito verificador
 válido donde el número lo tiene — el RUT de Chile, la CURP y el RFC de México, el RUC de persona
-natural en Panamá, el CPF, el CNPJ (también el alfanumérico), el PIS, el título electoral y el CNS en Brasil, el NIT en Colombia, el CUIT, el CUIL, el CBU y el CVU en Argentina, el DUI y el NIT en El Salvador, el CUI y el NIT en Guatemala, el DNI y el RUC en Perú, la cédula y el RUC en Ecuador, la cédula de identidad y el RUT en Uruguay, y los dos dígitos de control del IBAN costarricense — el único número de Costa Rica que lleva alguno —, y en España la letra del DNI y del NIE, el número de la Seguridad Social, los dígitos de la cuenta y del IBAN, la referencia catastral y el CUPS. El README de cada carpeta explica el diseño y sus límites; el PDF lista cada
+natural en Panamá, el CPF, el CNPJ (también el alfanumérico), el PIS, el título electoral y el CNS en Brasil, el NIT en Colombia, el CUIT, el CUIL, el CBU y el CVU en Argentina, el DUI y el NIT en El Salvador, el CUI y el NIT en Guatemala, la cédula y el RNC en República Dominicana, el DNI y el RUC en Perú, la cédula y el RUC en Ecuador, la cédula de identidad y el RUT en Uruguay, y los dos dígitos de control del IBAN costarricense — el único número de Costa Rica que lleva alguno —, y en España la letra del DNI y del NIE, el número de la Seguridad Social, los dígitos de la cuenta y del IBAN, la referencia catastral y el CUPS. El README de cada carpeta explica el diseño y sus límites; el PDF lista cada
 clase de datos, classifier, algoritmo y archivo, con ejemplos enmascarados.
 
 Donde Delphix ya tiene un algoritmo que hace el trabajo, las políticas usan el suyo en lugar de

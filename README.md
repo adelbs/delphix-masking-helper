@@ -13,7 +13,7 @@ without creating a Rule Set or running a masking job.
 It covers sensitive data discovery too: the **data classes** a column can belong to, the
 **classifiers** that decide it — each one testable against a column you describe — and the
 **discovery policies** a discovery job runs. Ready-made discovery policies for the data protection laws of
-**Chile, Mexico, Panama, Belize, Brazil, Colombia, Argentina, El Salvador, Peru, Ecuador, Uruguay, Costa Rica, Spain, Jamaica, the United Kingdom, Portugal and Guatemala** ship with the tool, each loaded in one click and documented
+**Chile, Mexico, Panama, Belize, Brazil, Colombia, Argentina, El Salvador, Peru, Ecuador, Uruguay, Costa Rica, Spain, Jamaica, the United Kingdom, Portugal, Guatemala and the Dominican Republic** ship with the tool, each loaded in one click and documented
 in a PDF.
 
 > **Wording follows Delphix, and Data Control Tower.** A **framework** is a masking technique the
@@ -454,7 +454,7 @@ The list is grouped by region — North America, Central America, the Caribbean,
 Europe — and narrowed by a filter box (country, law, number; accents are ignored), the region chips
 and *Loaded here only*.
 
-**Downloaded when you use them.** An install does not bring the policies' files: there are seventeen,
+**Downloaded when you use them.** An install does not bring the policies' files: there are eighteen,
 each tens of megabytes, and you will use one or two. The list comes from a small catalog, and a
 policy's files come down from the release you installed on GitHub — one zip, `preset-<id>.zip` —
 the first time you load it (0.3 to 4 MB); each documentation PDF comes down when you open it, one
@@ -477,7 +477,7 @@ deleted before the import, and whatever Delphix refuses to delete — because so
 is updated instead. Every step goes to `import-<date>.log` next to the script; secrets never do.
 Running it again resumes where it stopped.
 
-Seventeen ship today, one per country, all with a threshold of 60. The counts below are the
+Eighteen ship today, one per country, all with a threshold of 60. The counts below are the
 extended pack; each essential pack has 11 to 14 data classes:
 
 | Discovery policy | Law | Data classes | Classifiers | Algorithms | Documentation |
@@ -499,6 +499,7 @@ extended pack; each essential pack has 11 to 14 data classes:
 | [United Kingdom](presets/uk-gdpr-dpa-2018/) | UK GDPR + DPA 2018 | 73 | 130 | 105 | [en](presets/uk-gdpr-dpa-2018/doc.en.pdf) · [pt-BR](presets/uk-gdpr-dpa-2018/doc.pt-BR.pdf) · [es](presets/uk-gdpr-dpa-2018/doc.es.pdf) |
 | [Portugal](presets/portugal-lei-58-2019/) | GDPR + Lei 58/2019 | 87 | 155 | 299 | [en](presets/portugal-lei-58-2019/doc.en.pdf) · [pt-BR](presets/portugal-lei-58-2019/doc.pt-BR.pdf) · [es](presets/portugal-lei-58-2019/doc.es.pdf) |
 | [Guatemala](presets/guatemala-decreto-57-2008/) | LAIP (Decreto 57-2008) | 88 | 149 | 150 | [en](presets/guatemala-decreto-57-2008/doc.en.pdf) · [pt-BR](presets/guatemala-decreto-57-2008/doc.pt-BR.pdf) · [es](presets/guatemala-decreto-57-2008/doc.es.pdf) |
+| [Dominican Republic](presets/dominicana-ley-172-13/) | Ley 172-13 | 88 | 149 | 116 | [en](presets/dominicana-ley-172-13/doc.en.pdf) · [pt-BR](presets/dominicana-ley-172-13/doc.pt-BR.pdf) · [es](presets/dominicana-ley-172-13/doc.es.pdf) |
 
 Detection does not lean on column names alone. Databases pad values — a CHAR column fills them with
 spaces, a code kept as text often comes with zeros on the left — and discovery tests them as they
@@ -510,7 +511,7 @@ places, names.
 
 Each one groups its data classes into direct identifiers, quasi-identifiers and the sensitive data its
 law names, and masks national identifiers with a valid check digit wherever the number has one —
-Chile's RUT, Mexico's CURP and RFC, a natural person's RUC in Panama, Brazil's CPF, CNPJ (alphanumeric too), PIS, voter card and CNS, Colombia's NIT, Argentina's CUIT, CUIL, CBU and CVU, El Salvador's DUI and NIT, Guatemala's CUI and NIT, Peru's DNI and RUC, Ecuador's cédula and RUC, Uruguay's cédula de identidad and RUT, and the two check digits of a Costa Rican IBAN — the only number in Costa Rica that has any —, and in Spain the letter of the DNI and the NIE, the Seguridad Social number, the account and IBAN digits, the referencia catastral and the CUPS. The README in each folder explains the design and
+Chile's RUT, Mexico's CURP and RFC, a natural person's RUC in Panama, Brazil's CPF, CNPJ (alphanumeric too), PIS, voter card and CNS, Colombia's NIT, Argentina's CUIT, CUIL, CBU and CVU, El Salvador's DUI and NIT, Guatemala's CUI and NIT, the Dominican Republic's cédula and RNC, Peru's DNI and RUC, Ecuador's cédula and RUC, Uruguay's cédula de identidad and RUT, and the two check digits of a Costa Rican IBAN — the only number in Costa Rica that has any —, and in Spain the letter of the DNI and the NIE, the Seguridad Social number, the account and IBAN digits, the referencia catastral and the CUPS. The README in each folder explains the design and
 its limits; the PDF lists every data class, classifier, algorithm and file, with masked examples.
 
 Where Delphix already has an algorithm for the job, the policies use it instead of shipping

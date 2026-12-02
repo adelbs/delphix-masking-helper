@@ -25,7 +25,7 @@ The documentation button serves the PDF in the interface language, falling back 
 then to whichever exists.
 
 The app reads nothing else in the folder, so a preset can keep whatever produces it next to the
-output. The seventeen that ship share one layout: `build.mjs` generates `preset.json` and `files/` from
+output. The eighteen that ship share one layout: `build.mjs` generates `preset.json` and `files/` from
 its own definitions and the raw lists in `source/`, and `verify.mjs` checks the result — reviewing
 every classifier, discovery sample columns with the local evaluator in `classifiers/` and masking
 sample values through the running app. Each folder's `README.md` explains the design of its set.
@@ -49,6 +49,7 @@ sample values through the running app. Each folder's `README.md` explains the de
 | [`uk-gdpr-dpa-2018/`](uk-gdpr-dpa-2018/) | United Kingdom — UK GDPR and Data Protection Act 2018 |
 | [`portugal-lei-58-2019/`](portugal-lei-58-2019/) | Portugal — GDPR and Lei n.º 58/2019 |
 | [`guatemala-decreto-57-2008/`](guatemala-decreto-57-2008/) | Guatemala — Ley de Acceso a la Información Pública (Decreto 57-2008) |
+| [`dominicana-ley-172-13/`](dominicana-ley-172-13/) | República Dominicana — Ley 172-13 sobre Protección de Datos de Carácter Personal |
 
 ## Downloaded on first use
 
@@ -243,10 +244,10 @@ guide in `docs/`; the shared wording and how each framework's configuration read
   a policy loaded from an older version says a new one is available, and resetting applies it.
 - **`versionDate`** — the day that version was built, written `YYYY-MM-DD`. It is what says how old
   a policy is, so bump it together with the version; the card and the cover of the PDF show it beside
-  the version number. It is optional, so a preset that does not say still loads, but all seventeen
+  the version number. It is optional, so a preset that does not say still loads, but all eighteen
   that ship carry it. In a `build.mjs` it sits next to the version as `VERSION_DATE`.
 - **`name.en`** is required; the other languages fall back to it.
-- **`profileSet.name`** is what gets saved and sent to Delphix. The seventeen that ship name the
+- **`profileSet.name`** is what gets saved and sent to Delphix. The eighteen that ship name the
   country, the law (or its number) and the version: `CL - Ley 21.719 - v3`. The policy is found by
   the preset it came from, not by name, so a new version renames it and keeps its link to the engine.
 - **`packs.essential`** — the data classes of the essential pack. Loading it brings those data classes, the

@@ -1,0 +1,1091 @@
+{
+  "title": "República Dominicana — Ley 172-13 de Proteção de Dados Pessoais",
+  "subtitle": "Descoberta e mascaramento de dados pessoais dominicanos: cédula e RNC com dígito verificador válido, quase-identificadores, os dados sensíveis e especialmente protegidos da lei, dados de saúde, dados financeiros e de crédito e antecedentes criminais.",
+  "sections": [
+    {
+      "title": "Sobre esta política de descoberta",
+      "body": [
+        "Esta política de descoberta encontra os dados pessoais de um banco de dados dominicano e os mascara, para que uma cópia não produtiva — de testes, desenvolvimento, treinamento ou análise — deixe de identificar alguém.",
+        "Mascarar só nomes e cédulas não basta: uma data de nascimento, um sexo e um município pequeno já apontam para uma pessoa. A política trabalha nas camadas onde está o risco:",
+        {
+          "list": [
+            "**Identificadores diretos** — cédula de identidade e eleitoral, RNC, passaporte, documentos de estrangeiros, atas do registro civil, número da seguridade social, carteira de motorista, exequátur, código de estudante, nomes, contato, endereço, contas e IBAN, cartões, dispositivos, cookies, placas, imóveis, texto livre.",
+            "**Quase-identificadores** — data de nascimento, idade, sexo, município e seu código, distrito municipal, seção e paraje, setor, código postal, estado civil, nacionalidade, ocupação, empregador, escolaridade.",
+            "**Dados sensíveis** — os dos artigos 6.8 e 6.31: **origem racial e étnica**, opiniões políticas, convicções religiosas, filosóficas ou morais, filiação sindical e vida sexual; as **características morais ou emocionais** e a **vida afetiva** que o artigo 66 nomeia; mais os traços físicos, os dados biométricos e genéticos, a identidade de gênero, a **condição migratória** e a condição de vítima de violência.",
+            "**Dados de saúde** — a *informação referente à saúde* dos mesmos artigos, num grupo próprio: prontuário, cobertura do Seguro Familiar de Saúde, CID-10, procedimentos, medicamentos, HIV, grupo sanguíneo, deficiência, saúde ocupacional, reprodutiva e mental.",
+            "**Dados financeiros e de crédito** — o histórico que os birôs de crédito mantêm, as dívidas, os **saldos e movimentos de contas** que o artigo 66 lhes proíbe, renda, patrimônio, aposentadorias, **remessas**, valores tributários, programas sociais e a posse da moradia.",
+            "**Antecedentes criminais** — certidões de antecedentes, situação processual e números de processo do Ministério Público ou dos tribunais (art. 77)."
+          ]
+        },
+        "No Data Control Tower, a política é uma política de descoberta com seus classifiers, as classes de dados em que eles votam, os algoritmos que essas classes de dados nomeiam — e os algoritmos em que esses se apoiam — e os arquivos de lookup que eles leem. Os apêndices listam cada um com sua configuração completa.",
+        "O limiar de atribuição é 60%. Um nome de coluna inequívoco o atinge sozinho; um ambíguo — `NOMBRE`, `DOCUMENTO`, `EXPEDIENTE`, `CODIGO` — precisa que os valores concordem. Uma coluna de nome sem sentido (`CAMPO1`, `OBS`) ainda é encontrada quando os valores têm formato ou vocabulário reconhecível: uma cédula, um RNC com seus hífens, um telefone com 809, 829 ou 849, um endereço com rua e número, um município.",
+        "Os nomes de coluna são reconhecidos em espanhol, nas abreviaturas dos sistemas dominicanos (`CED`, `NO_CEDULA`, `RNC`, `NSS`, `FEC_NAC`, `COD_MUNI`, `ARS`, `NO_ACTA`) e em inglês.",
+        {
+          "tip": "Antes de mascarar, inventarie as colunas binárias (BLOB, imagens, PDF). Os processos de cadastro costumam guardar a foto da cédula — com a fotografia, a assinatura e as digitais — e uma selfie de validação. Reporte essas colunas como risco residual."
+        }
+      ]
+    },
+    {
+      "title": "A Ley 172-13",
+      "body": [
+        "A **Ley 172-13 sobre Protección de Datos de Carácter Personal** (Gaceta Oficial 10737, 15 de dezembro de 2013) desenvolve o direito à intimidade e ao acesso aos próprios dados do **artigo 44 da Constituição**, e revoga a Ley 288-05 sobre os birôs de crédito (art. 91). Não cria uma autoridade de proteção de dados: o titular exerce seus direitos perante o responsável e, sem resposta, pela ação de *habeas data* nos tribunais (arts. 17 a 24 e art. 70 da Constituição). A Superintendencia de Bancos supervisiona os birôs de crédito.",
+        "O que importa para uma cópia de dados de produção:",
+        {
+          "list": [
+            "**Alcance.** A lei se aplica aos dados pessoais registrados em qualquer banco de dados e a todo uso posterior, **nos setores público e privado** (art. 2). Dado pessoal é *qualquer informação numérica, alfabética, gráfica, fotográfica, acústica ou de outro tipo* referente a uma pessoa física identificada ou identificável (art. 6.9).",
+            "**As pessoas jurídicas ficam de fora** (art. 4.4): os dados delas não são dados pessoais, como também não o são os nomes, cargos e contatos profissionais de quem trabalha nelas quando o arquivo se limita a isso.",
+            "**Dados especialmente protegidos** são os que revelam origem racial e étnica, opiniões políticas, convicções religiosas, filosóficas ou morais, filiação sindical e informação referente à saúde ou à vida sexual (art. 6.8); os **sensíveis** são os mesmos sem a origem racial e étnica (art. 6.31). Ninguém pode ser obrigado a fornecê-los, e é **proibido formar arquivos que os revelem** sem o consentimento livre da pessoa (art. 75); tratá-los exige consentimento **expresso e por escrito** (art. 76).",
+            "**Segurança e sigilo.** O responsável e o encarregado devem adotar as medidas técnicas, organizacionais e de segurança que evitem a alteração, perda, tratamento, consulta ou acesso não autorizado (art. 5.5), e é proibido registrar dados pessoais em arquivos sem condições técnicas de integridade e segurança (art. 5.5 a). Quem participa de qualquer fase do tratamento fica obrigado ao sigilo (art. 5.6), e o acesso só pode ser dado a quem tem direito a ele (art. 13.6).",
+            "**Infrações penais.** Os dados sobre a prática de infrações penais só entram num arquivo a partir da **abertura do juízo** (art. 77).",
+            "**Sanções.** Acessar de propósito e ilegitimamente um banco de dados pessoais, ou revelar informação cujo sigilo a lei manda guardar, é punido com multa de dez a cinquenta salários mínimos, além das perdas e danos (art. 84, incisos 3 e 4); o uso fraudulento de um relatório de crédito, com multa e prisão (arts. 86 e 87)."
+          ]
+        },
+        "**Os birôs de crédito** — as *Sociedades de Información Crediticia* — têm um regime próprio na mesma lei: só podem relatar o que a lei permite, pelos prazos que ela fixa, e o **artigo 66** os proíbe de guardar os saldos e movimentos de contas correntes e de poupança, os certificados de depósito, as características morais ou emocionais, a vida afetiva, as ideologias e opiniões políticas, as crenças religiosas, a saúde física ou psíquica e a conduta, preferência ou orientação sexual de uma pessoa. A política usa essa lista: cada uma dessas categorias tem sua classe de dados."
+      ]
+    },
+    {
+      "title": "Dissociação, pseudonimização e cópias não produtivas",
+      "body": [
+        "A lei define o **procedimento de dissociação** como todo tratamento de dados pessoais de modo que a informação obtida não possa ser associada a pessoa determinada ou determinável, *mediante o uso de técnicas de codificação*, de forma que não permita identificar a pessoa física **perante terceiros** (art. 6.17). Quando ele foi aplicado, o tratamento e a cessão dispensam consentimento (art. 27.9), e os dados sensíveis podem ser usados para fins estatísticos ou científicos *quando seus titulares não puderem ser identificados* (art. 75).",
+        "Os algoritmos desta política são determinísticos para a chave de mascaramento do Delphix: a mesma cédula é mascarada igual em todas as tabelas, o que mantém os joins. Para um terceiro que não tem a chave nem a produção, a cópia é uma codificação que não identifica ninguém; quem tem as duas coisas pode voltar a associar os valores. Por isso a cópia mascarada é dado **pseudonimizado**: trate-a como dado pessoal.",
+        {
+          "list": [
+            "Guarde a chave do engine separada e protegida, como parte das medidas de segurança do artigo 5.5.",
+            "Mascare **cópias**, nunca a base de origem: o mascaramento no lugar sobre a base produtiva altera dados que o responsável deve manter exatos.",
+            "Se o que você precisa é invocar a dissociação do artigo 27.9 ou o uso estatístico do artigo 75, meça também o risco de reidentificação dos quase-identificadores que restam; é um padrão mais alto que o desta política."
+          ]
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "L1",
+      "title": "Identificadores diretos",
+      "intro": [
+        "Dados que identificam uma pessoa sozinhos. A **cédula de identidade e eleitoral** emitida pela Junta Central Electoral é a chave de quase todo registro dominicano: é também o RNC da pessoa física, o número da carteira de motorista e o número da seguridade social. É mascarada igual em toda parte, e cédula e RNC saem com dígito verificador válido, porque as aplicações o validam."
+      ],
+      "domains": [
+        "DO_L1_CEDULA",
+        "DO_L1_RNC",
+        "DO_L1_PASAPORTE",
+        "DO_L1_DOCUMENTO_EXTRANJERO",
+        "DO_L1_ACTA",
+        "DO_L1_SEGURIDAD_SOCIAL",
+        "DO_L1_LICENCIA",
+        "DO_L1_EXEQUATUR",
+        "DO_L1_CODIGO_ESTUDIANTE",
+        "DO_L1_NOMBRE",
+        "DO_L1_APELLIDO",
+        "DO_L1_NOMBRE_COMPLETO",
+        "DO_L1_EMAIL",
+        "DO_L1_TELEFONO",
+        "DO_L1_DIRECCION",
+        "DO_L1_DIRECCION_COMPLEMENTO",
+        "DO_L1_CUENTA_BANCARIA",
+        "DO_L1_TARJETA",
+        "DO_L1_IP",
+        "DO_L1_DISPOSITIVO",
+        "DO_L1_COOKIE",
+        "DO_L1_PLACA",
+        "DO_L1_VEHICULO",
+        "DO_L1_INMUEBLE",
+        "DO_L1_CONTRATO",
+        "DO_L1_USUARIO",
+        "DO_L1_CREDENCIAL",
+        "DO_L1_GEOLOCALIZACION",
+        "DO_L1_TEXTO_LIBRE"
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "Quase-identificadores",
+      "intro": [
+        "Dados que não identificam ninguém sozinhos, mas sim combinados. Segundo o X Censo Nacional de Población y Vivienda (2022), 71 dos 158 municípios têm menos de 20.000 habitantes e o menor, Juan Santiago, tem cerca de 3.500. Abaixo do município estão os distritos municipais, as seções e os parajes, de poucos milhares ou poucas centenas de pessoas. Uma data de nascimento, um sexo e um desses lugares apontam para um punhado de pessoas. Esses atributos são generalizados ou deslocados em vez de substituídos, e o dado mantém seu valor analítico."
+      ],
+      "domains": [
+        "DO_L2_FECHA_NACIMIENTO",
+        "DO_L2_ANIO_NACIMIENTO",
+        "DO_L2_EDAD",
+        "DO_L2_FECHA_EVENTO",
+        "DO_L2_SEXO",
+        "DO_L2_MUNICIPIO",
+        "DO_L2_CODIGO_MUNICIPIO",
+        "DO_L2_DISTRITO_MUNICIPAL",
+        "DO_L2_LUGAR_POBLADO",
+        "DO_L2_SECTOR",
+        "DO_L2_CODIGO_POSTAL",
+        "DO_L2_ESTADO_CIVIL",
+        "DO_L2_NACIONALIDAD",
+        "DO_L2_OCUPACION",
+        "DO_L2_EMPLEADOR",
+        "DO_L2_ESCOLARIDAD",
+        "DO_L2_CENTRO_EDUCATIVO",
+        "DO_L2_PERSONAS_A_CARGO"
+      ]
+    },
+    {
+      "id": "L3",
+      "title": "Dados sensíveis",
+      "intro": [
+        "As categorias dos artigos 6.8 e 6.31 que não são de saúde — que tem grupo próprio — e as que o artigo 66 proíbe aos birôs: as características morais ou emocionais e a vida afetiva. A política acrescenta os traços físicos, os dados biométricos e genéticos e a identidade de gênero, que a lei não nomeia mas que ninguém escolhe revelar, a **condição migratória** — que no país diz quem pode ser expulso — e a condição de vítima de violência, que outras leis dominicanas mandam proteger. As colunas categóricas conservam sua forma: uma flag S/N continua flag, um código é substituído por outro código e qualquer outro valor por um da lista da sua categoria. Onde os valores não compartilham vocabulário, são suprimidos para `Sin información`."
+      ],
+      "domains": [
+        "DO_L3_ORIGEN_ETNICO",
+        "DO_L3_IDEOLOGIA_POLITICA",
+        "DO_L3_AFILIACION_PARTIDARIA",
+        "DO_L3_RELIGION",
+        "DO_L3_CONVICCION_MORAL",
+        "DO_L3_AFILIACION_SINDICAL",
+        "DO_L3_PERFIL_EMOCIONAL",
+        "DO_L3_MEDIDA_CORPORAL",
+        "DO_L3_RASGOS_FISICOS",
+        "DO_L3_BIOMETRICO",
+        "DO_L3_GENETICO",
+        "DO_L3_ORIENTACION_SEXUAL",
+        "DO_L3_VIDA_SEXUAL",
+        "DO_L3_IDENTIDAD_GENERO",
+        "DO_L3_CONDICION_MIGRATORIA",
+        "DO_L3_VICTIMA"
+      ]
+    },
+    {
+      "id": "SALUD",
+      "title": "Dados de saúde",
+      "intro": [
+        "A informação referente à saúde é dado sensível e especialmente protegido (arts. 6.8 e 6.31); os estabelecimentos de saúde a tratam sob sigilo profissional (art. 78) e um birô de crédito não pode tocá-la (art. 66.9). A Ley 135-11 sobre HIV e aids acrescenta sua própria confidencialidade. O grupo cobre o que guardam as operadoras de saúde (ARS), o Servicio Nacional de Salud, os hospitais e clínicas privadas, os laboratórios e as áreas de saúde ocupacional."
+      ],
+      "domains": [
+        "DO_SALUD_IDENTIFICADOR",
+        "DO_SALUD_COBERTURA",
+        "DO_SALUD_DIAGNOSTICO",
+        "DO_SALUD_PROCEDIMIENTO",
+        "DO_SALUD_MEDICAMENTO",
+        "DO_SALUD_TEXTO_CLINICO",
+        "DO_SALUD_RESULTADO_EXAMEN",
+        "DO_SALUD_VIH",
+        "DO_SALUD_GRUPO_SANGUINEO",
+        "DO_SALUD_DISCAPACIDAD",
+        "DO_SALUD_OCUPACIONAL",
+        "DO_SALUD_REPRODUCTIVA",
+        "DO_SALUD_MENTAL"
+      ]
+    },
+    {
+      "id": "FIN",
+      "title": "Dados financeiros e de crédito",
+      "intro": [
+        "Metade da lei trata de informação de crédito. O histórico de crédito é o que os birôs podem relatar, por prazos limitados; os **saldos e movimentos de contas** e os certificados de depósito são o que não podem tocar (art. 66, incisos 1 a 3), e o sigilo bancário e o Código Tributário (Ley 11-92, art. 47) também os protegem. Somam-se os valores que dizem quanto alguém tem e as **remessas**, cerca de um décimo da economia, que denunciam quem emigrou. As categorias são substituídas dentro da sua própria notação; os valores são mapeados para outro da mesma ordem de grandeza, sem relação com o real."
+      ],
+      "domains": [
+        "DO_FIN_HISTORIAL_CREDITICIO",
+        "DO_FIN_DEUDA",
+        "DO_FIN_SALDOS_MOVIMIENTOS",
+        "DO_FIN_INGRESOS",
+        "DO_FIN_PATRIMONIO",
+        "DO_FIN_PENSION",
+        "DO_FIN_REMESAS",
+        "DO_FIN_TRIBUTARIO",
+        "DO_FIN_PROGRAMA_SOCIAL",
+        "DO_FIN_VIVIENDA"
+      ]
+    },
+    {
+      "id": "PENAL",
+      "title": "Antecedentes criminais e processos",
+      "intro": [
+        "Os dados sobre a prática de infrações penais só podem entrar num arquivo a partir da abertura do juízo (art. 77). Um antecedente que uma base guarda de antes, ou uma investigação arquivada, não deveria estar ali; numa cópia, recebem o mesmo cuidado que os dados sensíveis."
+      ],
+      "domains": [
+        "DO_PENAL_ANTECEDENTES",
+        "DO_PENAL_EXPEDIENTE"
+      ]
+    }
+  ],
+  "domains": {
+    "DO_L1_CEDULA": {
+      "title": "Cédula de identidade e eleitoral",
+      "what": [
+        "O documento que a Junta Central Electoral emite a todo dominicano a partir dos 16 anos: onze dígitos, escritos `001-1391820-5` — três da oficialía onde foi emitida, sete sequenciais e um dígito verificador de Luhn.",
+        "As colunas `DOCUMENTO` costumam misturar cédulas, RNC e passaportes: cada valor é mascarado pela sua forma."
+      ],
+      "masking": [
+        "Os onze dígitos são mapeados conservando o resto de Luhn: toda cédula mascarada é válida, e o mapeamento é um para um, então uma cédula usada como chave não colide. Com ou sem hífens, a mesma cédula dá o mesmo resultado. Um RNC é mascarado como RNC; qualquer outro valor, caractere a caractere. Veja *Os dígitos verificadores da cédula e do RNC*."
+      ]
+    },
+    "DO_L1_RNC": {
+      "title": "RNC",
+      "what": [
+        "O Registro Nacional de Contribuyentes da Dirección General de Impuestos Internos: nove dígitos, escritos `1-01-85004-3`; o primeiro diz quem o tem — 1 empresa, 4 entidade sem fins lucrativos ou ente público, 5 pessoa física estrangeira — e o último é um dígito verificador. O RNC de uma pessoa física dominicana é a sua cédula, então uma coluna de RNC traz as duas formas."
+      ],
+      "masking": [
+        "Um RNC da série 5 mantém o primeiro dígito, os demais são mapeados e o dígito verificador é recalculado: é válido e não há colisões. Uma cédula é mascarada como cédula. O RNC de uma pessoa jurídica — séries 1 e 4 — é mantido, porque a lei não a protege (art. 4.4)."
+      ]
+    },
+    "DO_L1_PASAPORTE": {
+      "title": "Passaporte",
+      "what": [
+        "Números de passaporte dominicanos — duas letras e sete dígitos, `SC1234567` — e estrangeiros."
+      ],
+      "masking": [
+        "Uma cédula ou um RNC são mascarados pela sua forma; qualquer outro número, caractere a caractere, mantendo comprimento e formato."
+      ]
+    },
+    "DO_L1_DOCUMENTO_EXTRANJERO": {
+      "title": "Documentos de estrangeiros",
+      "what": [
+        "A carteira de residência da Dirección General de Migración, os documentos do Plano Nacional de Regularização de Estrangeiros (Decreto 327-13) e da Ley 169-14 — que deram papéis próprios a centenas de milhares de pessoas, a maioria de origem haitiana —, autorizações de trabalho e vistos. Um estrangeiro sem cédula paga impostos com um RNC da série 5."
+      ],
+      "masking": [
+        "Uma cédula ou um RNC são mascarados pela sua forma; qualquer outro número, caractere a caractere, mantendo comprimento e formato."
+      ]
+    },
+    "DO_L1_ACTA": {
+      "title": "Atas do registro civil",
+      "what": [
+        "O livro, a folha e o número das atas de nascimento, casamento, divórcio e óbito das Oficialías del Estado Civil: `Libro 12, Folio 34, Acta 567`."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo comprimento e formato."
+      ]
+    },
+    "DO_L1_SEGURIDAD_SOCIAL": {
+      "title": "Número da seguridade social",
+      "what": [
+        "O número de filiação ao Sistema Dominicano de Seguridad Social (Ley 87-01). O de um dominicano maior de idade é a sua cédula; menores e estrangeiros recebem um próprio da Tesorería de la Seguridad Social. Também o número de afiliado a uma operadora de saúde (ARS) ou fundo de pensão (AFP)."
+      ],
+      "masking": [
+        "Uma cédula é mascarada como cédula — o mesmo resultado que na coluna da cédula —; qualquer outro número, dígito a dígito."
+      ]
+    },
+    "DO_L1_LICENCIA": {
+      "title": "Carteira de motorista",
+      "what": [
+        "O número da carteira de motorista do INTRANT, que é a cédula do titular."
+      ],
+      "masking": [
+        "Uma cédula é mascarada como cédula — o mesmo resultado que na coluna da cédula —; qualquer outro número, caractere a caractere."
+      ]
+    },
+    "DO_L1_EXEQUATUR": {
+      "title": "Exequátur e registro profissional",
+      "what": [
+        "O número do exequátur com que o Poder Executivo habilita médicos, advogados e outros profissionais, e o número de inscrição no colégio profissional: é publicado ao lado do nome e o identifica."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo comprimento e formato."
+      ]
+    },
+    "DO_L1_CODIGO_ESTUDIANTE": {
+      "title": "Código de estudante e matrícula",
+      "what": [
+        "O identificador que o Ministério da Educação atribui a cada estudante no SIGERD e a matrícula universitária — o ano de ingresso e um sequencial, `2019-1234`."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo comprimento e formato."
+      ]
+    },
+    "DO_L1_NOMBRE": {
+      "title": "Nome",
+      "what": [
+        "O prenome, um ou mais: `Yokasta`, `Juan Carlos`, `María de los Ángeles`."
+      ],
+      "masking": [
+        "Palavra por palavra, substituindo cada nome por um da lista, que reúne nomes de uso comum na República Dominicana. `de`, `del` e `la` ficam no lugar. Mais de quatro palavras são mascaradas caractere a caractere."
+      ]
+    },
+    "DO_L1_APELLIDO": {
+      "title": "Sobrenome",
+      "what": [
+        "Os sobrenomes — o do pai e o da mãe —, em colunas separadas ou juntos, com suas partículas: `Tavárez Almonte`, `De la Cruz`, `De los Santos`."
+      ],
+      "masking": [
+        "Palavra por palavra, substituindo cada sobrenome por um da lista; as partículas ficam no lugar."
+      ]
+    },
+    "DO_L1_NOMBRE_COMPLETO": {
+      "title": "Nome completo",
+      "what": [
+        "Nomes e sobrenomes numa coluna só: `Juan Carlos Tavárez Almonte`. Também os da mãe, do pai, do cônjuge, do beneficiário, do fiador ou da referência pessoal."
+      ],
+      "masking": [
+        "Na ordem dominicana: duas palavras são nome e sobrenome; três, um nome e dois sobrenomes; quatro, dois e dois; cinco, dois nomes e três sobrenomes. `SOBRENOMES, NOMES` com vírgula, como nas listagens, também é reconhecido. O resultado é um nome plausível, nunca o original."
+      ]
+    },
+    "DO_L1_EMAIL": {
+      "title": "E-mail",
+      "what": [
+        "Endereços de e-mail pessoais e corporativos."
+      ],
+      "masking": [
+        "O usuário e o domínio são mapeados caractere a caractere, e o domínio de topo — `.com`, `.com.do` — vira `.test`, reservado para testes: um endereço mascarado nunca entrega uma mensagem."
+      ]
+    },
+    "DO_L1_TELEFONO": {
+      "title": "Telefone",
+      "what": [
+        "O país está no plano de numeração da América do Norte: código de área 809, 829 ou 849 e sete dígitos, escritos `(809) 555-1234`, `809-555-1234` ou `+1 829 555 1234`. Fixos e celulares têm a mesma forma."
+      ],
+      "masking": [
+        "O `+1`, o código de área e o primeiro dígito do número são mantidos; os outros seis dígitos são mapeados."
+      ]
+    },
+    "DO_L1_DIRECCION": {
+      "title": "Endereço",
+      "what": [
+        "Os endereços dominicanos nomeiam a rua e o número, o setor e o município: `Calle El Conde No. 45, Ciudad Colonial`, `Av. Winston Churchill #1099, Piantini`, `C/ 5 No. 12, Ensanche Luperón`. Nos condomínios, a quadra, o edifício e o apartamento; no campo, o quilômetro de uma estrada."
+      ],
+      "masking": [
+        "A linha inteira é substituída por um endereço dominicano fictício com a mesma forma — rua, número e setor; condomínio, edifício e apartamento. Setor, município e código postal em colunas próprias são tratados pelas suas classes de dados."
+      ]
+    },
+    "DO_L1_DIRECCION_COMPLEMENTO": {
+      "title": "Complemento do endereço",
+      "what": [
+        "Lote, quadra, setor, casa, apartamento, torre ou andar em colunas próprias."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo tamanho e formato."
+      ]
+    },
+    "DO_L1_CUENTA_BANCARIA": {
+      "title": "Conta bancária e IBAN",
+      "what": [
+        "Números de contas correntes e de poupança, e o IBAN dominicano de 28 caracteres: `DO28 BAGR 0000 0001 2124 5361 1324`, com o código do banco e vinte dígitos de conta."
+      ],
+      "masking": [
+        "Um IBAN, compacto ou impresso em grupos de quatro, passa pelo algoritmo IBAN do Delphix: a conta é mascarada e os dois dígitos de controle são recalculados, então o IBAN continua válido; o código do banco é mantido. Qualquer outro número de conta é mapeado dígito a dígito."
+      ]
+    },
+    "DO_L1_TARJETA": {
+      "title": "Cartão de pagamento",
+      "what": [
+        "Números de cartões de crédito e débito, reconhecidos pelo algoritmo de Luhn."
+      ],
+      "masking": [
+        "Credit Card, que vem com o Delphix: outro número que passa no Luhn, mantendo os seis primeiros dígitos — o emissor, não o titular. Só valores com forma de cartão chegam a ele; os outros passam sem mudança em vez de derrubar a linha."
+      ]
+    },
+    "DO_L1_IP": {
+      "title": "Endereço IP",
+      "what": [
+        "Endereços IPv4 e IPv6 de registros de acesso e transações."
+      ],
+      "masking": [
+        "Cada octeto IPv4 é mapeado para 1–254; um IPv6 é mapeado mantendo seus caracteres hexadecimais."
+      ]
+    },
+    "DO_L1_DISPOSITIVO": {
+      "title": "Identificador de dispositivo",
+      "what": [
+        "IMEI, IMSI, ICCID, endereço MAC, identificadores de publicidade e de sessão."
+      ],
+      "masking": [
+        "Caractere a caractere, com os dígitos hexadecimais num grupo próprio: um MAC continua MAC."
+      ]
+    },
+    "DO_L1_COOKIE": {
+      "title": "Cookies e identificadores de rastreamento",
+      "what": [
+        "Identificadores de cookie, de analytics e de campanhas: servem para reconhecer a mesma pessoa a cada visita."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo tamanho e formato."
+      ]
+    },
+    "DO_L1_PLACA": {
+      "title": "Placa de veículo",
+      "what": [
+        "A placa com a letra da classe — A automóvel, G jipe, L carga, K motocicleta, e outras para uso público, oficial, diplomático ou de exibição — e seis dígitos: `A554189`."
+      ],
+      "masking": [
+        "As letras são mantidas e os seis dígitos são mapeados: o formato da placa se mantém."
+      ]
+    },
+    "DO_L1_VEHICULO": {
+      "title": "Veículo",
+      "what": [
+        "O VIN ou número do chassi, o número do motor, a matrícula do veículo e o *marbete* (selo do imposto anual)."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo comprimento e formato."
+      ]
+    },
+    "DO_L1_INMUEBLE": {
+      "title": "Imóvel",
+      "what": [
+        "O certificado de título (matrícula) e a designação cadastral — parcela e distrito cadastral — da Jurisdicción Inmobiliaria: levam ao domicílio e ao proprietário."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo comprimento e formato."
+      ]
+    },
+    "DO_L1_CONTRATO": {
+      "title": "Números de cliente e contrato",
+      "what": [
+        "Números de contrato, apólice, crédito, solicitação, sócio, assinante, medidor, caso ou processo administrativo, e códigos de cliente ou funcionário."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo tamanho e formato. O mapeamento é determinístico, então os joins continuam funcionando."
+      ]
+    },
+    "DO_L1_USUARIO": {
+      "title": "Usuário e redes sociais",
+      "what": [
+        "Login, apelido e perfis em redes sociais."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo tamanho e formato."
+      ]
+    },
+    "DO_L1_CREDENCIAL": {
+      "title": "Credenciais",
+      "what": [
+        "Senhas e seus hashes, PIN, códigos de segurança e OTP, CVV, tokens, chaves de API, chaves privadas e frases-semente."
+      ],
+      "masking": [
+        "Cada caractere vira `X`. Uma credencial não tem uso numa cópia de teste, e um hash mascarado caractere a caractere ainda poderia ser atacado."
+      ]
+    },
+    "DO_L1_GEOLOCALIZACION": {
+      "title": "Geolocalização",
+      "what": [
+        "Latitude e longitude, juntas ou em colunas separadas, de aplicativos, visitas, domicílios e entregas."
+      ],
+      "masking": [
+        "A parte inteira e o primeiro decimal são mantidos — uns 11 km — e os demais decimais são mapeados: o lugar é generalizado, não deslocado para longe."
+      ]
+    },
+    "DO_L1_TEXTO_LIBRE": {
+      "title": "Texto livre",
+      "what": [
+        "Observações, descrições de reclamações, relatos de fatos e mensagens onde se escreve qualquer coisa — inclusive cédula, RNC, telefone e nome."
+      ],
+      "masking": [
+        "Primeiro, um Regex Decompose redige para `[DATO]` as formas escritas com espaços — telefones, a cédula `001 1391820 5`, placas e IBAN —, porque o Free Text Redaction olha uma palavra por vez. Depois, o Free Text Redaction: cédula, RNC, passaporte, e-mail, telefones, cartões, placas, IP e IBAN viram `[DATO]`, e os nomes e sobrenomes da lista viram `[NOMBRE]`. O resto do texto se mantém."
+      ]
+    },
+    "DO_L2_FECHA_NACIMIENTO": {
+      "title": "Data de nascimento",
+      "what": [
+        "A data de nascimento, como data, timestamp ou texto."
+      ],
+      "masking": [
+        "Deslocada em até 60 dias para qualquer lado. Idades e anos escolares mudam para poucas pessoas; a data continua plausível e o mesmo nascimento é deslocado igual em todas as tabelas."
+      ]
+    },
+    "DO_L2_ANIO_NACIMIENTO": {
+      "title": "Ano de nascimento",
+      "what": [
+        "O ano de nascimento em coluna própria."
+      ],
+      "masking": [
+        "A década é mantida e o último dígito é mapeado: `1985` vira um ano de 1980 a 1989."
+      ]
+    },
+    "DO_L2_EDAD": {
+      "title": "Idade",
+      "what": [
+        "A idade em anos, também faixa etária ou quinquênio."
+      ],
+      "masking": [
+        "A dezena é mantida e a unidade é mapeada (37 vira 30–39). Cem anos ou mais viram 90: idades raras identificam."
+      ]
+    },
+    "DO_L2_FECHA_EVENTO": {
+      "title": "Datas de eventos pessoais",
+      "what": [
+        "Datas que dizem algo da pessoa: óbito, casamento, admissão e desligamento, aposentadoria, internação, diagnóstico, parto, detenção, sentença."
+      ],
+      "masking": [
+        "Deslocadas em até 30 dias para qualquer lado."
+      ]
+    },
+    "DO_L2_SEXO": {
+      "title": "Sexo",
+      "what": [
+        "O sexo como o sistema o registra: `F`/`M`, `Femenino`/`Masculino`, `Mujer`/`Hombre`, `H`/`M` ou os códigos 1 e 2."
+      ],
+      "masking": [
+        "Substituído dentro do seu próprio vocabulário: `F` continua `F` ou `M`, `1` continua `1` ou `2`."
+      ]
+    },
+    "DO_L2_MUNICIPIO": {
+      "title": "Município",
+      "what": [
+        "O município de residência, de nascimento ou de atendimento, pelo nome — sozinho ou com a província, `Mella - Independencia` —, como os sistemas o escrevem: com ou sem acentos, em maiúsculas, com o nome curto ou o longo."
+      ],
+      "masking": [
+        "Um município com menos de 20.000 habitantes vira o município mais próximo da sua província com pelo menos 20.000; em Independencia, Jimaní. Os maiores e as províncias são mantidos. Veja *Onde as pessoas moram*."
+      ]
+    },
+    "DO_L2_CODIGO_MUNICIPIO": {
+      "title": "Código de município",
+      "what": [
+        "O código da Oficina Nacional de Estadística: dois dígitos da província e dois do município, de `0101` a `3207`."
+      ],
+      "masking": [
+        "A mesma generalização do nome: o código de um município pequeno vira o do município que substitui o seu nome, e os dois continuam coincidindo."
+      ]
+    },
+    "DO_L2_DISTRITO_MUNICIPAL": {
+      "title": "Distrito municipal",
+      "what": [
+        "A maioria dos municípios se divide em distritos municipais, com junta própria: comunidades de poucos milhares de pessoas."
+      ],
+      "masking": [
+        "Substituído por `Distrito municipal`."
+      ]
+    },
+    "DO_L2_LUGAR_POBLADO": {
+      "title": "Seção e paraje",
+      "what": [
+        "A seção, o paraje, o batey ou o campo de um endereço rural: comunidades de algumas centenas de pessoas."
+      ],
+      "masking": [
+        "Substituído por `Zona rural`."
+      ]
+    },
+    "DO_L2_SECTOR": {
+      "title": "Setor, bairro e ensanche",
+      "what": [
+        "O setor, bairro, ensanche, loteamento ou condomínio de um endereço urbano: `Villa Consuelo`, `Los Mina`, `Ensanche Ozama`."
+      ],
+      "masking": [
+        "Substituído por um setor urbano comum, sem relação com o original."
+      ]
+    },
+    "DO_L2_CODIGO_POSTAL": {
+      "title": "Código postal",
+      "what": [
+        "O código postal de cinco dígitos do Instituto Postal Dominicano: os dois primeiros são a zona."
+      ],
+      "masking": [
+        "Os dois primeiros dígitos são mantidos e os outros três viram `001`: `10101` vira `10001`."
+      ]
+    },
+    "DO_L2_ESTADO_CIVIL": {
+      "title": "Estado civil",
+      "what": [
+        "Solteiro, casado, em união livre — a forma de união mais comum no país —, separado, divorciado ou viúvo, por extenso ou em código."
+      ],
+      "masking": [
+        "Substituído por outro estado civil da lista; um código continua código."
+      ]
+    },
+    "DO_L2_NACIONALIDAD": {
+      "title": "Nacionalidade",
+      "what": [
+        "A nacionalidade e o país de origem. Não é dado sensível na lei, mas numa base majoritariamente dominicana uma nacionalidade estrangeira reduz o grupo muito rápido, e a haitiana aponta uma origem que a história do país torna delicada."
+      ],
+      "masking": [
+        "Substituída por uma nacionalidade da lista: a dominicana e as maiores comunidades estrangeiras do país."
+      ]
+    },
+    "DO_L2_OCUPACION": {
+      "title": "Ocupação",
+      "what": [
+        "A ocupação, profissão ou ofício, por extenso ou pelo código da classificação de ocupações. Uma ocupação rara num município pequeno identifica."
+      ],
+      "masking": [
+        "Um texto é substituído por uma ocupação comum; um código é mapeado dígito a dígito."
+      ]
+    },
+    "DO_L2_EMPLEADOR": {
+      "title": "Empregador",
+      "what": [
+        "O nome da empresa ou instituição onde a pessoa trabalha."
+      ],
+      "masking": [
+        "Substituído por uma empresa fictícia."
+      ]
+    },
+    "DO_L2_ESCOLARIDAD": {
+      "title": "Escolaridade",
+      "what": [
+        "O nível de escolaridade alcançado — de nenhum a doutorado, com os níveis dominicanos inicial, primária, secundária e técnico profissional —, por extenso ou em código."
+      ],
+      "masking": [
+        "Substituído por outro nível da lista; um código continua código."
+      ]
+    },
+    "DO_L2_CENTRO_EDUCATIVO": {
+      "title": "Instituição de ensino",
+      "what": [
+        "A escola, o instituto, o colégio ou a universidade, pelo nome ou pelo código do estabelecimento do Ministério da Educação."
+      ],
+      "masking": [
+        "Substituído por uma instituição fictícia."
+      ]
+    },
+    "DO_L2_PERSONAS_A_CARGO": {
+      "title": "Dependentes e filhos",
+      "what": [
+        "Número de dependentes, filhos ou membros do domicílio."
+      ],
+      "masking": [
+        "Os valores de 0 a 5 são mantidos; acima de 5 viram 5. Domicílios muito grandes são raros, e uma contagem rara identifica."
+      ]
+    },
+    "DO_L3_ORIGEN_ETNICO": {
+      "title": "Origem racial e étnica",
+      "what": [
+        "A cor da pele ou a autoidentificação — mestiço, *indio*, moreno, mulato, negro, branco —, por extenso, em código ou como flag. No país, *indio* é a palavra para a pele morena, não uma ascendência indígena. É a *origem racial e étnica* que o artigo 6.8 conta entre os dados especialmente protegidos."
+      ],
+      "masking": [
+        "Uma flag continua flag, um código é substituído por outro código e qualquer outro valor por uma categoria da lista."
+      ]
+    },
+    "DO_L3_IDEOLOGIA_POLITICA": {
+      "title": "Opiniões políticas",
+      "what": [
+        "Ideologia, tendência, simpatia e intenção de voto, de pesquisas e registros. As *opiniões políticas* são dado sensível (art. 6.31) e um birô não pode guardá-las (art. 66.7)."
+      ],
+      "masking": [
+        "Substituída por uma posição da lista."
+      ]
+    },
+    "DO_L3_AFILIACION_PARTIDARIA": {
+      "title": "Filiação partidária",
+      "what": [
+        "O partido político ao qual a pessoa é filiada. Os partidos podem manter o registro dos seus membros (arts. 75 e 76); fora deles, um arquivo que a revele precisa do consentimento escrito da pessoa."
+      ],
+      "masking": [
+        "Substituída por outro partido da lista; uma flag continua flag."
+      ]
+    },
+    "DO_L3_RELIGION": {
+      "title": "Religião",
+      "what": [
+        "A religião, igreja ou congregação a que a pessoa pertence: as *convicções religiosas* dos artigos 6.8 e 6.31."
+      ],
+      "masking": [
+        "Uma flag continua flag e qualquer outro valor é substituído por uma religião da lista."
+      ]
+    },
+    "DO_L3_CONVICCION_MORAL": {
+      "title": "Convicções filosóficas ou morais",
+      "what": [
+        "As convicções *filosóficas ou morais* que a lei nomeia ao lado das religiosas: objeção de consciência, recusa de tratamentos, pertencimento a lojas."
+      ],
+      "masking": [
+        "Os valores não compartilham vocabulário: são suprimidos para `Sin información`. Flags e códigos conservam sua forma."
+      ]
+    },
+    "DO_L3_AFILIACION_SINDICAL": {
+      "title": "Filiação sindical",
+      "what": [
+        "O sindicato ou a associação de classe, a condição de sindicalizado e a contribuição sindical descontada em folha: dado sensível (art. 6.31)."
+      ],
+      "masking": [
+        "Uma flag continua flag; qualquer outro valor vira `Sin información`."
+      ]
+    },
+    "DO_L3_PERFIL_EMOCIONAL": {
+      "title": "Características morais ou emocionais",
+      "what": [
+        "As *características morais ou emocionais* de uma pessoa e os *fatos ou circunstâncias da sua vida afetiva*, que o artigo 66 proíbe aos birôs: perfis psicológicos, avaliações de personalidade ou de conduta, notas de entrevistas, relacionamentos."
+      ],
+      "masking": [
+        "Os valores não compartilham vocabulário: são suprimidos para `Sin información`. Flags e códigos conservam sua forma."
+      ]
+    },
+    "DO_L3_MEDIDA_CORPORAL": {
+      "title": "Altura e peso",
+      "what": [
+        "A altura e o peso."
+      ],
+      "masking": [
+        "O primeiro algarismo e a unidade são mantidos e os demais são mapeados: `1.65 m` continua uma altura de 1 metro e pouco, `68 kg` um peso de 60 a 69 quilos."
+      ]
+    },
+    "DO_L3_RASGOS_FISICOS": {
+      "title": "Traços físicos",
+      "what": [
+        "Sinais particulares, cicatrizes, tatuagens, cor dos olhos, da pele e do cabelo."
+      ],
+      "masking": [
+        "Os valores não compartilham vocabulário: são suprimidos para `Sin información`. Flags e códigos conservam sua forma."
+      ]
+    },
+    "DO_L3_BIOMETRICO": {
+      "title": "Dados biométricos",
+      "what": [
+        "Templates de digital — a cédula leva as do titular —, rosto, íris, voz e assinatura digitalizada."
+      ],
+      "masking": [
+        "Cada caractere vira `X`. Um template mascarado não autentica ninguém."
+      ]
+    },
+    "DO_L3_GENETICO": {
+      "title": "Dados genéticos",
+      "what": [
+        "Resultados de testes genéticos e de DNA, testes de paternidade, perfis genéticos, mutações, cariótipo e triagem neonatal."
+      ],
+      "masking": [
+        "Cada caractere vira `X`."
+      ]
+    },
+    "DO_L3_ORIENTACION_SEXUAL": {
+      "title": "Orientação sexual",
+      "what": [
+        "A orientação sexual autodeclarada, em registros de saúde e de diversidade. A *vida sexual* é dado sensível (art. 6.31), e a *conduta, preferência ou orientação sexual* é proibida aos birôs (art. 66.10)."
+      ],
+      "masking": [
+        "Substituída por uma categoria da lista."
+      ]
+    },
+    "DO_L3_VIDA_SEXUAL": {
+      "title": "Vida sexual",
+      "what": [
+        "Atividade e conduta sexual, número de parceiros, início da vida sexual."
+      ],
+      "masking": [
+        "Uma flag continua flag; qualquer outro valor vira `Sin información`."
+      ]
+    },
+    "DO_L3_IDENTIDAD_GENERO": {
+      "title": "Identidade de gênero",
+      "what": [
+        "A identidade de gênero autodeclarada. A lei não a nomeia, mas ela cai em cheio na vida sexual e na intimidade que a lei protege."
+      ],
+      "masking": [
+        "Substituída por uma categoria da lista."
+      ]
+    },
+    "DO_L3_CONDICION_MIGRATORIA": {
+      "title": "Condição migratória",
+      "what": [
+        "A condição migratória — residente permanente ou temporário, não residente, regularizado pelo Plano Nacional de Regularização, inscrito pela Ley 169-14, indocumentado — por extenso, em código ou como flag. A lei não a nomeia, mas desde a sentença TC/0168/13 do Tribunal Constitucional ela diz quem pode ser expulso e quem perdeu uma nacionalidade."
+      ],
+      "masking": [
+        "Uma flag continua flag e qualquer outro valor é substituído por uma condição da lista."
+      ]
+    },
+    "DO_L3_VICTIMA": {
+      "title": "Vítimas de violência",
+      "what": [
+        "A condição de vítima de violência contra a mulher, doméstica ou sexual, de tráfico de pessoas, o tipo de violência e as medidas de proteção. A Ley 24-97, a Ley 137-03 sobre tráfico de pessoas e a Ley 136-03 de crianças e adolescentes protegem a identidade da vítima."
+      ],
+      "masking": [
+        "Uma flag continua flag; qualquer outro valor vira `Sin información`."
+      ]
+    },
+    "DO_SALUD_IDENTIFICADOR": {
+      "title": "Identificadores de saúde",
+      "what": [
+        "Números de prontuário, internação, atendimento, consulta, receita e atestado de afastamento."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo tamanho e formato."
+      ]
+    },
+    "DO_SALUD_COBERTURA": {
+      "title": "Cobertura de saúde",
+      "what": [
+        "A operadora (ARS) do Seguro Familiar de Saúde — o SeNaSa, nos regimes subsidiado e contributivo, ou uma ARS privada —, um plano complementar ou um seguro internacional, por nome ou por código. O regime subsidiado diz muito da renda da pessoa."
+      ],
+      "masking": [
+        "Um nome é substituído por outra cobertura da lista; um código é mapeado dígito a dígito; uma flag continua flag."
+      ]
+    },
+    "DO_SALUD_DIAGNOSTICO": {
+      "title": "Diagnóstico e CID-10",
+      "what": [
+        "Diagnósticos por extenso ou pelo código CID-10, com ponto (`F33.1`) ou sem (`F331`); causas de óbito, de afastamento e de internação, antecedentes e alergias."
+      ],
+      "masking": [
+        "Um código CID-10 vira outro código comum no mesmo formato, e um texto, um diagnóstico comum: um diagnóstico de HIV ou de transtorno mental não sobrevive como categoria."
+      ]
+    },
+    "DO_SALUD_PROCEDIMIENTO": {
+      "title": "Procedimentos",
+      "what": [
+        "Procedimentos, exames e cirurgias, por extenso ou por código. Uma carga viral ou um teste de gravidez revelam o diagnóstico."
+      ],
+      "masking": [
+        "Um código é mapeado dígito a dígito; um texto é substituído por um procedimento comum."
+      ]
+    },
+    "DO_SALUD_MEDICAMENTO": {
+      "title": "Medicamentos",
+      "what": [
+        "Medicamentos receitados ou dispensados, pelo nome ou pelo princípio ativo. Um antirretroviral, um antipsicótico ou um anticoncepcional revelam um diagnóstico."
+      ],
+      "masking": [
+        "Substituído por um medicamento comum da lista; uma flag continua flag."
+      ]
+    },
+    "DO_SALUD_TEXTO_CLINICO": {
+      "title": "Texto clínico",
+      "what": [
+        "Anamnese, história da doença atual, evolução, exame físico, conduta, epicrise e anotações de enfermagem."
+      ],
+      "masking": [
+        "O mesmo tratamento do texto livre: documentos, contatos e nomes da lista são redigidos, também quando a cédula ou o telefone são escritos com espaços. O conteúdo clínico se mantém — se não deve estar na cópia, suprima a coluna."
+      ]
+    },
+    "DO_SALUD_RESULTADO_EXAMEN": {
+      "title": "Resultados de exames",
+      "what": [
+        "Resultados de laboratório e testes — glicose, gravidez, toxicológico, alcoolemia —, também como valores numéricos."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo o formato: um número continua número."
+      ]
+    },
+    "DO_SALUD_VIH": {
+      "title": "HIV e infecções sexualmente transmissíveis",
+      "what": [
+        "O estado sorológico, a carga viral e o tratamento antirretroviral, as hepatites, a tuberculose e as infecções sexualmente transmissíveis. A Ley 135-11 proíbe revelar o estado de uma pessoa e exigir o teste para um emprego."
+      ],
+      "masking": [
+        "Uma flag continua flag; qualquer outro valor vira `Sin información`."
+      ]
+    },
+    "DO_SALUD_GRUPO_SANGUINEO": {
+      "title": "Grupo sanguíneo e Rh",
+      "what": [
+        "O grupo sanguíneo e o fator Rh."
+      ],
+      "masking": [
+        "BloodType SL, que vem com o Delphix: substituído por outro grupo sanguíneo."
+      ]
+    },
+    "DO_SALUD_DISCAPACIDAD": {
+      "title": "Deficiência",
+      "what": [
+        "A condição e o tipo de deficiência e a certificação do CONADIS, no marco da Ley 5-13 sobre deficiência."
+      ],
+      "masking": [
+        "Uma flag continua flag e qualquer outro valor é substituído por uma categoria da lista."
+      ]
+    },
+    "DO_SALUD_OCUPACIONAL": {
+      "title": "Saúde ocupacional",
+      "what": [
+        "O parecer de aptidão dos exames médicos ocupacionais, os acidentes de trabalho, as licenças médicas e o absenteísmo."
+      ],
+      "masking": [
+        "Um parecer é substituído por outro da lista — apto, inapto —; uma flag continua flag; o diagnóstico cai na sua classe de dados."
+      ]
+    },
+    "DO_SALUD_REPRODUCTIVA": {
+      "title": "Saúde sexual e reprodutiva",
+      "what": [
+        "Gravidez, data da última menstruação, pré-natal, parto, planejamento familiar, fertilidade."
+      ],
+      "masking": [
+        "As flags conservam sua forma; qualquer outro valor vira `Sin información`."
+      ]
+    },
+    "DO_SALUD_MENTAL": {
+      "title": "Saúde mental",
+      "what": [
+        "Transtornos mentais, atendimento psiquiátrico ou psicológico, tentativa de suicídio e uso de substâncias. A lei protege a saúde **física ou psíquica** (art. 66.9) e a Ley 12-06 de Saúde Mental acrescenta a confidencialidade do atendimento."
+      ],
+      "masking": [
+        "As flags conservam sua forma; qualquer outro valor vira `Sin información`."
+      ]
+    },
+    "DO_FIN_HISTORIAL_CREDITICIO": {
+      "title": "Histórico de crédito",
+      "what": [
+        "O relatório dos birôs de crédito — TransUnion, DataCrédito —, o score, os dias de atraso, o estado da obrigação (`Legal`, `Castigado`, `Incobrable`) e a cobrança judicial. A lei fixa o que eles podem relatar e por quanto tempo."
+      ],
+      "masking": [
+        "Um score recebe outros dígitos com o mesmo comprimento; uma flag continua flag; um estado é substituído por outro da lista."
+      ]
+    },
+    "DO_FIN_DEUDA": {
+      "title": "Dívidas",
+      "what": [
+        "Saldos de crédito e de carteira, valor em atraso, parcelas, valores liberados e limites."
+      ],
+      "masking": [
+        "Mascarado pelo CM Numeric, que vem com o Delphix: cada dígito vira outro, e o valor mantém a quantidade de dígitos, o sinal e as casas decimais — a mesma ordem de grandeza, sem relação com o valor real."
+      ]
+    },
+    "DO_FIN_SALDOS_MOVIMIENTOS": {
+      "title": "Saldos e movimentos de contas",
+      "what": [
+        "Os saldos e movimentos de contas correntes e de poupança e os certificados de depósito: o artigo 66 proíbe os birôs de guardá-los, e o sigilo bancário os protege."
+      ],
+      "masking": [
+        "Mascarado pelo CM Numeric, que vem com o Delphix: cada dígito vira outro, e o valor mantém a quantidade de dígitos, o sinal e as casas decimais — a mesma ordem de grandeza, sem relação com o valor real."
+      ]
+    },
+    "DO_FIN_INGRESOS": {
+      "title": "Renda e salário",
+      "what": [
+        "Salário, salário de contribuição à seguridade social, renda mensal ou familiar, comissões e o décimo terceiro (*regalía pascual*)."
+      ],
+      "masking": [
+        "Mascarado pelo CM Numeric, que vem com o Delphix: cada dígito vira outro, e o valor mantém a quantidade de dígitos, o sinal e as casas decimais — a mesma ordem de grandeza, sem relação com o valor real."
+      ]
+    },
+    "DO_FIN_PATRIMONIO": {
+      "title": "Patrimônio",
+      "what": [
+        "Patrimônio, ativos, avaliações e investimentos."
+      ],
+      "masking": [
+        "Mascarado pelo CM Numeric, que vem com o Delphix: cada dígito vira outro, e o valor mantém a quantidade de dígitos, o sinal e as casas decimais — a mesma ordem de grandeza, sem relação com o valor real."
+      ]
+    },
+    "DO_FIN_PENSION": {
+      "title": "Aposentadoria e benefícios",
+      "what": [
+        "O valor da aposentadoria de um fundo de pensão (AFP) ou do regime de repartição, do benefício, e a pensão alimentícia."
+      ],
+      "masking": [
+        "Mascarado pelo CM Numeric, que vem com o Delphix: cada dígito vira outro, e o valor mantém a quantidade de dígitos, o sinal e as casas decimais — a mesma ordem de grandeza, sem relação com o valor real."
+      ]
+    },
+    "DO_FIN_REMESAS": {
+      "title": "Remessas",
+      "what": [
+        "O valor e a frequência das remessas familiares e a condição de receptor. As remessas são cerca de um décimo da economia dominicana, e o dado diz quem emigrou e quem sustenta a família do exterior."
+      ],
+      "masking": [
+        "Mascarado pelo CM Numeric, que vem com o Delphix: cada dígito vira outro, e o valor mantém a quantidade de dígitos, o sinal e as casas decimais — a mesma ordem de grandeza, sem relação com o valor real."
+      ]
+    },
+    "DO_FIN_TRIBUTARIO": {
+      "title": "Dados tributários",
+      "what": [
+        "Impostos pagos ou retidos — ISR, ITBIS, IPI —, renda tributável, lucros e prejuízos. O Código Tributário (Ley 11-92, art. 47) torna confidencial o que o contribuinte declara."
+      ],
+      "masking": [
+        "Mascarado pelo CM Numeric, que vem com o Delphix: cada dígito vira outro, e o valor mantém a quantidade de dígitos, o sinal e as casas decimais — a mesma ordem de grandeza, sem relação com o valor real."
+      ]
+    },
+    "DO_FIN_PROGRAMA_SOCIAL": {
+      "title": "Programas sociais",
+      "what": [
+        "As transferências do Supérate — Aliméntate, Bono Gas Hogar, Bonoluz, a bolsa de estudos —, outros programas e a classificação socioeconômica do SIUBEN, muitas vezes como flag."
+      ],
+      "masking": [
+        "Uma flag continua flag e qualquer outro valor é substituído por um programa da lista."
+      ]
+    },
+    "DO_FIN_VIVIENDA": {
+      "title": "Posse da moradia",
+      "what": [
+        "A posse da moradia: própria quitada ou pagando, alugada, cedida ou emprestada, ocupada sem título."
+      ],
+      "masking": [
+        "Substituída por outra condição da lista."
+      ]
+    },
+    "DO_PENAL_ANTECEDENTES": {
+      "title": "Antecedentes criminais",
+      "what": [
+        "A certidão de antecedentes criminais da Procuraduría General de la República, o tipo de infração, a situação processual, a condição de preso e os mandados de prisão. Só podem entrar num arquivo a partir da abertura do juízo (art. 77)."
+      ],
+      "masking": [
+        "Substituído por uma situação genérica da lista — sem antecedentes, condenado, absolvido —, qualquer que seja o desfecho; uma flag continua flag."
+      ]
+    },
+    "DO_PENAL_EXPEDIENTE": {
+      "title": "Processo do Ministério Público ou judicial",
+      "what": [
+        "O número com que o Ministério Público e os tribunais identificam um caso: a promotoria ou o tribunal, o ano e um sequencial, `NCI-2024-12345` ou `01079-2019-00123`."
+      ],
+      "masking": [
+        "O sequencial é mapeado dígito a dígito; a promotoria ou o tribunal e o ano são mantidos. Os demais números são mascarados caractere a caractere."
+      ]
+    }
+  },
+  "closing": [
+    {
+      "title": "Os dígitos verificadores da cédula e do RNC",
+      "body": [
+        "A **cédula** tem onze dígitos, escritos `001-1391820-5`: três da oficialía onde foi emitida, sete sequenciais e um dígito verificador que é o do **algoritmo de Luhn**, calculado sobre os onze.",
+        {
+          "list": [
+            "O algoritmo Payment Card do Delphix mapeia os dígitos **conservando o resto de Luhn** do valor de entrada: uma cédula válida vira outra cédula válida num passo só, com ou sem hífens, e o mapeamento é um para um, então uma cédula usada como chave não colide.",
+            "Os três dígitos da oficialía também são mapeados, sempre igual: todas as cédulas de uma mesma oficialía vão para a mesma oficialía mascarada. O agregado por oficialía se mantém, mas já não diz onde a pessoa se registrou.",
+            "As poucas cédulas emitidas com um dígito verificador que não cumpre Luhn conservam seu resto, então continuam consistentes entre tabelas."
+          ]
+        },
+        "O **RNC** da Dirección General de Impuestos Internos tem nove dígitos, escritos `1-01-85004-3`. O primeiro diz quem o tem — **1** uma empresa, **4** uma entidade sem fins lucrativos ou um ente público, **5** uma pessoa física estrangeira sem cédula — e o último é um dígito verificador: pesos 7 9 8 6 5 4 3 2 da esquerda, módulo 11, onze menos o resto, exceto que um resto 0 dá **2** e um resto 1 dá **1**.",
+        {
+          "list": [
+            "A lei não protege as pessoas jurídicas (art. 4.4): um RNC que começa com 1 ou 4 **fica como está**. Só a série 5 — pessoas físicas — é mascarada, mantendo o primeiro dígito.",
+            "O algoritmo Check Digit do Delphix escreve onze menos o resto, e escreve como 0 tanto o resto 0 quanto o 1. Um **Check Digit auxiliar com os pesos dobrados** os distingue — ao dobrar, o resto 0 continua 0 e o 1 vira 2, então o auxiliar escreve zero no primeiro caso e nove no segundo — e um Regex Decompose escreve 2 ou 1 e descarta o auxiliar.",
+            "O RNC de uma pessoa física dominicana é a sua cédula: numa coluna de RNC, uma cédula é mascarada como cédula."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Onde as pessoas moram: municípios, distritos municipais e código postal",
+      "body": [
+        "Com a população do X Censo Nacional de Población y Vivienda (2022) e a localização de cada município, a política conhece o tamanho, a província e a posição dos 158 municípios.",
+        {
+          "list": [
+            "Um **município** com menos de 20.000 habitantes vira o município mais próximo da sua **província** com pelo menos 20.000. São 70 de 158, com cerca de 845.000 pessoas. Juan Santiago vira Comendador; Las Salinas, Barahona; Restauración, Dajabón.",
+            "A província de **Independencia** não tem nenhum município de 20.000 habitantes: o maior, **Jimaní** (19.153), é mantido e recebe os demais — Cristóbal, Duvergé, Mella, La Descubierta e Postrer Río.",
+            "As **31 províncias e o Distrito Nacional** são mantidos: a menor supera com folga o limiar.",
+            "A distância é medida entre os centros dos municípios, em linha reta.",
+            "Os nomes são reconhecidos como os sistemas os escrevem: com ou sem acentos, em maiúsculas, sozinhos ou com a província (`Mella - Independencia`, `Restauración (Dajabón)`), e com o nome curto ou o longo — `Higüey` e `Salvaleón de Higüey`, `Santiago` e `Santiago de los Caballeros`.",
+            "Os **códigos de município** da Oficina Nacional de Estadística — dois dígitos da província e dois do município — seguem a mesma tabela, então o nome e o código de uma pessoa continuam coincidindo.",
+            "O **distrito municipal** vira `Distrito municipal`, a **seção** e o **paraje** viram `Zona rural`, o **setor** é substituído por outro setor urbano comum e o **código postal** conserva só os dois primeiros dígitos."
+          ]
+        },
+        "Os nomes de municípios que também são nomes ou sobrenomes de pessoas, e os das províncias, ficam fora da lista de detecção, para que uma coluna de sobrenomes não seja tomada por municípios."
+      ]
+    },
+    {
+      "title": "Limites",
+      "body": [
+        {
+          "list": [
+            "**Colunas binárias** — fotos da cédula, digitais, selfies de validação, PDFs de prontuários em BLOB — não podem ser mascaradas com estes algoritmos. Inventarie-as e reporte-as como risco residual.",
+            "**O RNC de uma empresa é mantido**, e também a sua razão social: a lei não protege as pessoas jurídicas. Se uma política interna pedir que sejam mascarados, troque o algoritmo da classe de dados do RNC.",
+            "**Um RNC de nove dígitos completado com zeros** (`00101850043`) tem a forma de uma cédula e é mascarado como cédula.",
+            "**O dígito verificador em coluna própria** não é recalculado: é mascarado e deixa de corresponder à cédula ou ao RNC mascarado.",
+            "**O código de área do telefone, o código do banco do IBAN e a letra da placa são mantidos.**",
+            "**Formatos não confirmados** — o passaporte, as carteiras de estrangeiro, a ata do registro civil, a matrícula universitária e o processo judicial são mascarados caractere a caractere ou por partes, então um formato diferente do esperado continua mascarado, mas com menos estrutura.",
+            "**O Data Cleansing deixa passar o que não conhece**: um município escrito de uma forma que a tabela não tem — abreviado, com erro de grafia — passa sem mudança.",
+            "**O texto livre** é redigido palavra por palavra depois de retiradas as formas com espaços que a política conhece; outro dado escrito com espaços não é encontrado, e um nome que também é palavra comum (`Rosa`, `Cruz`, `Paz`) é redigido onde aparecer.",
+            "**Crianças e adolescentes** — o artigo 79 remete ao Código para a Proteção dos Direitos de Crianças e Adolescentes (Ley 136-03). A data de nascimento se move no máximo 60 dias, então poucas pessoas cruzam os 18 anos, mas algumas sim. Onde importar, divida a regra por faixa etária com Multi-Column Condition.",
+            "**Os endereços** são substituídos como uma linha inteira. Rua, setor, município e código postal em colunas separadas são mascarados de forma independente e deixam de formar um endereço coerente.",
+            "**A chave do engine** volta a vincular os valores mascarados à produção para quem tem as duas coisas: o resultado é dado **pseudonimizado** e continua sendo dado pessoal. Guarde a chave separada e protegida."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Verificação",
+      "body": [
+        "Antes da publicação, a política foi conferida fora do Delphix:",
+        {
+          "list": [
+            "A regra de Luhn da cédula foi conferida contra cédulas publicadas como exemplo, e a do RNC contra números publicados como válidos, com os dígitos verificadores 1 e 2.",
+            "A configuração de cada classifier foi revisada contra o que o Delphix aceita.",
+            "A descoberta foi simulada em 158 colunas com a política inteira no seu limiar de atribuição — bem nomeadas, mal nomeadas e 31 colunas que não são dado pessoal —, de novo com os valores completados com espaços e zeros como as colunas `CHAR` os guardam, e mais uma vez só com os classifiers do pacote essencial.",
+            "A tabela que generaliza municípios foi auditada para os 158: pelo nome, pelo nome com a província e pelo código.",
+            "Os algoritmos, executados com o plugin de algoritmos do Delphix, mascararam os valores de amostra de cada classe de dados e marcadores como `N/A`, conferindo cada saída contra o seu vocabulário; 5.000 cédulas quanto a validade, colisões e escrita com ou sem hífens, 5.000 RNC da série 5 quanto a validade e colisões, e 200 RNC de pessoas jurídicas, que saíram sem mudança. Cada algoritmo mascarou ainda o seu próprio valor de exemplo."
+          ]
+        },
+        "Todas as colunas foram atribuídas como esperado e todos os valores foram mascarados como esperado. Antes de usar a política com dados reais, execute um job de descoberta e um de mascaramento sobre uma cópia representativa."
+      ]
+    },
+    {
+      "title": "Fontes",
+      "body": [
+        {
+          "list": [
+            "Ley 172-13 sobre Protección de Datos de Carácter Personal (Gaceta Oficial 10737, 15 de dezembro de 2013). Constituição da República Dominicana (2010), artigos 44 e 70.",
+            "Ley 87-01, que cria o Sistema Dominicano de Seguridad Social. Ley 135-11 sobre HIV e aids. Ley 5-13 sobre deficiência. Ley 12-06 de Saúde Mental. Ley 24-97 sobre violência contra a mulher e intrafamiliar. Ley 137-03 sobre tráfico de migrantes e de pessoas. Ley 136-03, Código para a Proteção dos Direitos de Crianças e Adolescentes. Ley 11-92, Código Tributário. Ley 169-14 e Decreto 327-13 (Plano Nacional de Regularização de Estrangeiros). Tribunal Constitucional, sentença TC/0168/13.",
+            "Junta Central Electoral: cédula de identidade e eleitoral. Dirección General de Impuestos Internos: o RNC e seu dígito verificador.",
+            "Oficina Nacional de Estadística: X Censo Nacional de Población y Vivienda 2022 e divisão territorial (limites administrativos publicados no HDX).",
+            "Superintendencia de Bancos: estrutura do IBAN dominicano. Dirección General de Impuestos Internos: classes de placa."
+          ]
+        }
+      ]
+    }
+  ]
+}
