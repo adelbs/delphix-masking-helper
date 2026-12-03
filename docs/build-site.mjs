@@ -6,13 +6,15 @@
  *   docs/index.pt-BR.html      landing (Portuguese)
  *   docs/index.es.html         landing (Spanish)
  *   docs/frameworks*.html      the framework reference, one page per language
+ *   docs/manual*.html          the user manual, one page per language
  *
  * Plus a redirect stub at each page's former algorithms*.html address, so links already
  * shared keep working after the rename to Delphix's own vocabulary.
  *
  * The framework content is read from docs/src/guide.<locale>.html — the same source the PDFs
  * are built from and the same one the app's Documentation tab uses — so the site cannot drift
- * from either. Copy lives in docs/site-content.mjs.
+ * from either. The manual is written by hand in docs/src/manual.<locale>.html, with screenshots
+ * in docs/manual/ taken by docs/capture-manual.mjs. Copy lives in docs/site-content.mjs.
  *
  *   node docs/build-site.mjs
  */
@@ -69,6 +71,7 @@ function topbar(locale, page, t) {
   return `<header class="topbar"><div class="wrap">
   <a class="brand" href="${PAGES[locale].home}">${LOGO}<span>${esc(t.title)}</span></a>
   <nav>
+    <a href="${PAGES[locale].manual}">${esc(t.manualTitle)}</a>
     <a href="${PAGES[locale].frameworks}">${esc(t.frameworksTitle)}</a>
     <a href="${REPO}">GitHub</a>
     <span class="langs">${langs}</span>
@@ -175,6 +178,7 @@ ${topbar(locale, 'home', t)}
   <p class="lede">${esc(t.lede)}</p>
   <div class="cta">
     <a class="btn btn-primary" href="#install">${esc(t.ctaInstall)}</a>
+    <a class="btn btn-ghost" href="${PAGES[locale].manual}">${esc(t.ctaManual)}</a>
     <a class="btn btn-ghost" href="${PAGES[locale].frameworks}">${esc(t.ctaFrameworks)}</a>
     <a class="btn btn-ghost" href="${REPO}">${esc(t.ctaRepo)}</a>
   </div>
@@ -222,7 +226,7 @@ ${topbar(locale, 'home', t)}
   <h3 class="sub-h">${esc(t.installAfterTitle)}</h3>
   <p class="sec-lede" style="margin-bottom:14px">${raw(t.installAfter)}</p>
   <p class="sec-lede" style="margin-bottom:14px">${raw(t.installCmds)}</p>
-  <p><a href="${REPO}#install">${esc(t.installManual)} →</a></p>
+  <p><a href="${PAGES[locale].manual}#install">${esc(t.installManual)} →</a></p>
 </div></section>
 
 <section class="alt"><div class="wrap narrow">
@@ -336,6 +340,54 @@ ${topbar(locale, 'frameworks', t)}
 ${footer(locale, t)}`
 }
 
+// ── manual ───────────────────────────────────────────────────────────────────
+
+/**
+ * The user manual. Its source is plain HTML: one <section id> per chapter, opening with its <h2>,
+ * and <h3> for the parts of a chapter. The table of contents is read from those headings.
+ */
+function manual(locale) {
+  const t = T[locale]
+  const html = readFileSync(path.join(DOCS, 'src', `manual.${locale}.html`), 'utf8')
+    .replace(/^\s*<!--[\s\S]*?-->\s*/, '')
+
+  // Each <h3> gets an id from its chapter's, so the table of contents can point at it. Numbers,
+  // not words: the ids then match across the three languages.
+  let toc = ''
+  let found = 0
+  const body = html.replace(/<section id="([^"]+)">\s*<h2>([\s\S]*?)<\/h2>([\s\S]*?)<\/section>/g, (_, id, title, inner) => {
+    found++
+    toc += `\n    <a href="#${id}">${raw(title)}</a>`
+    let n = 0
+    const withIds = inner.replace(/<h3>([\s\S]*?)<\/h3>/g, (__, sub) => {
+      const subId = `${id}-${++n}`
+      toc += `\n    <a class="sub" href="#${subId}">${raw(sub)}</a>`
+      return `<h3 id="${subId}">${sub}</h3>`
+    })
+    return `<section id="${id}">\n<h2>${title}</h2>${withIds}</section>`
+  })
+  if (!found) throw new Error(`docs/src/manual.${locale}.html has no <section id> with an <h2>`)
+
+  return `${head(locale, 'manual', `${t.manualTitle} — ${t.title}`, t.manualLede)}
+${topbar(locale, 'manual', t)}
+
+<div class="frameworks-head"><div class="wrap">
+  <h1>${esc(t.manualTitle)}</h1>
+  <p>${esc(t.manualLede)}</p>
+</div></div>
+
+<div class="wrap"><div class="frameworks-layout">
+  <aside class="toc">
+    <div class="t">${esc(t.onThisPage)}</div>${toc}
+  </aside>
+  <main class="manual">
+${body.trim()}
+  </main>
+</div></div>
+
+${footer(locale, t)}`
+}
+
 // ── run ──────────────────────────────────────────────────────────────────────
 
 // The installers live at the repository root — that is the copy the launcher re-runs for
@@ -350,7 +402,8 @@ let n = 0
 for (const locale of LOCALES) {
   writeFileSync(path.join(DOCS, PAGES[locale].home), landing(locale)); n++
   writeFileSync(path.join(DOCS, PAGES[locale].frameworks), frameworks(locale)); n++
-  console.log(`  ${locale}: ${PAGES[locale].home}, ${PAGES[locale].frameworks}`)
+  writeFileSync(path.join(DOCS, PAGES[locale].manual), manual(locale)); n++
+  console.log(`  ${locale}: ${PAGES[locale].home}, ${PAGES[locale].frameworks}, ${PAGES[locale].manual}`)
 }
 
 // The reference used to be served at algorithms*.html. A link someone already shared should

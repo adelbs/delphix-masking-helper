@@ -4,6 +4,7 @@
  * The landing page is deliberately non-technical: it says what the tool is for and who it
  * helps, and sends anyone who wants jars, ports and build steps to the repository README.
  * The framework pages carry the reference content, generated from docs/src/guide.<locale>.html.
+ * The manual pages say how to use the tool, screen by screen, from docs/src/manual.<locale>.html.
  */
 
 export const REPO = 'https://github.com/adelbs/delphix-masking-helper'
@@ -15,9 +16,9 @@ export const LANG_ABBR  = { 'en': 'EN', 'pt-BR': 'PT', 'es': 'ES' }
 
 /** File names on the site. English is the site root; the others sit beside it. */
 export const PAGES = {
-  'en':    { home: 'index.html',       frameworks: 'frameworks.html',       htmlLang: 'en' },
-  'pt-BR': { home: 'index.pt-BR.html', frameworks: 'frameworks.pt-BR.html', htmlLang: 'pt-BR' },
-  'es':    { home: 'index.es.html',    frameworks: 'frameworks.es.html',    htmlLang: 'es' },
+  'en':    { home: 'index.html',       frameworks: 'frameworks.html',       manual: 'manual.html',       htmlLang: 'en' },
+  'pt-BR': { home: 'index.pt-BR.html', frameworks: 'frameworks.pt-BR.html', manual: 'manual.pt-BR.html', htmlLang: 'pt-BR' },
+  'es':    { home: 'index.es.html',    frameworks: 'frameworks.es.html',    manual: 'manual.es.html',    htmlLang: 'es' },
 }
 
 /** Pages the reference used to live at, kept as redirects so shared links keep working. */
@@ -51,7 +52,10 @@ export const T = {
     installAfterTitle: 'Then one step only you can do',
     installAfter: 'Copy the jars from your Masking Devkit (SDK) into the <code>lib</code> folder it created. The app opens on a screen listing exactly which files it needs and where they go.',
     installCmds: 'Once installed: <code>dlpx-helper</code> starts it and opens the browser, <code>dlpx-helper stop</code> stops it, <code>dlpx-helper update</code> brings the latest version. Updating never touches your saved algorithms.',
-    installManual: 'Full instructions, including the manual steps',
+    installManual: 'Updating, versions and installing without the script',
+    ctaManual: 'Read the manual',
+    manualTitle: 'User manual',
+    manualLede: 'How to use Delphix Masking Helper, screen by screen: testing frameworks and algorithms, the AI assistant, sensitive data discovery, the pre-configured policies, syncing with Delphix and hooks.',
     featuresTitle: 'Everything an algorithm needs, in one place',
     features: [
       { h: 'Understand', p: 'Each of the 31 masking frameworks explained in plain language: what it does, what it expects as input, and what every parameter changes. No more guessing from a parameter name.' },
@@ -131,7 +135,10 @@ export const T = {
     installAfterTitle: 'Depois, um passo que só você pode dar',
     installAfter: 'Copie os jars do seu Masking Devkit (SDK) para a pasta <code>lib</code> que ele criou. O app abre numa tela listando exatamente quais arquivos faltam e onde vão.',
     installCmds: 'Depois de instalado: <code>dlpx-helper</code> sobe e abre o navegador, <code>dlpx-helper stop</code> derruba, <code>dlpx-helper update</code> traz a versão mais nova. Atualizar nunca mexe nos seus algoritmos salvos.',
-    installManual: 'Instruções completas, incluindo os passos manuais',
+    installManual: 'Atualizar, versões e instalar sem o script',
+    ctaManual: 'Ler o manual',
+    manualTitle: 'Manual do usuário',
+    manualLede: 'Como usar o Delphix Masking Helper, tela a tela: testar frameworks e algoritmos, o assistente de IA, a descoberta de dados sensíveis, as políticas pré-configuradas, a sincronização com o Delphix e os hooks.',
     featuresTitle: 'Tudo que um algoritmo precisa, num lugar só',
     features: [
       { h: 'Entender', p: 'Cada um dos 31 frameworks de mascaramento explicado em linguagem clara: o que faz, o que espera como entrada e o que cada parâmetro muda. Chega de deduzir pelo nome do campo.' },
@@ -211,7 +218,10 @@ export const T = {
     installAfterTitle: 'Después, un paso que solo tú puedes dar',
     installAfter: 'Copia los jars de tu Masking Devkit (SDK) a la carpeta <code>lib</code> que creó. La app abre en una pantalla que lista exactamente qué archivos faltan y dónde van.',
     installCmds: 'Una vez instalado: <code>dlpx-helper</code> arranca y abre el navegador, <code>dlpx-helper stop</code> lo detiene, <code>dlpx-helper update</code> trae la última versión. Actualizar nunca toca tus algoritmos guardados.',
-    installManual: 'Instrucciones completas, incluidos los pasos manuales',
+    installManual: 'Actualizar, versiones e instalar sin el script',
+    ctaManual: 'Leer el manual',
+    manualTitle: 'Manual de usuario',
+    manualLede: 'Cómo usar Delphix Masking Helper, pantalla por pantalla: probar frameworks y algoritmos, el asistente de IA, el descubrimiento de datos sensibles, las políticas preconfiguradas, la sincronización con Delphix y los hooks.',
     featuresTitle: 'Todo lo que un algoritmo necesita, en un solo lugar',
     features: [
       { h: 'Entender', p: 'Cada uno de los 31 frameworks de enmascaramiento explicado en lenguaje claro: qué hace, qué espera como entrada y qué cambia cada parámetro. Se acabó deducir por el nombre del campo.' },

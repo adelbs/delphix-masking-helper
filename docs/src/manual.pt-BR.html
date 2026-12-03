@@ -1,0 +1,535 @@
+<!--
+  Manual do usuário, em português. Fonte de docs/manual.pt-BR.html, gerado por docs/build-site.mjs.
+  Cada <section> com id vira uma entrada do índice; os ids são os mesmos nos três idiomas, para que
+  um link como manual.pt-BR.html#sync tenha par em manual.html#sync e manual.es.html#sync.
+  Os prints são docs/manual/<tela>.pt-BR.webp, gerados por docs/capture-manual.mjs.
+-->
+
+<section id="overview">
+<h2>Visão geral</h2>
+
+<p>O Delphix Masking Helper roda na sua máquina e abre no navegador. A tela tem duas partes: a
+<strong>barra lateral</strong>, à esquerda, com tudo o que a ferramenta guarda, e a <strong>área
+principal</strong>, onde se abre o que for escolhido nela. Ao abrir, a área principal mostra o
+assistente de IA.</p>
+
+<figure class="shot"><img src="manual/home.pt-BR.webp" alt="Tela inicial: barra lateral à esquerda e o assistente de IA à direita" width="1280" height="800" loading="lazy">
+<figcaption>A tela inicial. O aviso amarelo aparece enquanto o provedor de IA é um modelo local.</figcaption></figure>
+
+<p>A barra lateral tem seis sessões:</p>
+
+<table>
+<thead><tr><th>Sessão</th><th>O que guarda</th></tr></thead>
+<tbody>
+<tr><td><strong>Frameworks</strong></td><td>As 31 técnicas de mascaramento do plugin da Delphix — Secure Lookup, Character Mapping, Date Shift… Somente leitura: é daqui que se parte.</td></tr>
+<tr><td><strong>Algoritmos</strong></td><td>Frameworks configurados e salvos com um nome. É o que se usa num job de mascaramento.</td></tr>
+<tr><td><strong>Classes de dados</strong></td><td>Os tipos de dado sensível (CPF, nome, e-mail…) e o algoritmo que mascara cada um.</td></tr>
+<tr><td><strong>Classifiers</strong></td><td>As regras que a descoberta usa para decidir a que classe de dados uma coluna pertence.</td></tr>
+<tr><td><strong>Políticas de descoberta</strong></td><td>O conjunto de classifiers que um job de descoberta roda, com o limiar de atribuição.</td></tr>
+<tr><td><strong>Hooks</strong></td><td>Scripts que o Delphix roda em pontos da vida de uma VDB.</td></tr>
+</tbody>
+</table>
+
+<p>No rodapé da barra ficam <strong>Configurações</strong>, as bandeiras de idioma e a versão
+instalada.</p>
+
+<h3>Os nomes</h3>
+
+<p>A ferramenta usa a nomenclatura da Delphix. Um <strong>framework</strong> é uma técnica de
+mascaramento; configurá-lo produz um <strong>algoritmo</strong>, com nome, salvo e pronto para
+usar. Na descoberta, os nomes são os do Data Control Tower: <strong>classe de dados</strong>
+(<em>data class</em>), <strong>política de descoberta</strong> (<em>discovery policy</em>) e
+<strong>descoberta</strong> (<em>discovery</em>). Num Continuous Compliance Engine usado sozinho,
+os mesmos objetos se chamam domínio, profile set e profiling.</p>
+</section>
+
+<section id="install">
+<h2>Instalar, atualizar e remover</h2>
+
+<p>O comando de instalação está no <a href="https://github.com/adelbs/delphix-masking-helper#readme">README</a>.
+Ele pergunta onde instalar, confere se Node.js 22+ e Java 11+ estão presentes — nunca os instala,
+só avisa o que falta —, baixa a release mais nova (o app já compilado, conferido contra o
+<code>SHA256SUMS</code> da release) e coloca o comando <code>dlpx-helper</code> no seu PATH. O git
+não é necessário.</p>
+
+<h3>Os jars do Delphix</h3>
+
+<p>Os frameworks vêm de jars licenciados do produto Delphix, que a ferramenta não distribui. Na
+primeira vez, o app abre numa tela que lista exatamente quais arquivos faltam e onde colocá-los:
+quinze jars de <code>sdkTools/lib/</code> do <strong>Masking Devkit (SDK)</strong>, que se obtém
+com a Delphix. As versões não importam — os arquivos são encontrados pelo começo do nome. Para usar
+um plugin fora de <code>lib/</code>, defina <code>DLPX_PLUGIN_JAR</code> com o caminho completo.</p>
+
+<h3>Em que versão estou</h3>
+
+<p>Três lugares dizem, sem acessar a rede: o rodapé da barra lateral, <em>Configurações →
+Geral → Sobre</em> e <code>dlpx-helper version</code>. A ferramenta <strong>não verifica
+atualizações</strong>: diz o que você tem, nunca o que existe em outro lugar. Para atualizar, rode
+<code>dlpx-helper update</code>.</p>
+
+<h3>Atualizar</h3>
+
+<p>A instalação fica presa a uma release (a tag <code>vX.Y.Z</code> mais nova), não à ponta da
+<code>main</code>; pré-lançamentos como <code>v2.0.0-rc1</code> são ignorados. Atualizar troca os
+arquivos do app e nunca toca em <code>db/</code> — seus algoritmos, configurações e as políticas
+baixadas — nem nos jars de <code>lib/</code>. Uma instalação antiga feita com git passa para os
+arquivos de release na primeira atualização.</p>
+
+<table>
+<thead><tr><th>Variável</th><th>Para quê</th></tr></thead>
+<tbody>
+<tr><td><code>DLPX_REF</code></td><td>Fixa outra release (<code>DLPX_REF=v1.0.0</code>) ou faz seguir um branch, compilando o código.</td></tr>
+<tr><td><code>DLPX_RELEASES_URL</code></td><td>Aponta o instalador para um espelho das releases em vez do GitHub.</td></tr>
+</tbody>
+</table>
+
+<h3>Remover</h3>
+
+<p>Rodar o instalador de novo numa máquina que já tem a ferramenta oferece atualizar ou remover;
+<code>dlpx-helper uninstall</code> também remove. Remover apaga tudo, inclusive <code>db/</code>,
+por isso pergunta antes — copie essa pasta para outro lugar se quiser guardar o que está nela.</p>
+
+<h3>Instalar sem o script</h3>
+
+<p>Baixe <code>delphix-masking-helper-&lt;versão&gt;.tar.gz</code> (ou <code>.zip</code>) na
+<a href="https://github.com/adelbs/delphix-masking-helper/releases">página de releases</a>, confira
+contra o <code>SHA256SUMS</code>, descompacte, copie os jars para <code>lib/</code> e rode
+<code>node server.js</code>. O app abre em <code>http://localhost:3000</code>.</p>
+</section>
+
+<section id="sidebar">
+<h2>A barra lateral</h2>
+
+<figure class="shot narrow"><img src="manual/sidebar.pt-BR.webp" alt="Barra lateral filtrada por uma política de descoberta, com o menu ⋯ dos Algoritmos aberto" width="620" height="800" loading="lazy">
+<figcaption>Barra filtrada pela política do Chile, com o menu <strong>⋯</strong> de Algoritmos aberto.</figcaption></figure>
+
+<p>Dois filtros, que estreitam juntos:</p>
+
+<ul>
+<li><strong>A caixa de texto</strong> procura em todas as sessões de uma vez. Os resultados saem em
+lista plana, sem agrupamento, para que nada fique escondido atrás de um cabeçalho fechado.</li>
+<li><strong>A caixa de política de descoberta</strong> deixa só o que uma política alcança: os
+classifiers dela, as classes de dados em que eles votam, os algoritmos dessas classes e os
+frameworks por trás deles. A barra inteira vira o conjunto de trabalho de uma regra de
+conformidade.</li>
+</ul>
+
+<p>O <strong>⋯</strong> de cada sessão cria um item novo e escolhe como ela agrupa os itens. A
+escolha é lembrada.</p>
+
+<table>
+<thead><tr><th>Sessão</th><th>Agrupar por</th></tr></thead>
+<tbody>
+<tr><td>Frameworks</td><td>categoria, ou nada</td></tr>
+<tr><td>Algoritmos</td><td>categoria do framework, classe de dados, política de descoberta, ou nada</td></tr>
+<tr><td>Classes de dados</td><td>categoria do framework, política de descoberta, ou nada</td></tr>
+<tr><td>Classifiers</td><td>classe de dados, framework do algoritmo da classe de dados, framework do classifier, política de descoberta, ou nada</td></tr>
+</tbody>
+</table>
+
+<p>Agrupar é uma visão, não uma classificação: um item pode aparecer sob mais de um cabeçalho (um
+classifier pertence a toda política que o roda), e o que não cai em nenhum fica em
+<strong>Outros</strong>.</p>
+</section>
+
+<section id="frameworks">
+<h2>Testar um framework</h2>
+
+<p>Escolha um framework em <strong>Frameworks</strong>. Ele abre com duas abas,
+<strong>Testar</strong> e <strong>Documentação</strong>.</p>
+
+<figure class="shot"><img src="manual/tester.pt-BR.webp" alt="O framework Phone na aba Testar: configuração à esquerda, execução à direita" width="1280" height="800" loading="lazy">
+<figcaption>O framework Phone com o exemplo carregado e executado.</figcaption></figure>
+
+<ol>
+<li>Em <strong>Configuração</strong>, preencha os parâmetros. O formulário é gerado a partir do
+esquema real do framework, com a explicação de cada campo. <strong>Exemplo</strong> carrega uma
+configuração e um valor de entrada prontos; <strong>JSON</strong> mostra ou edita a configuração
+crua.</li>
+<li>Em <strong>Execução</strong>, digite um valor e clique em <strong>Mascarar</strong>. O valor
+passa pelo plugin da Delphix de verdade — o resultado é o que o Delphix produziria, com a mesma
+chave a cada execução.</li>
+<li>Para guardar, dê um nome ao algoritmo no rodapé e clique em salvar. Ele aparece em
+<strong>Algoritmos</strong>.</li>
+</ol>
+
+<p>Frameworks de várias colunas (Multi-Column) recebem uma linha inteira em vez de um valor.
+Frameworks que leem um arquivo (Secure Lookup, por exemplo) usam os arquivos de
+<a href="#settings">Configurações → Arquivos</a>.</p>
+
+<h3>Documentação</h3>
+
+<figure class="shot"><img src="manual/doc.pt-BR.webp" alt="A aba Documentação do framework Phone" width="1280" height="800" loading="lazy"></figure>
+
+<p>A aba <strong>Documentação</strong> mostra a seção daquele framework no guia de referência, no
+idioma da interface: o que ele faz, o formato de entrada, exemplos de entrada → saída e cada
+parâmetro. É o mesmo conteúdo da <a href="frameworks.pt-BR.html">referência dos frameworks</a> e
+dos PDFs.</p>
+</section>
+
+<section id="algorithms">
+<h2>Algoritmos salvos</h2>
+
+<figure class="shot"><img src="manual/algorithm.pt-BR.webp" alt="O algoritmo BR_CPF aberto, com Duplicar e Enviar ao Delphix no cabeçalho" width="1280" height="800" loading="lazy">
+<figcaption>Um algoritmo salvo: um Regex Decompose que mascara o CPF mantendo o dígito verificador válido.</figcaption></figure>
+
+<p>Um algoritmo abre no mesmo testador do framework, com a configuração salva. Altere, teste e
+clique em <strong>Salvar alterações</strong>, ou <strong>Salvar como novo</strong>.</p>
+
+<ul>
+<li><strong>O nome é a identidade.</strong> Como no Delphix, o nome de um algoritmo não se edita.
+Para trabalhar com outro nome, use <strong>Duplicar</strong>: a cópia não fica vinculada ao
+Delphix, então enviá-la cria um algoritmo novo.</li>
+<li><strong>Enviar ao Delphix</strong> cria o algoritmo lá, ou atualiza o que veio de lá — veja
+<a href="#sync">Sincronizar com o Delphix</a>.</li>
+<li>Um algoritmo pode chamar outros (cadeias, Regex Decompose, Multi-Column). O campo aceita os
+algoritmos salvos aqui e os embutidos do plugin (<code>dlpx-core:…</code>).</li>
+</ul>
+</section>
+
+<section id="assistant">
+<h2>Assistente de IA</h2>
+
+<p>A tela inicial tem um chat que ajuda de duas formas: explica como um framework funciona e qual
+serve a cada situação, e <strong>constrói um algoritmo pronto</strong> a partir de um problema
+descrito em linguagem natural. Por exemplo:</p>
+
+<blockquote>Preciso mascarar um campo numérico numa coluna CHAR(15), completada com zeros à
+esquerda, gerando um número aleatório com a mesma quantidade de zeros do valor original.</blockquote>
+
+<p>O assistente escolhe o Character Mapping com <code>preserveLeadingZeros</code>, configura e
+salva em <strong>Algoritmos</strong>. Antes de salvar, a ferramenta <strong>executa o algoritmo de
+verdade</strong> com a configuração que o modelo produziu: se o plugin recusar — parâmetro
+inventado, combinação inválida —, nada é salvo e o erro aparece no chat.</p>
+
+<h3>Configurar o provedor</h3>
+
+<figure class="shot"><img src="manual/ai.pt-BR.webp" alt="Configurações → IA com o provedor Ollama" width="1280" height="800" loading="lazy"></figure>
+
+<p>Em <em>Configurações → IA</em>, escolha o provedor e preencha os campos. O cartão embaixo diz
+se o provedor está acessível.</p>
+
+<table>
+<thead><tr><th>Provedor</th><th>Endpoint</th><th>Credencial</th><th>Modelo de exemplo</th></tr></thead>
+<tbody>
+<tr><td><strong>Ollama (local)</strong> — padrão</td><td><code>http://localhost:11434</code></td><td>nenhuma</td><td><code>llama3.1</code></td></tr>
+<tr><td>Claude / Anthropic</td><td>— (SDK oficial)</td><td>chave de API do <a href="https://console.anthropic.com">console.anthropic.com</a></td><td><code>claude-opus-5</code></td></tr>
+<tr><td>Google Gemini</td><td><code>https://generativelanguage.googleapis.com</code></td><td>chave de API do Google AI Studio</td><td><code>gemini-2.5-pro</code></td></tr>
+<tr><td>OpenAI</td><td><code>https://api.openai.com/v1</code></td><td>chave de API de <a href="https://platform.openai.com">platform.openai.com</a></td><td><code>gpt-5.6-sol</code></td></tr>
+<tr><td>GitHub Models</td><td><code>https://models.github.ai/inference</code></td><td>token do GitHub com escopo <code>models:read</code></td><td><code>gpt-4o</code></td></tr>
+</tbody>
+</table>
+
+<p>O Ollama roda inteiro na sua máquina — nada sai dela. Para usá-lo:
+<code>ollama serve</code> e <code>ollama pull llama3.1</code>. As chaves de API ficam no banco
+local (<code>db/algorithms.db</code>) e nunca voltam ao navegador: depois de salva, o campo mostra
+uma máscara, e trocar a chave é digitar uma nova. GitHub Models é o endpoint compatível com OpenAI
+que vem com a conta do GitHub.</p>
+
+<h3>Um modelo local aconselha</h3>
+
+<p>Com o Ollama, o assistente explica o catálogo e recomenda framework e parâmetros, mas
+<strong>não salva algoritmos</strong>: você escolhe o framework na barra e preenche o que ele
+sugeriu. Nos testes, os modelos locais nunca responderam "nenhum framework faz isso", mesmo quando
+essa era a única resposta certa — produziam uma configuração que roda e não resolve o problema.
+Para algoritmos construídos e validados, configure um provedor hospedado.</p>
+
+<p>O catálogo dos frameworks ocupa cerca de 12 mil tokens de contexto. Prefira um modelo com janela
+grande: um de 8 mil trunca o catálogo e erra a escolha.</p>
+</section>
+
+<section id="discovery">
+<h2>Descoberta de dados sensíveis</h2>
+
+<p>A descoberta é o que o Delphix faz para achar, coluna a coluna, onde está o dado sensível. Três
+objetos participam, e a ferramenta guarda, edita e testa os três.</p>
+
+<h3>Classes de dados</h3>
+
+<figure class="shot"><img src="manual/domain.pt-BR.webp" alt="A classe de dados CL_L1_RUT com o algoritmo padrão" width="1280" height="800" loading="lazy"></figure>
+
+<p>Uma classe de dados é um nome e duas referências a algoritmo: o <strong>padrão</strong> e o de
+<strong>tokenização</strong> (opcional). Crie uma em <em>Classes de dados → ⋯ → Nova classe de
+dados</em>. O campo do algoritmo oferece os algoritmos salvos aqui, os embutidos do plugin e os do
+Delphix configurado.</p>
+
+<h3>Classifiers</h3>
+
+<p>Um classifier decide se um campo pertence a uma classe de dados, e é construído sobre um de
+quatro frameworks: <strong>PATH</strong> (o nome do campo e da tabela ou arquivo),
+<strong>TYPE</strong> (o tipo e o tamanho; <em>Data type</em> no DCT), <strong>REGEX</strong> e
+<strong>LIST</strong> (uma amostra dos valores). Crie um em <em>Classifiers → ⋯ → Novo
+classifier</em>.</p>
+
+<figure class="shot"><img src="manual/classifier.pt-BR.webp" alt="Um classifier REGEX testado contra uma coluna descrita na tela" width="1280" height="800" loading="lazy">
+<figcaption>O painel <strong>Teste</strong>: três RUT casados pelo padrão, e a classe de dados acima do limiar.</figcaption></figure>
+
+<p>O painel <strong>Teste</strong> descreve um campo — nome, tabela, tipo SQL, tamanho e valores
+de amostra — e mostra o que a descoberta concluiria: a confiança deste classifier, valor a valor,
+e a da classe de dados, pesada junto com os outros classifiers dela, contra o limiar. Ele testa o
+que está na tela, então dá para experimentar uma mudança antes de salvar. Nada roda no Delphix: a
+avaliação é local. As poucas construções de expressão regular do Java que ela não reproduz com
+exatidão são avisadas em vez de aproximadas.</p>
+
+<h3>Políticas de descoberta</h3>
+
+<figure class="shot"><img src="manual/policy.pt-BR.webp" alt="A política CL - Ley 21.719 com o limiar e os classifiers" width="1280" height="800" loading="lazy"></figure>
+
+<p>Uma política de descoberta é o que um job de descoberta roda: os classifiers a tentar e o
+<strong>limiar de atribuição</strong>, a confiança que uma classe de dados precisa alcançar para
+ser atribuída. Crie uma em <em>Políticas de descoberta → ⋯ → Nova política de descoberta</em> e
+escolha os membros entre os classifiers guardados aqui. Não há o que testar numa política: quem
+decide são os classifiers, testados no editor deles.</p>
+</section>
+
+<section id="presets">
+<h2>Políticas pré-configuradas</h2>
+
+<p>A ferramenta traz políticas de descoberta prontas para as leis de proteção de dados de vários
+países, cada uma com a documentação em PDF e tudo de que precisa: classifiers, classes de dados,
+algoritmos e arquivos. Ficam em <em>Configurações → Políticas de descoberta</em>.</p>
+
+<figure class="shot"><img src="manual/presets.pt-BR.webp" alt="A lista de políticas pré-configuradas, agrupadas por região" width="1280" height="800" loading="lazy"></figure>
+
+<p>A lista é agrupada por região e estreitada pela caixa de filtro (país, lei, número; acentos são
+ignorados), pelos botões de região e por <em>Só as carregadas aqui</em>. Cada cartão mostra a
+versão e a data em que ela foi gerada; o nome da política leva país, lei e versão
+(<code>CL - Ley 21.719 - v6</code>).</p>
+
+<h3>Carregar</h3>
+
+<figure class="shot"><img src="manual/pack.pt-BR.webp" alt="O menu Carregar com o pacote essencial e o estendido" width="1280" height="800" loading="lazy"></figure>
+
+<p><strong>Carregar</strong> pergunta o pacote:</p>
+
+<ul>
+<li><strong>Essencial</strong> — o mínimo para a lei: documentos de identidade, nomes, contato,
+endereço e data de nascimento (11 a 14 classes de dados).</li>
+<li><strong>Estendido</strong> — a política completa, com os dados sensíveis que a lei nomeia.</li>
+</ul>
+
+<p>Qualquer um cria de uma vez a política, os classifiers, as classes de dados, os algoritmos e os
+arquivos. Carregar de novo não duplica nada: o botão vira <strong>Resetar</strong>, que devolve cada
+item ao estado original, e escolher o outro pacote troca um pelo outro. <strong>Descarregar</strong>
+remove o que a política trouxe, exceto o que algo seu ainda usa; o que já foi enviado ao Delphix
+continua lá. Se um nome da política já pertence a algo que não veio dela, a ferramenta lista o que
+seria substituído e pergunta antes.</p>
+
+<h3>Download sob demanda e máquinas sem internet</h3>
+
+<p>A instalação não traz os arquivos das políticas: a lista vem de um catálogo pequeno, e os
+arquivos de uma política descem da release instalada no GitHub na primeira vez que ela é carregada
+(0,3 a 4 MB), conferidos contra o catálogo. Cada PDF desce quando é aberto. Descarregar apaga o que
+foi baixado.</p>
+
+<p><strong>Sem acesso ao GitHub</strong>, leve à máquina o zip da política, da página da release —
+<code>preset-&lt;id&gt;.zip</code> ou o pacote <code>&lt;id&gt;-v&lt;N&gt;.zip</code> — e use
+<strong>Importar pacote…</strong> no topo da aba. Um zip de outra versão é recusado.</p>
+
+<h3>Baixar pacote</h3>
+
+<p><strong>Baixar pacote</strong> gera um <code>.zip</code> que carrega a política no Delphix sem
+esta ferramenta: a documentação nos três idiomas, <code>import.sh</code> (Linux e macOS: bash, curl
+e jq) e <code>import.ps1</code> (Windows PowerShell 5.1 ou PowerShell 7), e cada objeto já no
+formato da API do Data Control Tower e da Masking API de um engine. O script pergunta o idioma das
+mensagens, DCT ou engine, o endereço, as credenciais, se aceita certificado autoassinado e o
+pacote. Antes de alterar qualquer coisa, lista os objetos que já existem lá com os mesmos nomes e
+pede confirmação: esses são apagados antes da importação, e o que o Delphix recusar apagar é
+atualizado. Cada passo vai para <code>import-&lt;data&gt;.log</code>; segredos, nunca. Rodar de
+novo retoma de onde parou.</p>
+
+<h3>O que as políticas fazem</h3>
+
+<ul>
+<li>Agrupam as classes de dados em identificadores diretos, quase-identificadores e os dados
+sensíveis que a lei nomeia, e a documentação em PDF lista cada classe, classifier, algoritmo e
+arquivo, com exemplos mascarados.</li>
+<li>Mascaram os documentos nacionais <strong>com dígito verificador válido</strong> onde o número
+tem um (CPF, CNPJ, RUT, CURP, NIT, CUIT, DNI…).</li>
+<li>Encontram o dado mesmo quando o banco <strong>completa os valores</strong> — CHAR com espaços,
+códigos com zeros à esquerda — e mantêm o preenchimento no mascaramento: <code>0012345678</code>
+vira <code>00</code> seguido do que <code>12345678</code> vira.</li>
+<li>Quando o nome da coluna não diz nada (<code>CAMPO1</code>, <code>FLD_07</code>), os valores
+sozinhos acham o dado sempre que o formato é distintivo: documentos com dígito verificador,
+e-mails, telefones, cartões, lugares, nomes.</li>
+<li>Onde o Delphix já tem um algoritmo que faz o trabalho (CM Numeric, Credit Card, BloodType SL,
+Brazil CPF), usam o dele.</li>
+</ul>
+</section>
+
+<section id="sync">
+<h2>Sincronizar com o Delphix</h2>
+
+<figure class="shot"><img src="manual/delphix.pt-BR.webp" alt="Configurações → Delphix com o Data Control Tower escolhido" width="1280" height="800" loading="lazy"></figure>
+
+<p>Em <em>Configurações → Delphix</em> você escolhe com o que integrar — <strong>um ou outro, nunca
+os dois</strong>:</p>
+
+<ul>
+<li><strong>Data Control Tower (DCT)</strong> — onde a Delphix centraliza o Continuous Compliance.
+A ferramenta usa a API <code>/dct/v3</code> e uma chave de API.</li>
+<li><strong>Continuous Compliance Engine</strong> — um engine sozinho, pela Masking API dele, com
+usuário e senha.</li>
+</ul>
+
+<p>Preencha o endereço e as credenciais e clique em <strong>Testar conexão</strong>; ela responde
+antes de você salvar. Para não guardar o segredo em disco, defina <code>DLPX_DCT_API_KEY</code>
+(DCT) ou <code>DLPX_ENGINE_PASSWORD</code> (engine) no ambiente — eles têm precedência, e o campo
+aparece somente leitura.</p>
+
+<h3>Uma instância, espelhada</h3>
+
+<p><strong>Conectar e importar</strong> traz tudo de uma vez — políticas de descoberta,
+classifiers, classes de dados e algoritmos — e trava os campos da conexão. Trocar de instância é
+excluir a integração e configurar a outra. Três botões mantêm o espelho em dia:</p>
+
+<ul>
+<li><strong>Atualizar do Delphix</strong> traz tudo de novo, atualizando o que já está aqui.</li>
+<li><strong>Enviar tudo para o Delphix</strong> faz o caminho inverso, em ordem de dependência:
+algoritmos, classes de dados, classifiers e políticas.</li>
+<li><strong>Excluir integração</strong> esquece a conexão e apaga toda linha vinculada à
+instância — inclusive o que você criou aqui e enviou para lá. Os arquivos baixados ficam.</li>
+</ul>
+
+<p>Cada objeto também tem o seu <strong>Enviar ao Delphix</strong> no editor. Os algoritmos de
+fábrica do plugin (<code>dlpx-core:</code>) e, no DCT, os objetos de fábrica não descem nem são
+alterados.</p>
+
+<h3>O que viaja junto</h3>
+
+<p>Tudo o que um objeto referencia vai e vem com ele: uma política leva os classifiers, um
+classifier leva a classe de dados, uma classe de dados leva os algoritmos, um algoritmo leva os
+algoritmos que chama e os arquivos que lê. O Delphix recusa um objeto que aponta para algo que ele
+não conhece, por isso a ordem importa e a ferramenta cuida dela.</p>
+
+<ul>
+<li><strong>Importar.</strong> Um algoritmo sobre um framework que a ferramenta não executa não é
+copiado e aparece no resumo do que ficou de fora.</li>
+<li><strong>Arquivos de lookup.</strong> Importar baixa para <em>Arquivos</em> o arquivo de um
+Secure Lookup e os de um classifier LIST, quando a instância permite. Quando não permite, o resumo
+diz quais faltam; adicione uma cópia com o mesmo nome e o algoritmo roda sem alteração. Para
+reproduzir exatamente o que a instância produz, o arquivo precisa ser igual linha a linha.</li>
+<li><strong>Exportar.</strong> O que veio da instância é atualizado lá; o que nasceu aqui é criado.
+Exportar duas vezes não duplica. Um arquivo que a instância não conseguiria abrir é enviado junto;
+um arquivo que falta nesta máquina interrompe o envio.</li>
+<li><strong>Ida e volta.</strong> Testar com uma cópia local não muda a referência que volta para a
+instância. Só escolher outro arquivo no formulário a substitui; um arquivo da instância aparece
+como <em>nome (na instância)</em>.</li>
+<li>Se o plugin da instância for mais antigo que o de <code>lib/</code>, alguns frameworks não
+existem lá, e exportá-los falha com uma mensagem explicando.</li>
+</ul>
+
+<h3>Diferenças do Data Control Tower</h3>
+
+<ul>
+<li>Só vai e vem o que o DCT gerencia; os objetos que ele apenas espelha dos engines conectados
+ficam de fora.</li>
+<li>No DCT a identidade é um id e o nome pode repetir: a ferramenta atualiza o objeto seu com
+aquele nome em vez de criar outro.</li>
+<li>O DCT não oferece download de arquivos enviados: ao importar, eles vêm só como referência e
+aparecem no resumo.</li>
+<li>O DCT aceita qualquer caractere em nomes e descrições; um engine recusa alguns e corta a
+descrição de uma política em 50 caracteres.</li>
+<li>O DCT responde erro a qualquer atualização de um algoritmo Check Digit: um que mudou precisa ser
+apagado no DCT e enviado de novo. A mensagem de erro diz isso.</li>
+</ul>
+</section>
+
+<section id="hooks">
+<h2>Hooks</h2>
+
+<p>A sessão <strong>Hooks</strong> é para os scripts que o Delphix roda em pontos da vida de um
+dataset — Configure Clone, antes e depois de refresh, snapshot, start… —, que o Data Control Tower
+guarda como <strong>hook templates</strong>. Um hook tem nome, descrição, shell (bash, sh, expect,
+PowerShell ou PowerShell delegado), o script e as credenciais que o DCT entrega a ele
+(<code>&lt;BASE&gt;_USER</code>, <code>&lt;BASE&gt;_PASSWORD</code>). O menu <strong>⋯</strong>
+tem <em>Novo hook</em> e <em>Hook wizard</em>.</p>
+
+<h3>Hook wizard</h3>
+
+<figure class="shot"><img src="manual/hook-wizard.pt-BR.webp" alt="O passo Etapas do hook wizard" width="1280" height="800" loading="lazy"></figure>
+
+<p>O wizard pergunta, página a página, o que o hook deve fazer numa VDB, e escreve o script
+chamando o Data Control Tower:</p>
+
+<ul>
+<li>apontar uma <strong>conexão de mascaramento</strong> para a VDB (procurada pelo nome,
+atualizada ou criada);</li>
+<li><strong>esperar o banco</strong> aceitar conexões;</li>
+<li>preencher um <strong>rule set</strong> com as tabelas que a conexão enxerga;</li>
+<li>criar ou atualizar o <strong>discovery job</strong> (com a política de descoberta e
+<em>Clear previous auto data class assignment</em>) e o <strong>masking job</strong>, e deixar uma
+<strong>job collection</strong> com eles;</li>
+<li><strong>rodar</strong> um discovery job, um masking job ou uma collection, e esperar;</li>
+<li>fazer <strong>refresh das VDBs filhas</strong>, depois de um snapshot;</li>
+<li>gravar um <strong>arquivo de log</strong>.</li>
+</ul>
+
+<p>Os nomes aceitam tokens da VDB — <code>Masking - [VDB_NAME]</code> — ou qualquer
+<code>[VARIÁVEL]</code> do ambiente; a barra de tokens fica fixa no topo, e um clique insere o token
+no cursor. A VDB é achada no DCT pelas variáveis que o Delphix define para o hook, então um mesmo
+template serve a qualquer VDB. Os scripts sh só precisam de curl, grep e sed; os de PowerShell
+rodam no Windows PowerShell 5.1. Um hook do wizard reabre nele, e trocar o shell o reescreve na
+outra linguagem.</p>
+
+<h3>O editor</h3>
+
+<figure class="shot"><img src="manual/hook-editor.pt-BR.webp" alt="O editor de hooks com a aba Rodar aqui" width="1280" height="800" loading="lazy"></figure>
+
+<p>Ao lado do script ficam cinco abas:</p>
+
+<table>
+<thead><tr><th>Aba</th><th>O que faz</th></tr></thead>
+<tbody>
+<tr><td><strong>Assistente</strong></td><td>O provedor de IA das Configurações lê o script e responde com um novo, que vai para o editor com um clique.</td></tr>
+<tr><td><strong>O que pode ler</strong></td><td>As variáveis de ambiente que o Delphix documenta para hooks, inseridas no cursor.</td></tr>
+<tr><td><strong>Snippets</strong></td><td>Cada pedaço dos scripts do wizard, inserido com as funções auxiliares que chama e com as credenciais e variáveis de teste de que precisa.</td></tr>
+<tr><td><strong>Sintaxe</strong></td><td>O básico da linguagem do shell escolhido: variáveis, condições, laços, funções, chamada de API, JSON, erros, log.</td></tr>
+<tr><td><strong>Rodar aqui</strong></td><td>Roda o script nesta máquina com valores de teste, mostrando a saída enquanto é impressa, com limite de tempo e botão Parar.</td></tr>
+</tbody>
+</table>
+
+<p>Os valores de teste — inclusive credenciais, mostradas mascaradas — ficam salvos com o hook
+nesta máquina e nunca vão para o DCT. A chave de API do DCT pode vir da integração das
+Configurações. O script pode ser <strong>maximizado</strong>.</p>
+
+<ul>
+<li><strong>Baixar script</strong> salva como <code>.sh</code>, <code>.exp</code> ou
+<code>.ps1</code>, para testar em outro servidor.</li>
+<li><strong>Enviar ao DCT</strong> salva e cria ou atualiza o hook template. <em>Atualizar do
+Delphix</em> traz os hook templates junto com o resto. Credenciais nunca viajam: adicione-as no
+template, no DCT.</li>
+<li>Um Continuous Compliance Engine não tem hook templates: enviar e importar exigem a integração
+com o DCT.</li>
+</ul>
+</section>
+
+<section id="settings">
+<h2>Configurações</h2>
+
+<p><em>Configurações</em>, no rodapé da barra, tem cinco abas. <strong>IA</strong>,
+<strong>Delphix</strong> e <strong>Políticas de descoberta</strong> estão descritas nas seções
+acima.</p>
+
+<h3>Geral</h3>
+
+<figure class="shot"><img src="manual/general.pt-BR.webp" alt="Configurações → Geral, com o diretório de arquivos e a versão" width="1280" height="800" loading="lazy"></figure>
+
+<p>O <strong>diretório de arquivos</strong> é onde ficam os arquivos de lookup (relativo à pasta da
+instalação, ou absoluto). <strong>Sobre</strong> mostra a versão instalada, o commit e o comando de
+atualização.</p>
+
+<h3>Arquivos</h3>
+
+<figure class="shot"><img src="manual/files.pt-BR.webp" alt="Configurações → Arquivos com a lista de arquivos de lookup" width="1280" height="800" loading="lazy"></figure>
+
+<p>Os arquivos que os algoritmos e classifiers leem: listas de nomes do Secure Lookup, valores de um
+classifier LIST, tabelas de Data Cleansing. Crie, envie, edite ou apague. Para que um algoritmo
+importado rode aqui, o arquivo precisa ter o mesmo nome que tem na instância.</p>
+
+<h3>Idioma</h3>
+
+<p>A interface existe em inglês, português (BR) e espanhol. Por padrão segue o navegador; clicar
+numa bandeira no rodapé da barra fixa um idioma, na hora, e um link <strong>auto</strong> volta a
+seguir o navegador. A escolha fica no servidor e vale para qualquer navegador.</p>
+</section>

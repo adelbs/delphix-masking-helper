@@ -69,15 +69,15 @@ a { color: var(--accent-2); }
 .topbar nav a { white-space: nowrap; }
 .langs a .abbr { display: none; }
 
-@media (max-width: 860px) {
-  .topbar nav > a[href*="algorithms"] { display: none; }
-}
-@media (max-width: 620px) {
+@media (max-width: 1000px) {
   .langs a .full { display: none; }
   .langs a .abbr { display: inline; }
   .langs { margin-left: 4px; padding-left: 8px; }
 }
-@media (max-width: 420px) {
+@media (max-width: 760px) {
+  .topbar nav > a[href^="frameworks"] { display: none; }
+}
+@media (max-width: 560px) {
   .topbar nav > a[href*="github"] { display: none; }
 }
 
@@ -274,3 +274,25 @@ footer .lic { color: #6b8195; font-size: 13px; margin-top: 14px; max-width: 70ch
 
 /* Wide content must scroll in its own box, never widen the page. */
 .scroll-x { overflow-x: auto; }
+
+/* ── manual ─────────────────────────────────────────────────────────────── */
+.toc a.sub { padding-left: 12px; font-size: 13px; color: var(--ink-3); }
+.manual { font-size: 16px; max-width: 900px; }
+.manual section { padding-bottom: 26px; margin-bottom: 34px; border-bottom: 1px solid var(--rule); scroll-margin-top: 76px; }
+.manual section:last-child { border-bottom: none; }
+.manual h2 { font-size: 27px; letter-spacing: -.02em; margin: 0 0 14px; }
+.manual h3 { font-size: 19px; letter-spacing: -.01em; margin: 30px 0 10px; scroll-margin-top: 76px; }
+.manual p, .manual li { color: var(--ink-2); max-width: 72ch; }
+.manual strong { color: var(--ink); }
+.manual ul, .manual ol { padding-left: 22px; }
+.manual li { margin: 5px 0; }
+.manual code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; background: var(--wash); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+.manual table { width: 100%; border-collapse: collapse; margin: 14px 0 18px; font-size: 14.5px; }
+.manual th { text-align: left; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; padding: 0 12px 8px 0; border-bottom: 1px solid var(--rule); }
+.manual td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: top; color: var(--ink-2); }
+.manual td code { word-break: break-all; }
+.manual blockquote { margin: 14px 0; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--accent-wash); color: #0a3a4d; border-radius: 0 6px 6px 0; max-width: 72ch; }
+.manual figure.shot { margin: 18px 0 22px; }
+.manual figure.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 6px 24px rgba(15, 23, 32, .08); }
+.manual figure.shot.narrow img { max-width: 420px; }
+.manual figure.shot figcaption { font-size: 13.5px; color: var(--ink-3); margin-top: 8px; }
