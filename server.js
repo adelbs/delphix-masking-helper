@@ -1152,12 +1152,9 @@ function exportContext(cfg) {
     // time a push takes (a CURP domain brings 29 algorithms), so a bar that named only what was
     // asked for would sit still through the slow part.
     onStep: null,
-    // DCT names some built-ins differently from the plugin ("CreditCard" for "Credit Card"), so a
-    // built-in is also found by its alias — see remoteAlgorithm().
-    engineAlgorithms: () => (engineAlgorithms ??= delphix.listAlgorithms(cfg)
-      .then((list) => new Map(list.flatMap((a) => [
-        [a.algorithmName, a], ...(a.aliases ?? []).map((alias) => [`alias:${alias}`, a]),
-      ])))),
+    // Delphix names some built-ins differently from the plugin ("CreditCard" for "Credit Card",
+    // on an engine as on DCT), so a built-in is also found by its alias — see remoteIndex().
+    engineAlgorithms: () => (engineAlgorithms ??= delphix.listAlgorithms(cfg).then(remoteIndex)),
     uploadStore: () => (uploadStore ??= delphix.uploadedFiles(cfg)),
   };
 }
@@ -1171,13 +1168,19 @@ function exportContext(cfg) {
  * the engine would refuse what references it, with an error about the wrong object.
  */
 async function pushReference(ctx, name, owner) {
-  const skip = (reason) => {
+  // A built-in is referenced by the name it has there, which may not be the name written here
+  // (`dlpx-core:Credit Card` is `CreditCard` on an engine).
+  const skip = (reason, target = name) => {
     if (!ctx.skipped.some((s) => s.name === name)) ctx.skipped.push({ name, reason });
-    return name;
+    return target;
   };
-  const remote = remoteAlgorithm(await ctx.engineAlgorithms(), name);
-  if (remote && !remote.createdBy) return skip('engine-owned');
+  const engine = await ctx.engineAlgorithms();
   const row = db.prepare('SELECT * FROM saved_algorithms WHERE name = ?').get(name);
+  // By alias only what is written as a built-in, or what this machine does not hold: an
+  // algorithm of the user's that happens to look like a built-in ("Credit_Card") is still sent.
+  const remote = engine.get(name)
+    ?? (!row || isBuiltinName(name) ? remoteBuiltin(engine, name) : undefined);
+  if (remote && !remote.createdBy) return skip('engine-owned', remote.algorithmName);
   if (!row) {
     if (remote) return skip('not-local');
     const err = new Error(`"${owner}" references the algorithm "${name}", which neither this machine nor Delphix has.`);
@@ -1197,9 +1200,29 @@ async function pushReference(ctx, name, owner) {
   }
 }
 
-/** The algorithm on the other side a name means: by the name, or a built-in by its alias. */
-function remoteAlgorithm(engine, name) {
-  return engine.get(name) ?? engine.get(`alias:${dct.builtinKey(name)}`);
+/**
+ * The algorithms on the other side, by name, and their built-ins also by alias: the name compared
+ * without the `dlpx-core:` prefix, spaces or case. An engine lists no aliases of its own, and
+ * names some built-ins its own way — `CreditCard` for the plugin's `dlpx-core:Credit Card`.
+ * Built-ins without "Legacy" claim an alias first, and an alias never displaces another.
+ */
+function remoteIndex(list) {
+  const index = new Map(list.map((a) => [a.algorithmName, a]));
+  const builtins = list.filter((a) => !a.createdBy)
+    .sort((a, b) => /^(dlpx-core:)?legacy\s/i.test(a.algorithmName) - /^(dlpx-core:)?legacy\s/i.test(b.algorithmName));
+  for (const a of builtins) {
+    for (const alias of new Set([dct.builtinKey(a.algorithmName), ...(a.aliases ?? [])])) {
+      if (!index.has(`alias:${alias}`)) index.set(`alias:${alias}`, a);
+    }
+  }
+  return index;
+}
+
+const isBuiltinName = (name) => /^dlpx-core:/i.test(String(name).trim());
+
+/** The built-in on the other side a name means, found by its alias. */
+function remoteBuiltin(engine, name) {
+  return engine.get(`alias:${dct.builtinKey(name)}`);
 }
 
 /** A file address the engine may not be able to open as it is, with where the copy here lives. */
