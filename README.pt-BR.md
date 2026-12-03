@@ -2,7 +2,7 @@
 
 [English](README.md) · **Português (BR)** · [Español](README.es.md)
 
-🌐 **[Site](https://adelbs.github.io/delphix-masking-helper/index.pt-BR.html)** · 📘 **[Manual do usuário](https://adelbs.github.io/delphix-masking-helper/manual.pt-BR.html)** · 📖 **[Referência dos frameworks](https://adelbs.github.io/delphix-masking-helper/frameworks.pt-BR.html)**
+📘 **[Manual do usuário](https://adelbs.github.io/delphix-masking-helper/manual.pt-BR.html)** · 📖 **[Referência dos frameworks](https://adelbs.github.io/delphix-masking-helper/frameworks.pt-BR.html)**
 
 Um utilitário para ajudar na configuração de projetos de mascaramento com o Delphix. Ele ajuda a:
 
