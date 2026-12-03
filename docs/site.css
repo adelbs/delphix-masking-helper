@@ -60,7 +60,7 @@ a { color: var(--accent-2); }
 .langs a[aria-current="true"] { background: var(--accent-wash); color: var(--accent); font-weight: 650; }
 
 /* The bar stays on one line at every width. Rather than hiding languages behind a menu,
-   the names shrink to codes; the brand truncates last. */
+   the names shrink to codes, links drop out, and on a phone the brand keeps only its logo. */
 .topbar .wrap { gap: 12px; }
 .brand { min-width: 0; }
 .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -79,6 +79,10 @@ a { color: var(--accent-2); }
 }
 @media (max-width: 560px) {
   .topbar nav > a[href*="github"] { display: none; }
+}
+/* A phone has no room for the name: an ellipsis left a lone "I". The logo still links home. */
+@media (max-width: 480px) {
+  .brand span { display: none; }
 }
 
 /* ── hero ────────────────────────────────────────────────────────────────── */
@@ -104,28 +108,12 @@ a { color: var(--accent-2); }
 
 .shot { margin-top: 44px; }
 .shot img { border-radius: 12px; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 18px 50px rgba(0,0,0,.4); }
-.shot figcaption { color: #7f95a8; font-size: 13.5px; margin-top: 12px; max-width: 68ch; }
 
 /* ── sections ────────────────────────────────────────────────────────────── */
 section { padding: 68px 0; }
 section.alt { background: var(--wash); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 h2.sec { font-size: clamp(24px, 3.2vw, 32px); letter-spacing: -.02em; margin: 0 0 10px; line-height: 1.2; }
 p.sec-lede { color: var(--ink-2); margin: 0 0 34px; max-width: 62ch; }
-
-/* Four cards: an auto-fit grid leaves a lone card stranded on the second row at some widths.
-   Two columns from tablet up gives a clean 2x2 at every size. */
-.cards { display: grid; grid-template-columns: 1fr; gap: 22px; }
-@media (min-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.card { background: var(--paper); border: 1px solid var(--rule); border-radius: 13px; padding: 24px; }
-section.alt .card { background: var(--paper); }
-.card h3 { margin: 0 0 9px; font-size: 19px; letter-spacing: -.01em; }
-.card p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
-.card .n { display: block; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-2); margin-bottom: 10px; }
-
-.split { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: center; }
-@media (max-width: 780px) { .split { grid-template-columns: 1fr; gap: 26px; } }
-
-.note-line { color: var(--ink-3); font-size: 14.5px; margin-top: 14px; }
 
 /* The pre-configured profile sets: one row per country, the documentation link pushed right. */
 .presets { list-style: none; margin: 18px 0 0; padding: 0; }
@@ -196,6 +184,8 @@ footer .lic { color: #6b8195; font-size: 13px; margin-top: 14px; max-width: 70ch
 .frameworks-head { padding: 54px 0 30px; border-bottom: 1px solid var(--rule); }
 .frameworks-head h1 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -.025em; margin: 0 0 10px; }
 .frameworks-head p { color: var(--ink-2); max-width: 62ch; margin: 0; }
+.frameworks-head .pdf-lede { margin-top: 16px; }
+.frameworks-head .dl { margin-top: 10px; }
 
 /* minmax(0,…) so the column may shrink below its content: a plain 1fr is floored by the
    widest table inside, which pushes the whole page into horizontal scroll on narrow screens. */

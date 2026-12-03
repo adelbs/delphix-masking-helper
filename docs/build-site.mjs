@@ -69,7 +69,7 @@ function topbar(locale, page, t) {
     + `<span class="abbr">${LANG_ABBR[l]}</span></a>`
   ).join('')
   return `<header class="topbar"><div class="wrap">
-  <a class="brand" href="${PAGES[locale].home}">${LOGO}<span>${esc(t.title)}</span></a>
+  <a class="brand" href="${PAGES[locale].home}" aria-label="${esc(t.title)}">${LOGO}<span>${esc(t.title)}</span></a>
   <nav>
     <a href="${PAGES[locale].manual}">${esc(t.manualTitle)}</a>
     <a href="${PAGES[locale].frameworks}">${esc(t.frameworksTitle)}</a>
@@ -162,13 +162,6 @@ function presetRows(locale, t) {
 
 function landing(locale) {
   const t = T[locale]
-  const cards = t.features.map((f, i) => `
-      <div class="card">
-        <span class="n">${String(i + 1).padStart(2, '0')}</span>
-        <h3>${esc(f.h)}</h3>
-        <p>${esc(f.p)}</p>
-      </div>`).join('')
-
   return `${head(locale, 'home', `${t.title} — ${t.tagline}`, t.lede)}
 ${topbar(locale, 'home', t)}
 
@@ -184,7 +177,6 @@ ${topbar(locale, 'home', t)}
   </div>
   <figure class="shot">
     <img src="demo.gif" alt="${esc(t.demoAlt)}" loading="lazy" width="1200">
-    <figcaption>${esc(t.demoCaption)}</figcaption>
   </figure>
 </div></div>
 
@@ -194,15 +186,8 @@ ${topbar(locale, 'home', t)}
   <p>${raw(t.noticeLicense)}</p>
 </div></section>
 
-<section><div class="wrap">
-  <h2 class="sec">${esc(t.featuresTitle)}</h2>
-  <div class="cards">${cards}
-  </div>
-</div></section>
-
 <section id="install"><div class="wrap narrow">
   <h2 class="sec">${esc(t.installTitle)}</h2>
-  <p class="sec-lede">${raw(t.installLede)}</p>
 
   <div class="cmds">
     <div class="cmd">
@@ -221,8 +206,6 @@ ${topbar(locale, 'home', t)}
     </div>
   </div>
 
-  <p class="note-line">${esc(t.installReadFirst)}</p>
-
   <h3 class="sub-h">${esc(t.installAfterTitle)}</h3>
   <p class="sec-lede" style="margin-bottom:14px">${raw(t.installAfter)}</p>
   <p class="sec-lede" style="margin-bottom:14px">${raw(t.installCmds)}</p>
@@ -230,47 +213,9 @@ ${topbar(locale, 'home', t)}
 </div></section>
 
 <section class="alt"><div class="wrap narrow">
-  <h2 class="sec">${esc(t.syncTitle)}</h2>
-  <p class="sec-lede" style="margin-bottom:0">${esc(t.syncP)}</p>
-  <p class="note-line">${esc(t.syncNote)}</p>
-</div></section>
-
-<section><div class="wrap">
-  <div class="split">
-    <div>
-      <h2 class="sec">${esc(t.discoveryTitle)}</h2>
-      <p class="sec-lede" style="margin-bottom:0">${esc(t.discoveryP)}</p>
-    </div>
-    <div class="card">
-      <h3>${esc(t.presetsTitle)}</h3>
-      <p>${esc(t.presetsP)}</p>
-      <ul class="presets">${presetRows(locale, t)}
-      </ul>
-    </div>
-  </div>
-</div></section>
-
-<section class="alt"><div class="wrap">
-  <div class="split">
-    <div>
-      <h2 class="sec">${esc(t.assistantTitle)}</h2>
-      <p class="sec-lede" style="margin-bottom:0">${esc(t.assistantP)}</p>
-      <p class="note-line">${esc(t.assistantNote)}</p>
-    </div>
-    <div class="card">
-      <h3>${esc(t.guideTitle)}</h3>
-      <p>${esc(t.guideP)}</p>
-      <p style="margin-top:16px"><a class="btn btn-primary" href="${PAGES[locale].frameworks}">${esc(t.guideCta)}</a></p>
-    </div>
-  </div>
-</div></section>
-
-<section><div class="wrap narrow">
-  <h2 class="sec">${esc(t.pdfTitle)}</h2>
-  <p class="sec-lede">${esc(t.pdfP)}</p>
-  <div class="dl">
-    ${pdfLinks(t)}
-  </div>
+  <h2 class="sec">${esc(t.presetsTitle)}</h2>
+  <ul class="presets">${presetRows(locale, t)}
+  </ul>
 </div></section>
 
 ${footer(locale, t)}`
@@ -327,6 +272,10 @@ ${topbar(locale, 'frameworks', t)}
 <div class="frameworks-head"><div class="wrap">
   <h1>${esc(t.frameworksTitle)}</h1>
   <p>${esc(t.frameworksLede)}</p>
+  <p class="pdf-lede">${esc(t.frameworksPdf)}</p>
+  <div class="dl">
+    ${pdfLinks(t)}
+  </div>
 </div></div>
 
 <div class="wrap"><div class="frameworks-layout">
