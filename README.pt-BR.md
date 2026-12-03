@@ -16,7 +16,7 @@ Além disso, traz uma coleção de políticas de mascaramento de vários países
 (veja a [lista abaixo](#coleção-de-políticas-de-mascaramento)). Como usar cada tela está no
 [manual do usuário](https://adelbs.github.io/delphix-masking-helper/manual.pt-BR.html).
 
-![Um algoritmo sendo testado, um classifier testado contra uma coluna descrita, as políticas de descoberta que vêm com a ferramenta, e uma instância Delphix conectada](docs/demo.gif)
+![Um algoritmo Regex Decompose mascarando um e-mail digitado, e um classifier testado contra uma coluna descrita na tela](docs/demo.gif)
 
 > ### Projeto independente, e exige licença Delphix ativa
 >

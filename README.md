@@ -16,7 +16,7 @@ It also ships a collection of masking policies for several countries, ready to u
 [list below](#masking-policy-collection)). How to use each screen is in the
 [user manual](https://adelbs.github.io/delphix-masking-helper/manual.html).
 
-![An algorithm being tested, a classifier tested against a described column, the discovery policies that ship with the tool, and a connected Delphix engine](docs/demo.gif)
+![A Regex Decompose algorithm masking an e-mail typed in, and a classifier tested against a column described on screen](docs/demo.gif)
 
 > ### Independent project, and it needs an active Delphix licence
 >

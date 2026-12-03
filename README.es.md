@@ -16,7 +16,7 @@ Además, trae una colección de políticas de enmascaramiento de varios países,
 (consulta la [lista más abajo](#colección-de-políticas-de-enmascaramiento)). Cómo usar cada
 pantalla está en el [manual de usuario](https://adelbs.github.io/delphix-masking-helper/manual.es.html).
 
-![Un algoritmo siendo probado, un classifier probado con una columna descrita, las políticas de descubrimiento que vienen con la herramienta, y una instancia Delphix conectada](docs/demo.gif)
+![Un algoritmo Regex Decompose enmascarando un correo escrito, y un classifier probado con una columna descrita en pantalla](docs/demo.gif)
 
 > ### Proyecto independiente, y requiere licencia Delphix activa
 >

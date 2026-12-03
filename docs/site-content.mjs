@@ -35,7 +35,7 @@ export const T = {
     lede: 'Understand the 31 masking frameworks, test algorithms and classifiers without running a job in Delphix, configure complex algorithms with the help of AI, and develop and test hooks.',
     ctaRepo: 'View on GitHub',
     ctaFrameworks: 'Browse the frameworks',
-    demoAlt: 'An algorithm being tested, a classifier tested against a described column, the discovery policies that ship with the tool, and a connected Delphix instance',
+    demoAlt: 'A Regex Decompose algorithm masking an e-mail typed in, and a classifier tested against a column described on screen',
 
     noticeTitle: 'An independent project — and what you need to use it',
     noticeIndependent: '<strong>No affiliation with Delphix.</strong> This is an independent open source project. It is not built, endorsed, reviewed or supported by Delphix or its owners, and nothing here is an official product. Delphix and the product names used on this site are trademarks of their respective owners.',
@@ -92,7 +92,7 @@ export const T = {
     lede: 'Entenda os 31 frameworks de mascaramento, teste algoritmos e classifiers sem rodar um job no Delphix, configure algoritmos complexos com apoio de IA e desenvolva e teste hooks.',
     ctaRepo: 'Ver no GitHub',
     ctaFrameworks: 'Conhecer os frameworks',
-    demoAlt: 'Um algoritmo sendo testado, um classifier testado contra uma coluna descrita, as políticas de descoberta que vêm com a ferramenta, e uma instância Delphix conectada',
+    demoAlt: 'Um algoritmo Regex Decompose mascarando um e-mail digitado, e um classifier testado contra uma coluna descrita na tela',
 
     noticeTitle: 'Um projeto independente — e o que você precisa para usar',
     noticeIndependent: '<strong>Sem qualquer relação com a Delphix.</strong> Este é um projeto open source independente. Não é feito, endossado, revisado nem suportado pela Delphix ou por seus detentores, e nada aqui é produto oficial. Delphix e os nomes de produto citados neste site são marcas de seus respectivos donos.',
@@ -149,7 +149,7 @@ export const T = {
     lede: 'Entiende los 31 frameworks de enmascaramiento, prueba algoritmos y classifiers sin ejecutar un job en Delphix, configura algoritmos complejos con apoyo de IA y desarrolla y prueba hooks.',
     ctaRepo: 'Ver en GitHub',
     ctaFrameworks: 'Conocer los frameworks',
-    demoAlt: 'Un algoritmo siendo probado, un classifier probado con una columna descrita, las políticas de descubrimiento que vienen con la herramienta, y una instancia Delphix conectada',
+    demoAlt: 'Un algoritmo Regex Decompose enmascarando un correo escrito, y un classifier probado con una columna descrita en pantalla',
 
     noticeTitle: 'Un proyecto independiente — y lo que necesitas para usarlo',
     noticeIndependent: '<strong>Sin ninguna relación con Delphix.</strong> Este es un proyecto open source independiente. No está hecho, respaldado, revisado ni soportado por Delphix ni por sus titulares, y nada aquí es un producto oficial. Delphix y los nombres de producto usados en este sitio son marcas de sus respectivos dueños.',

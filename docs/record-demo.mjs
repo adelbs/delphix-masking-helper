@@ -1,17 +1,16 @@
 /**
- * Records docs/demo.gif — what the tool does, in one pass:
+ * Records docs/demo.gif — the two things the tool is mostly used for, at a reading pace:
  *
- *   1. testing an algorithm against a real value
+ *   1. testing an algorithm: a saved Regex Decompose, its configuration scrolled through, then a
+ *      value typed and masked
  *   2. testing a classifier against a column described on screen
- *   3. the discovery policies that ship with the tool
- *   4. syncing with a Delphix engine: the integration, then an algorithm that came from it
  *
  * Drives the running app in headless Chrome and encodes the frames as a GIF. No ffmpeg or
  * ImageMagick involved: Chrome decodes and rescales each screenshot on its own canvas, and
  * gifenc does the quantising.
  *
- * Requires the app running (`npm run dev`), the Chile discovery policy loaded (scene 2 opens one of
- * its classifiers), and a Delphix engine connected under Settings → Delphix for scene 4. There is
+ * Requires the app running (`npm run dev`) and the Chile discovery policy loaded: scene 1 opens its
+ * CL_EMAIL algorithm and scene 2 one of its classifiers. No Delphix connection is needed. There is
  * no assistant scene: with the default local provider the assistant advises and does not build,
  * so recording one would need a hosted provider.
  *
@@ -36,14 +35,16 @@ const VIEW = { width: 1180, height: 720 }
 const SCALE = 0.66
 const COLORS = 40
 
-/** The classifier scene 2 tests, and the engine algorithm scene 4 sends back. */
+/** The saved algorithm scene 1 tests, the value typed into it, and the classifier scene 2 tests. */
+const ALGORITHM = 'CL_EMAIL'
+const ALGORITHM_INPUT = 'maria.gonzalez@empresa.cl'
 const CLASSIFIER = 'CL_L1_RUT - Regex'
-const ENGINE_ALGORITHM = process.env.DEMO_ALGORITHM || 'ACCOUNT_NUMBER'
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms))
 
 const enc = GIFEncoder()
 let frames = 0
+let previous = null
 
 /** Grabs the current screen as one GIF frame, shown for `delay` ms. */
 async function shoot(page, delay = 90) {
@@ -60,8 +61,20 @@ async function shoot(page, delay = 90) {
     return { w, h, data: Array.from(ctx.getImageData(0, 0, w, h).data) }
   }, png, SCALE)
   const data = new Uint8ClampedArray(f.data)
-  const palette = quantize(data, COLORS)
-  enc.writeFrame(applyPalette(data, palette), f.w, f.h, { palette, delay })
+  // Only what changed since the last frame is written; the rest is transparent and the previous
+  // frame shows through. Typing changes a few dozen pixels, so a frame of it costs next to nothing.
+  const palette = quantize(data, COLORS - 1)
+  const index = applyPalette(data, palette)
+  if (!previous) {
+    enc.writeFrame(index, f.w, f.h, { palette, delay })
+  } else {
+    const clear = palette.length
+    for (let i = 0, p = 0; p < data.length; i++, p += 4) {
+      if (data[p] === previous[p] && data[p + 1] === previous[p + 1] && data[p + 2] === previous[p + 2]) index[i] = clear
+    }
+    enc.writeFrame(index, f.w, f.h, { palette: [...palette, [0, 0, 0]], delay, transparent: true, transparentIndex: clear, dispose: 1 })
+  }
+  previous = data
   frames++
 }
 
@@ -137,13 +150,17 @@ async function clickSidebarItem(page, re) {
   return clickText(page, 'aside nav button', re)
 }
 
-/** Replaces what the sidebar filter holds. Results come out flat, so the hit is one click away. */
-async function filterSidebar(page, text) {
+/**
+ * Replaces what the sidebar filter holds. Results come out flat, so the hit is one click away.
+ * `quiet` sets it off camera, for what happens before the GIF starts.
+ */
+async function filterSidebar(page, text, { quiet = false } = {}) {
   const box = (await page.evaluateHandle(() =>
     [...document.querySelectorAll('aside input[type=text]')]
       .find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > 0 && r.left < innerWidth }))).asElement()
   await clearField(box)
-  if (text) await typeInto(page, box, text, { chunk: 4, delay: 55 })
+  if (text && quiet) await setField(box, text)
+  else if (text) await typeInto(page, box, text, { chunk: 2, delay: 70 })
   await sleep(300)
 }
 
@@ -162,7 +179,7 @@ async function setField(handle, value) {
 const clearField = (handle) => setField(handle, '')
 
 /** Scrolls the main pane so `selector` reaches the top, in steps the GIF can follow. */
-async function scrollMainTo(page, selector, re, { steps = 8, offset = 12 } = {}) {
+async function scrollMainTo(page, selector, re, { steps = 8, offset = 12, delay = 90 } = {}) {
   for (let i = 1; i <= steps; i++) {
     await page.evaluate((sel, source, flags, part, off) => {
       const rx = new RegExp(source, flags)
@@ -173,7 +190,27 @@ async function scrollMainTo(page, selector, re, { steps = 8, offset = 12 } = {})
       const target = pane.scrollTop + el.getBoundingClientRect().top - pane.getBoundingClientRect().top - off
       pane.scrollTop = pane.scrollTop + (target - pane.scrollTop) * part
     }, selector, re.source, re.flags, i / steps, offset)
-    await shoot(page, 60)
+    await shoot(page, delay)
+  }
+}
+
+/**
+ * Scrolls the main pane to `top(pane)` — a pixel offset worked out in the page — easing in and out
+ * over `ms`, a frame every ~90 ms: slow enough to read what goes by, and every scrolled frame
+ * changes the whole screen, so more of them would make the GIF heavy.
+ */
+async function glideMain(page, top, ms) {
+  const steps = Math.max(2, Math.round(ms / 90))
+  const from = await page.evaluate(() => window.__demoPane()?.scrollTop ?? 0)
+  const to = await page.evaluate(top)
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps
+    const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
+    await page.evaluate((y) => {
+      const pane = window.__demoPane()
+      if (pane) pane.scrollTop = y
+    }, from + (to - from) * eased)
+    await shoot(page, 90)
   }
 }
 
@@ -181,30 +218,58 @@ async function scrollMainTo(page, selector, re, { steps = 8, offset = 12 } = {})
 
 async function sceneTest(page) {
   console.log('  scene 1 — testing an algorithm')
-  // With no stored layout the sidebar opens on Frameworks, categories closed.
-  // Nothing is captured before the framework opens: the home screen carries the local-model
-  // notices, which are not what this scene is about.
-  await clickText(page, 'aside nav button', /Personal Data/i)
-  await sleep(400)
-  await clickText(page, 'aside nav button', /^Phone$/)
-  await sleep(1600); await hold(page, 900)
+  // Off camera: the GIF opens on the algorithm, configuration filled in and ready to test.
+  await filterSidebar(page, ALGORITHM, { quiet: true })
+  await clickSidebarItem(page, new RegExp(`^${ALGORITHM}`))
+  await sleep(1200)
+  await filterSidebar(page, '', { quiet: true })
+  await sleep(600)
+  await hold(page, 2200)
 
-  await clickText(page, 'main button', /Example/i)
-  await sleep(1200); await hold(page, 1100)
+  // Down through the configuration — the pattern, then the action for each group — and back.
+  const below = (selector, re, offset) => new Function(`
+    const pane = window.__demoPane()
+    const rx = new RegExp(${JSON.stringify(re.source)}, ${JSON.stringify(re.flags)})
+    const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find(e => rx.test(e.value ?? e.textContent ?? ''))
+    if (!pane || !el) return pane?.scrollTop ?? 0
+    return pane.scrollTop + el.getBoundingClientRect().top - pane.getBoundingClientRect().top - ${offset}
+  `)
+  await glideMain(page, below('main label, main h3, main h4, main p, main span', /Masking patterns/i, 20), 1400)
+  await hold(page, 1600)
+  await glideMain(page, below('main input', /^CL_CM_ALFANUM$/, 200), 1800)
+  await hold(page, 1600)
+  await glideMain(page, below('main input', /^test$/, 260), 2400)
+  await hold(page, 1800)
+  await glideMain(page, () => 0, 1600)
+  await hold(page, 700)
+
+  // A value of one's own, typed where the example was.
+  const input = (await page.evaluateHandle(() =>
+    [...document.querySelectorAll('main textarea')].find(e => e.value.includes('@')))).asElement()
+  if (!input) throw new Error('no input value field holding an e-mail')
+  await setField(input, '')
+  await input.click()
+  await hold(page, 500)
+  await typeInto(page, input, ALGORITHM_INPUT, { chunk: 1, delay: 75 })
+  await hold(page, 800)
 
   await clickText(page, 'main button', /^\s*Mask\s*$/i)
-  for (let i = 0; i < 8; i++) { await sleep(280); await shoot(page, 90) }
-  await hold(page, 2200)
+  // The result sits in a field: its value, not the page text, says it arrived.
+  const masked = await waitFor(page, () => [...document.querySelectorAll('main textarea, main input, main pre, main code, main div')]
+    .some(e => /\.test$/.test((e.value ?? e.textContent ?? '').trim())),
+    { timeout: 20000, every: 250, delay: 80 })
+  if (!masked) console.warn('     the algorithm did not answer in time')
+  await hold(page, 3600)
 }
 
 async function sceneClassifier(page) {
   console.log('  scene 2 — testing a classifier')
   await filterSidebar(page, 'RUT - Regex')
   await clickSidebarItem(page, new RegExp(CLASSIFIER.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
-  await sleep(1400); await hold(page, 1400)
+  await sleep(1400); await hold(page, 2400)
 
-  await scrollMainTo(page, 'main h3', /^Test$/)
-  await hold(page, 500)
+  await scrollMainTo(page, 'main h3', /^Test$/, { steps: 16 })
+  await hold(page, 1000)
 
   // The test card's own fields, found from its heading so no placeholder text is relied on.
   const card = await page.evaluateHandle(() => {
@@ -212,50 +277,24 @@ async function sceneClassifier(page) {
     return h.parentElement.parentElement
   })
   const [fieldName] = await card.$$('input[type=text]')
-  await typeInto(page, fieldName, 'RUT_CLIENTE', { chunk: 3, delay: 55 })
+  await typeInto(page, fieldName, 'RUT_CLIENTE', { chunk: 1, delay: 75 })
+  await hold(page, 500)
   const values = await card.$('textarea')
-  await scrollMainTo(page, 'main label', /Sample values/i, { steps: 5, offset: 60 })
-  await typeInto(page, values, '12.345.678-5\n9.876.543-K\n15.222.333-1', { chunk: 5, delay: 55 })
+  await scrollMainTo(page, 'main label', /Sample values/i, { steps: 10, offset: 60 })
+  await typeInto(page, values, '12.345.678-5\n9.876.543-K\n15.222.333-1', { chunk: 2, delay: 70 })
   const numbers = await card.$$('input[type=number]')
   const threshold = numbers[numbers.length - 1]
   // Set, not typed: emptying a number field makes it 0 at once, and the digits land beside it.
   await setField(threshold, '60')
   await shoot(page, 300)
-  await hold(page, 500)
+  await hold(page, 1000)
 
   await clickText(page, 'main button', /Run test/i)
   const ran = await waitFor(page, () => /This classifier/i.test(document.querySelector('main')?.textContent || ''),
     { every: 400, delay: 80 })
   if (!ran) console.warn('     the classifier test did not answer in time')
-  await scrollMainTo(page, 'main h4', /This classifier/i, { steps: 10, offset: 90 })
-  await hold(page, 3400)
-}
-
-async function scenePresets(page) {
-  console.log('  scene 3 — pre-configured discovery policies')
-  await filterSidebar(page, '')
-  await clickText(page, 'aside button', /^\s*Settings\s*$/)
-  await sleep(700)
-  await clickText(page, 'main button', /^\s*Discovery Policies\s*$/)
-  const listed = await waitFor(page, () => /Version \d+/.test(document.querySelector('main')?.textContent || ''),
-    { every: 400, delay: 80 })
-  if (!listed) console.warn('     the discovery policy list did not load')
-  await hold(page, 2600)
-  await scrollMainTo(page, 'main h3, main h4, main p', /Panama/i, { steps: 10, offset: 40 })
-  await hold(page, 2200)
-}
-
-async function sceneSync(page) {
-  console.log('  scene 4 — syncing with the engine')
-  await clickText(page, 'main button', /^\s*Delphix\s*$/)
-  await sleep(900); await hold(page, 2600)
-
-  // An algorithm the engine sent down, open in the tester with its own Send to Delphix. The
-  // scene stops short of pressing it: recording must not depend on, or change, the engine.
-  await filterSidebar(page, ENGINE_ALGORITHM)
-  await clickSidebarItem(page, new RegExp(`^${ENGINE_ALGORITHM}`))
-  await sleep(1600); await hold(page, 3200)
-  await filterSidebar(page, '')
+  await scrollMainTo(page, 'main h4', /This classifier/i, { steps: 18, offset: 90 })
+  await hold(page, 4500)
 }
 
 // ── run ──────────────────────────────────────────────────────────────────────
@@ -283,6 +322,10 @@ await page.setViewport(VIEW)
 // A stored layout from an earlier visit would change what the first clicks open.
 await page.evaluateOnNewDocument(() => {
   try { localStorage.removeItem('dlpx.sidebar.open'); localStorage.removeItem('dlpx.sidebar.groupBy') } catch {}
+  // The main pane that scrolls: found by what it does, not by a class name that may change.
+  window.__demoPane = () => [...document.querySelectorAll('main *')]
+    .filter(e => e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY))
+    .sort((a, b) => b.clientHeight - a.clientHeight)[0] ?? null
 })
 await page.goto(APP, { waitUntil: 'networkidle2' })
 await sleep(2000)
@@ -290,8 +333,6 @@ await sleep(2000)
 try {
   await sceneTest(page)
   await sceneClassifier(page)
-  await scenePresets(page)
-  await sceneSync(page)
 } catch (err) {
   // The screen the scene gave up on says more than the message does.
   const shot = OUT.replace(/\.gif$/, '') + '.stopped.png'
