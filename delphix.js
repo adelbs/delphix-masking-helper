@@ -463,10 +463,28 @@ async function saveAlgorithm(cfg, { name, className, config, description, existi
       }
     }
     const path = `/algorithms/${encodeURIComponent(existingName)}`;
-    // The engine rejects a changed algorithmName on update ("Cannot update 'algorithmName'
-    // field"), so the payload always carries the name it already has there.
-    const task = await waitForTask(cfg, await auth(cfg, 'PUT', path, { ...payload, algorithmName: existingName }));
-    return { mode: 'updated', name: existingName, task, renamed: name !== existingName };
+    try {
+      // The engine rejects a changed algorithmName on update ("Cannot update 'algorithmName'
+      // field"), so the payload always carries the name it already has there.
+      const task = await waitForTask(cfg, await auth(cfg, 'PUT', path, { ...payload, algorithmName: existingName }));
+      return { mode: 'updated', name: existingName, task, renamed: name !== existingName };
+    } catch (err) {
+      // Deleted on the engine since it was linked: create it again, under the name it had. A 404
+      // can also be about an algorithm this one references, so the engine is asked which.
+      const gone = err.status === 404
+        && await getAlgorithm(cfg, existingName).then(() => false, (e) => e.status === 404);
+      if (gone) {
+        const task = await waitForTask(cfg, await auth(cfg, 'POST', '/algorithms', { ...payload, algorithmName: existingName }));
+        return { mode: 'created', name: existingName, task, renamed: name !== existingName };
+      }
+      // "Cannot update 'frameworkId' field": the push checks for this before sending anything
+      // (see checkFrameworks in server.js); this is the last guard, with the same code.
+      if (/frameworkId/i.test(err.message)) {
+        err.code = 'framework-changed';
+        err.conflicts = [{ name: existingName, from: null, to: frameworkName, usedBy: [] }];
+      }
+      throw err;
+    }
   }
   return { mode: 'created', name, task: await waitForTask(cfg, await auth(cfg, 'POST', '/algorithms', payload)) };
 }

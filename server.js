@@ -698,6 +698,75 @@ app.post('/api/delphix/test', async (req, res) => {
 });
 
 /**
+ * The saved algorithms a push starting at these rows reaches: the algorithms themselves, the two
+ * of each domain (a classifier's included) and, through every one, what its configuration names.
+ */
+function algorithmsReached({ algorithms = [], domains = [], classifiers = [] }) {
+  const algorithmNamed = db.prepare('SELECT * FROM saved_algorithms WHERE name = ?');
+  const domainNamed = db.prepare('SELECT * FROM domains WHERE name = ?');
+  const seen = new Map();
+  const visit = (row) => {
+    if (!row || seen.has(row.id)) return;
+    seen.set(row.id, row);
+    for (const name of delphix.algorithmReferenceNames(parseStoredConfig(row.config))) visit(algorithmNamed.get(name));
+  };
+  const visitDomain = (row) => {
+    if (!row) return;
+    for (const field of ['default_algorithm', 'default_tokenization']) {
+      const name = String(row[field] ?? '').trim();
+      if (name) visit(algorithmNamed.get(name));
+    }
+  };
+  for (const row of classifiers) visitDomain(domainNamed.get(row.domain_name));
+  for (const row of domains) visitDomain(row);
+  for (const row of algorithms) visit(row);
+  return [...seen.values()];
+}
+
+/**
+ * Stops a push before it sends anything when an algorithm it would update is on the other side
+ * under another framework — a preset version that rebuilt one (`AR_CODIGO_GEOGRAFICO`, Data
+ * Cleansing → Regex Decompose). The engine refuses a new framework on update, and by then the
+ * push would have sent half of what it carries. The error names each algorithm, both frameworks
+ * and what uses it there; the way out (repoint, delete there, send again) is the user's call.
+ *
+ * `fresh` is a row being sent under a new name, which creates instead of updating.
+ */
+async function checkFrameworks(ctx, rows, { fresh = null } = {}) {
+  const engine = await ctx.engineAlgorithms();
+  const conflicts = [];
+  for (const row of rows) {
+    const linked = row.delphix_origin === ctx.origin ? row.delphix_name : null;
+    if (!linked || row.id === fresh) continue;
+    const remote = engine.get(linked);
+    const to = delphix.frameworkNameFor(row.framework);
+    if (remote?.createdBy && remote.frameworkName && to && remote.frameworkName !== to) {
+      conflicts.push({ name: linked, from: remote.frameworkName, to, usedBy: [] });
+    }
+  }
+  if (!conflicts.length) return;
+
+  // What uses each one there. Rule sets may too, but reading every inventory is not worth it here.
+  const domains = await delphix.listDomains(ctx.cfg).catch(() => []);
+  const remoteAlgorithms = [...new Set(engine.values())].filter((a) => a.createdBy);
+  for (const c of conflicts) {
+    c.usedBy = [
+      ...domains.filter((d) => d.defaultAlgorithmCode === c.name || d.defaultTokenizationCode === c.name)
+        .map((d) => d.domainName),
+      ...remoteAlgorithms.filter((a) => a.algorithmName !== c.name
+        && delphix.algorithmReferenceNames(a.config ?? {}).includes(c.name)).map((a) => a.algorithmName),
+    ];
+  }
+  const [first] = conflicts;
+  const err = new Error(`Nothing was sent: "${first.name}" is a ${first.from} algorithm on Delphix and a `
+    + `${first.to} algorithm here, and Delphix does not change the framework of an existing algorithm.`
+    + (conflicts.length > 1 ? ` ${conflicts.length - 1} more have the same problem.` : ''));
+  err.code = 'framework-changed';
+  err.conflicts = conflicts;
+  throw err;
+}
+
+/**
  * Pushes one saved algorithm row to the engine and records where it landed.
  *
  * What it references goes first: every algorithm its configuration names that is this machine's
@@ -764,6 +833,9 @@ app.post('/api/delphix/export/:id', async (req, res) => {
   const asked = req.body.name ? String(req.body.name).trim() : null;
 
   await exportJob(res, cfg, 'algorithm', { id: row.id, name: row.name }, async (ctx) => {
+    const linked = row.delphix_origin === ctx.origin ? row.delphix_name : null;
+    await checkFrameworks(ctx, algorithmsReached({ algorithms: [row] }),
+      { fresh: asked && asked !== linked ? row.id : null });
     const out = await pushAlgorithmRow(ctx, row, { asked, description: req.body.description });
     return {
       mode: out.mode, name: out.name, engine: ctx.origin,
@@ -1124,6 +1196,7 @@ async function exportJob(res, cfg, kind, target, work) {
       ...(err.code ? { code: err.code } : {}),
       ...(err.domain ? { domain: err.domain } : {}),
       ...(err.file ? { file: err.file } : {}),
+      ...(err.conflicts ? { conflicts: err.conflicts } : {}),
     });
   }
 }
@@ -1691,6 +1764,7 @@ app.post('/api/delphix/domains/export/:id', async (req, res) => {
   if (!row) return res.status(404).json({ error: 'Data class not found' });
 
   await exportJob(res, cfg, 'domain', { id: row.id, name: row.name }, async (ctx) => {
+    await checkFrameworks(ctx, algorithmsReached({ domains: [row] }));
     const out = await pushDomainRow(ctx, row);
     return { ...out, engine: ctx.origin, sent: ctx.sent, skipped: ctx.skipped, uploaded: ctx.uploaded };
   });
@@ -2108,6 +2182,7 @@ app.post('/api/delphix/classifiers/export/:id', async (req, res) => {
   if (errors.length) return res.status(400).json(configRefusal('invalid-config', errors));
 
   await exportJob(res, cfg, 'classifier', { id: row.id, name: row.name }, async (ctx) => {
+    await checkFrameworks(ctx, algorithmsReached({ classifiers: [row] }));
     const out = await pushClassifierRow(ctx, row);
     return {
       mode: out.mode, name: out.name, engine: ctx.origin, domain: out.domain,
@@ -2140,6 +2215,7 @@ app.post('/api/delphix/profile-sets/export/:id', async (req, res) => {
     return res.status(400).json({ code: 'no-members', error: 'A discovery policy with no classifier has nothing to send.' });
   }
   await exportJob(res, cfg, 'profileSet', { id: row.id, name: row.name }, async (ctx, progress) => {
+    await checkFrameworks(ctx, algorithmsReached({ classifiers: members }));
     // Counted by member, the one thing known up front; the name is whatever is being written now.
     progress.total = members.length + 1;
     // Every member first: the engine stores classifierIds, so a set can only be posted once each
@@ -2279,6 +2355,7 @@ app.post('/api/delphix/sync/export', async (req, res) => {
   const descriptionCut = [];
 
   try {
+    await checkFrameworks(ctx, algorithms);
     for (const row of algorithms) {
       step('algorithm', row.name);
       const sent = await pushAlgorithmRow(ctx, row, { description: row.display_name });
@@ -2332,7 +2409,11 @@ app.post('/api/delphix/sync/export', async (req, res) => {
     }
     job.finish('done', { ...out, engine: ctx.origin, uploaded: ctx.uploaded, references: ctx.skipped, descriptionCut });
   } catch (err) {
-    job.finish('error', { message: err.message, done, total });
+    job.finish('error', {
+      message: err.message, done, total,
+      ...(err.code ? { code: err.code } : {}),
+      ...(err.conflicts ? { conflicts: err.conflicts } : {}),
+    });
   }
 });
 

@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
-import { api, type SyncJobEvents } from '@/lib/api'
+import { api, type FrameworkConflict, type SyncJobEvents } from '@/lib/api'
 import { useT } from '@/lib/i18n'
 import { announceExport, announceImport, refreshAfterImport } from '@/lib/engine-sync'
 import type {
@@ -149,7 +149,10 @@ async function finishProfileSet(t: Translate, out: ProfileSetExportResult) {
 }
 
 /** A failure worded in the user's language where the server gave it a code, as itself otherwise. */
-function failureMessage(t: Translate, e: Error & { code?: string; domain?: string }, kind: SyncJobKind) {
+function failureMessage(
+  t: Translate, e: Error & { code?: string; domain?: string; conflicts?: FrameworkConflict[] }, kind: SyncJobKind,
+) {
+  if (e.code === 'framework-changed' && e.conflicts?.length) return frameworkChangedMessage(t, e.conflicts)
   if (e.code === 'no-members') return t('profileSet.exportNoMembers')
   if (e.code === 'domain-missing') return t('classifier.exportDomainMissing', { name: e.domain ?? '' })
   if (e.code === 'not-configured') return t('saved.engineNotSet')
@@ -157,6 +160,18 @@ function failureMessage(t: Translate, e: Error & { code?: string; domain?: strin
   // The algorithm editor has always said which send failed; the engine's reason alone is terse.
   if (kind === 'algorithm') return t('saved.exportFailed', { error: e.message })
   return e.message
+}
+
+/** Why nothing was sent: an algorithm is on Delphix under another framework, and what to do. */
+function frameworkChangedMessage(t: Translate, conflicts: FrameworkConflict[]) {
+  const [first, ...rest] = conflicts
+  const parts = [first.from
+    ? t('sync.frameworkChanged', { name: first.name, from: first.from, to: first.to })
+    : t('sync.frameworkChangedRefused', { name: first.name, to: first.to })]
+  if (first.usedBy.length) parts.push(t('sync.frameworkChangedUsedBy', { names: first.usedBy.join(', ') }))
+  if (rest.length) parts.push(t('sync.frameworkChangedMore', { n: rest.length, names: rest.map((c) => c.name).join(', ') }))
+  parts.push(t('sync.frameworkChangedHow'))
+  return parts.join(' ')
 }
 
 /**

@@ -122,7 +122,7 @@ async function streamJob<T>(url: string, init: RequestInit, events: SyncJobEvent
   }
 
   let result: T | null = null
-  let failure: { message: string; code?: string; domain?: string } | null = null
+  let failure: { message: string; code?: string; domain?: string; conflicts?: FrameworkConflict[] } | null = null
   await readEvents(res.body, (event, payload) => {
     if (event === 'job') events.onJob?.(payload.kind as SyncJobKind, payload.target ?? null)
     if (event === 'progress') events.onProgress(payload as ImportProgress)
@@ -131,13 +131,19 @@ async function streamJob<T>(url: string, init: RequestInit, events: SyncJobEvent
   })
   if (failure) {
     // Same shape as a refusal before the stream: the code lets the UI word it in the user's language.
-    const { message, code, domain } = failure as { message: string; code?: string; domain?: string }
-    throw Object.assign(new Error(message), code ? { code } : {}, domain ? { domain } : {})
+    const { message, code, domain, conflicts } = failure as { message: string; code?: string; domain?: string; conflicts?: FrameworkConflict[] }
+    throw Object.assign(new Error(message), code ? { code } : {}, domain ? { domain } : {}, conflicts ? { conflicts } : {})
   }
   // The stream ended without either event: the server died, or something cut the connection.
   if (!result) throw new Error('The job stopped before it finished.')
   return result
 }
+
+/**
+ * An algorithm a push would update that is on Delphix under another framework, which Delphix
+ * refuses to change. `from` is null when only the engine's refusal said so.
+ */
+export type FrameworkConflict = { name: string; from: string | null; to: string; usedBy: string[] }
 
 /** Where the integration points: one Continuous Compliance engine, or Data Control Tower. */
 export type DelphixTarget = 'engine' | 'dct'
