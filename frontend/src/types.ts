@@ -157,6 +157,21 @@ export interface ProfileSetPreset {
    * download, `total` everything it has (PDFs included), in bytes; null where it is all local.
    */
   download: { state: 'local' | 'downloaded' | 'outdated' | 'remote'; size: number; total: number | null }
+  /** How many of its objects were sent from here to the Delphix configured now; 0 without one. */
+  sentHere: number
+}
+
+/**
+ * An object a preset sent to Delphix that this machine no longer has — a version, pack or unload
+ * took it away here. `ref` is how Delphix knows it; `usedBy`, what else still uses it there.
+ */
+export interface PresetLeftover {
+  kind: 'algorithm' | 'domain' | 'classifier' | 'profileSet'
+  ref: string
+  name: string
+  usedBy: Array<{ kind: 'algorithm' | 'domain' | 'classifier' | 'profileSet' | 'profileJob'; name: string }>
+  /** Other leftovers that use it, as `kind:ref`: it can go only with them, after them. */
+  heldBy: string[]
 }
 
 /** Something already here that loading a preset would overwrite or remove. */

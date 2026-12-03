@@ -1,7 +1,7 @@
 import type {
   Algorithm, AiStatus, AppConfig, ChatHandlers, ChatMessage, Classifier, ClassifierCatalog,
   ClassifierFrameworkName, ClassifierReview, ClassifierTestField, ClassifierTestResult,
-  PresetConflict, PresetPack, ProfileSet, ProfileSetPreset,
+  PresetConflict, PresetLeftover, PresetPack, ProfileSet, ProfileSetPreset,
   BuiltinReferences, Domain, EngineReferences, Framework, Hook, HookRuntime, HookShell, HookVariable, HookWizardOptions, JsonSchema, MaskResult, ServerFile, VersionInfo,
 } from '@/types'
 import type {
@@ -421,6 +421,15 @@ export const api = {
     request<{ id: string; files: number }>('/api/presets/import', {
       method: 'POST', headers: { 'Content-Type': 'application/zip' }, body: file,
     }),
+
+  /** What the preset left on Delphix: sent from here, no longer here. Reads Delphix; deletes nothing. */
+  getPresetLeftovers: (id: string) =>
+    request<{ items: PresetLeftover[]; jobsChecked: boolean }>(`/api/presets/${encodeURIComponent(id)}/delphix-leftovers`),
+
+  /** Deletes the picked leftovers on Delphix; each result says whether it went, and why not. */
+  deletePresetLeftovers: (id: string, items: Array<Pick<PresetLeftover, 'kind' | 'ref'>>) =>
+    request<{ results: Array<{ kind: PresetLeftover['kind']; ref: string; name: string; deleted: boolean; skipped?: boolean; error?: string }> }>(
+      `/api/presets/${encodeURIComponent(id)}/delphix-leftovers/delete`, { method: 'POST', ...json({ items }) }),
 
   unloadPreset: (id: string) =>
     request<{ removed: PresetConflict[]; kept: PresetConflict[] }>(

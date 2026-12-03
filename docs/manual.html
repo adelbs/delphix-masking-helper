@@ -54,9 +54,10 @@
     <a class="sub" href="#discovery-3">Discovery policies</a>
     <a href="#presets">Pre-configured policies</a>
     <a class="sub" href="#presets-1">Loading</a>
-    <a class="sub" href="#presets-2">On-demand download and offline machines</a>
-    <a class="sub" href="#presets-3">Download package</a>
-    <a class="sub" href="#presets-4">What the policies do</a>
+    <a class="sub" href="#presets-2">Clean up on Delphix</a>
+    <a class="sub" href="#presets-3">On-demand download and offline machines</a>
+    <a class="sub" href="#presets-4">Download package</a>
+    <a class="sub" href="#presets-5">What the policies do</a>
     <a href="#sync">Syncing with Delphix</a>
     <a class="sub" href="#sync-1">One instance, mirrored</a>
     <a class="sub" href="#sync-2">What travels along</a>
@@ -377,7 +378,22 @@ the policy brought, except what something of yours still uses; what was already 
 stays there. If a name the policy uses already belongs to something that did not come from it, the
 tool lists what would be replaced and asks first.</p>
 
-<h3 id="presets-2">On-demand download and offline machines</h3>
+<h3 id="presets-2">Clean up on Delphix</h3>
+
+<p>A new version, the other pack or <strong>Unload</strong> changes this machine only: what the
+policy had already sent to Delphix stays there, and a profiling job may still run it. Once
+something of the policy has been sent from here to the Delphix configured now, the card shows
+<strong>Clean up on Delphix…</strong>. It lists what was sent from here and is no longer here, with
+what still uses each object there — a profiling job, a data class or algorithm of yours. Objects
+something still uses start unticked; one that another object on the list uses goes only together
+with it. Nothing is deleted until you pick it and confirm, and a deletion cannot be undone; what
+Delphix refuses is shown with its reason, and the rest carries on.</p>
+
+<p>Only what was sent from this machine is known, and what was sent before this cleanup existed
+only while it is still linked here. Rule sets and uploaded files are not
+checked, and on DCT neither are the profiling jobs.</p>
+
+<h3 id="presets-3">On-demand download and offline machines</h3>
 
 <p>The install does not carry the policies' files: the list comes from a small catalog, and a
 policy's files come down from the installed release on GitHub the first time it is loaded (0.3 to
@@ -389,7 +405,7 @@ machine — <code>preset-&lt;id&gt;.zip</code> or the <code>&lt;id&gt;-v&lt;N&gt
 and use <strong>Import package…</strong> at the top of the tab. A zip of another version is
 refused.</p>
 
-<h3 id="presets-3">Download package</h3>
+<h3 id="presets-4">Download package</h3>
 
 <p><strong>Download package</strong> produces a <code>.zip</code> that loads the policy into Delphix
 without this tool: the documentation in three languages, <code>import.sh</code> (Linux and macOS:
@@ -402,7 +418,7 @@ the import, and what Delphix refuses to delete is updated instead. Each step goe
 <code>import-&lt;date&gt;.log</code>; secrets never do. Running it again resumes where it
 stopped.</p>
 
-<h3 id="presets-4">What the policies do</h3>
+<h3 id="presets-5">What the policies do</h3>
 
 <ul>
 <li>They group the data classes into direct identifiers, quasi-identifiers and the sensitive data

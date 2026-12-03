@@ -318,6 +318,33 @@ db.exec(`
     PRIMARY KEY (origin, reference)
   )
 `);
+// What a preset sent to each Delphix destination, kept after the row here is gone. Loading a new
+// version, switching packs or unloading deletes rows here, and the link to Delphix with them; this
+// is how the cleanup still knows what the preset left there (issue #20). `ref` is how Delphix
+// knows the object: the name of an algorithm or data class, the id of a classifier or policy.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS delphix_sent (
+    origin      TEXT NOT NULL,
+    kind        TEXT NOT NULL,
+    ref         TEXT NOT NULL,
+    name        TEXT NOT NULL,
+    preset_id   TEXT NOT NULL,
+    preset_item TEXT,
+    sent_at     TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (origin, kind, ref)
+  )
+`);
+
+/** Notes that a preset's row went to Delphix as `ref`. Rows that are not a preset's are the user's: not noted. */
+function recordSent(origin, kind, ref, name, row) {
+  if (!row?.preset_id || ref == null || ref === '') return;
+  db.prepare(`
+    INSERT INTO delphix_sent (origin, kind, ref, name, preset_id, preset_item) VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(origin, kind, ref) DO UPDATE SET name = excluded.name, preset_id = excluded.preset_id,
+      preset_item = excluded.preset_item, sent_at = datetime('now')
+  `).run(origin, kind, String(ref), name, row.preset_id, row.preset_item ?? null);
+}
+
 db.exec(`
   CREATE TABLE IF NOT EXISTS engine_uploads (
     origin     TEXT NOT NULL,
@@ -807,6 +834,7 @@ async function pushAlgorithmRow(ctx, row, { asked = null, description } = {}) {
     });
     db.prepare(`UPDATE saved_algorithms SET delphix_name = ?, delphix_origin = ?,
                 updated_at = datetime('now') WHERE id = ?`).run(out.name, ctx.origin, row.id);
+    recordSent(ctx.origin, 'algorithm', out.name, out.name, row);
     // Sent from here, so it is the user's — DCT has no username in the settings to say so.
     engine.set(out.name, { algorithmName: out.name, createdBy: ctx.cfg.username || 'helper', config });
     const result = { ...out, renamedLocally };
@@ -1750,6 +1778,7 @@ async function pushDomainRow(ctx, row) {
   });
   db.prepare(`UPDATE domains SET delphix_origin = ?, updated_at = datetime('now') WHERE id = ?`)
     .run(ctx.origin, row.id);
+  recordSent(ctx.origin, 'domain', out.name, out.name, row);
   const result = { mode: out.mode, name: out.name };
   ctx.domainsDone.set(row.id, result);
   return result;
@@ -2166,6 +2195,7 @@ async function pushClassifierRow(ctx, row) {
   });
   db.prepare(`UPDATE classifiers SET delphix_id = ?, delphix_origin = ?, updated_at = datetime('now') WHERE id = ?`)
     .run(out.id, ctx.origin, row.id);
+  recordSent(ctx.origin, 'classifier', out.id, out.name ?? row.name, row);
   const result = { ...out, domain: domain && { mode: domain.mode, name: domain.name } };
   ctx.classifiersDone.set(row.id, result);
   return result;
@@ -2243,6 +2273,7 @@ app.post('/api/delphix/profile-sets/export/:id', async (req, res) => {
     });
     db.prepare(`UPDATE profile_sets SET delphix_id = ?, delphix_origin = ?, updated_at = datetime('now') WHERE id = ?`)
       .run(out.id, ctx.origin, row.id);
+    recordSent(ctx.origin, 'profileSet', out.id, out.name, row);
 
     return {
       mode: out.mode, name: out.name, engine: ctx.origin,
@@ -2399,6 +2430,7 @@ app.post('/api/delphix/sync/export', async (req, res) => {
       });
       db.prepare(`UPDATE profile_sets SET delphix_id = ?, delphix_origin = ?, updated_at = datetime('now') WHERE id = ?`)
         .run(saved.id, ctx.origin, row.id);
+      recordSent(ctx.origin, 'profileSet', saved.id, saved.name, row);
       out.profileSets.push(saved.name);
       if (saved.descriptionCut) descriptionCut.push(saved.name);
     }
@@ -2448,6 +2480,7 @@ app.delete('/api/delphix/integration', (req, res) => {
     removed.hooks = hooks.dropIntegration(origin);
     db.prepare('DELETE FROM engine_uploads WHERE origin = ?').run(origin);
     db.prepare('DELETE FROM upload_refs WHERE origin = ?').run(origin);
+    db.prepare('DELETE FROM delphix_sent WHERE origin = ?').run(origin);
   }
 
   for (const key of ['delphix.target', 'delphix.baseUrl', 'delphix.username', 'delphix.password', 'delphix.apiKey', 'delphix.allowSelfSigned']) {
@@ -2489,6 +2522,22 @@ for (const table of Object.values(PRESET_TABLES)) {
     if (!has.n) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} TEXT`);
   }
 }
+// A preset's rows already linked to Delphix — sent before the record existed — go into it, so the
+// cleanup knows them once a new version or an unload takes the rows away. Idempotent: each start.
+db.exec(`
+  INSERT OR IGNORE INTO delphix_sent (origin, kind, ref, name, preset_id, preset_item)
+    SELECT delphix_origin, 'algorithm', delphix_name, delphix_name, preset_id, preset_item FROM saved_algorithms
+     WHERE preset_id IS NOT NULL AND delphix_origin IS NOT NULL AND delphix_name IS NOT NULL;
+  INSERT OR IGNORE INTO delphix_sent (origin, kind, ref, name, preset_id, preset_item)
+    SELECT delphix_origin, 'domain', name, name, preset_id, preset_item FROM domains
+     WHERE preset_id IS NOT NULL AND delphix_origin IS NOT NULL;
+  INSERT OR IGNORE INTO delphix_sent (origin, kind, ref, name, preset_id, preset_item)
+    SELECT delphix_origin, 'classifier', CAST(delphix_id AS TEXT), name, preset_id, preset_item FROM classifiers
+     WHERE preset_id IS NOT NULL AND delphix_origin IS NOT NULL AND delphix_id IS NOT NULL;
+  INSERT OR IGNORE INTO delphix_sent (origin, kind, ref, name, preset_id, preset_item)
+    SELECT delphix_origin, 'profileSet', CAST(delphix_id AS TEXT), name, preset_id, preset_item FROM profile_sets
+     WHERE preset_id IS NOT NULL AND delphix_origin IS NOT NULL AND delphix_id IS NOT NULL;
+`);
 db.exec(`
   CREATE TABLE IF NOT EXISTS preset_loads (
     preset_id TEXT PRIMARY KEY,
@@ -2685,7 +2734,17 @@ function presetListing(p) {
     problems: p.problems,
     // Whether its files are here, and how much a load would still bring down (bytes).
     download: { ...p.download, total: size },
+    // How many of its objects went to the Delphix configured now: the cleanup has something to look at.
+    sentHere: sentToCurrent(p.id),
   };
+}
+
+/** How many objects of a preset are recorded as sent to the configured destination. */
+function sentToCurrent(presetId) {
+  const cfg = delphixCfg();
+  if (!delphix.isConfigured(cfg)) return 0;
+  return db.prepare('SELECT COUNT(*) AS n FROM delphix_sent WHERE origin = ? AND preset_id = ?')
+    .get(delphix.origin(cfg), presetId).n;
 }
 
 /**
@@ -3097,6 +3156,156 @@ app.post('/api/presets/:id/unload', async (req, res) => {
   // Unloaded, its download is only taking room: it comes down again if it is used again.
   presetCatalog.dropDownload(p.id);
   res.json({ removed: [...rows.removed, ...files.removed], kept: [...rows.kept, ...files.kept] });
+});
+
+// ── A preset's leftovers on Delphix ───────────────────────────────────────────
+//
+// A new version, another pack or an unload takes rows away here, never there: what the preset sent
+// stays on Delphix, unused or, worse, still run by a job (issue #20). `delphix_sent` remembers what
+// went; whatever this machine no longer has is a leftover. Only a preset's own objects, recorded as
+// sent from here, are ever offered — the user's, and anything made on Delphix, never. Nothing goes
+// without the user picking it, and each object comes with what still uses it there.
+
+const CLEANUP_ORDER = ['profileSet', 'classifier', 'domain', 'algorithm'];
+const NAME_FIELD = { algorithm: 'algorithmName', domain: 'domainName', classifier: 'classifierName', profileSet: 'profileSetName' };
+
+/**
+ * What the preset left on the configured destination: each object still there, recorded as sent
+ * from here, that no row here is anymore — with what uses it there besides the other leftovers.
+ * Records of objects Delphix no longer has are dropped.
+ */
+async function presetLeftovers(cfg, presetId) {
+  const origin = delphix.origin(cfg);
+  const sent = db.prepare('SELECT * FROM delphix_sent WHERE origin = ? AND preset_id = ?').all(origin, presetId);
+  if (!sent.length) return { origin, items: [], jobsChecked: true };
+
+  // Still here: a row of the kind with the name, or linked to the object there.
+  const linked = (table) => db.prepare(`SELECT name, delphix_origin, ${table === 'saved_algorithms' ? 'delphix_name' : 'delphix_id'} AS ref FROM ${table}`).all();
+  const here = { algorithm: new Set(), domain: new Set(), classifier: new Set(), profileSet: new Set() };
+  for (const r of linked('saved_algorithms')) { here.algorithm.add(`name:${r.name}`); if (r.delphix_origin === origin && r.ref) here.algorithm.add(`ref:${r.ref}`); }
+  for (const r of db.prepare('SELECT name FROM domains').all()) { here.domain.add(`name:${r.name}`); here.domain.add(`ref:${r.name}`); }
+  for (const [kind, table] of [['classifier', 'classifiers'], ['profileSet', 'profile_sets']]) {
+    for (const r of linked(table)) { here[kind].add(`name:${r.name}`); if (r.delphix_origin === origin && r.ref != null) here[kind].add(`ref:${r.ref}`); }
+  }
+  const gone = sent.filter((s) => !here[s.kind].has(`ref:${s.ref}`) && !here[s.kind].has(`name:${s.name}`));
+  if (!gone.length) return { origin, items: [], jobsChecked: true };
+
+  const [algorithms, domains, classifiers, profileSets, jobs] = await Promise.all([
+    delphix.listAlgorithms(cfg), delphix.listDomains(cfg), delphix.listClassifiers(cfg), delphix.listProfileSets(cfg),
+    delphix.listProfileJobs(cfg).catch(() => null),
+  ]);
+  const remote = {
+    algorithm: new Map(algorithms.filter((a) => a.createdBy).map((a) => [a.algorithmName, a])),
+    domain: new Map(domains.filter((d) => d.createdBy !== null).map((d) => [d.domainName, d])),
+    classifier: new Map(classifiers.filter((c) => !c.builtIn).map((c) => [String(c.classifierId), c])),
+    profileSet: new Map(profileSets.filter((p) => !p.builtIn).map((p) => [String(p.profileSetId), p])),
+  };
+  const drop = db.prepare('DELETE FROM delphix_sent WHERE origin = ? AND kind = ? AND ref = ?');
+  const items = [];
+  for (const s of gone) {
+    const there = remote[s.kind].get(s.ref);
+    if (!there) { drop.run(origin, s.kind, s.ref); continue; }
+    const name = there[NAME_FIELD[s.kind]] ?? s.name;
+    items.push({ kind: s.kind, ref: s.ref, name });
+  }
+
+  // What uses each one there. Another leftover is kept apart, in `heldBy`: it can go first, in the
+  // same cleanup, and only while it stays does this one have to.
+  const leaving = new Set(items.map((i) => `${i.kind}:${i.ref}`));
+  for (const item of items) {
+    const used = [];
+    const held = [];
+    const user = (kind, ref, name) => (leaving.has(`${kind}:${ref}`) ? held.push(`${kind}:${ref}`) : used.push({ kind, name }));
+    if (item.kind === 'algorithm') {
+      for (const d of domains) {
+        if (d.defaultAlgorithmCode === item.ref || d.defaultTokenizationCode === item.ref) user('domain', d.domainName, d.domainName);
+      }
+      for (const a of algorithms) {
+        if (a.algorithmName !== item.ref && delphix.algorithmReferenceNames(a.config ?? {}).includes(item.ref)) {
+          user('algorithm', a.algorithmName, a.algorithmName);
+        }
+      }
+    } else if (item.kind === 'domain') {
+      for (const c of classifiers) if (c.domainName === item.ref) user('classifier', String(c.classifierId), c.classifierName);
+    } else if (item.kind === 'classifier') {
+      for (const p of profileSets) {
+        if ((p.classifierIds ?? []).map(String).includes(item.ref)) user('profileSet', String(p.profileSetId), p.profileSetName);
+      }
+    } else {
+      for (const j of jobs ?? []) if (String(j.profileSetId) === item.ref) used.push({ kind: 'profileJob', name: j.name });
+    }
+    item.usedBy = used;
+    item.heldBy = held;
+  }
+  items.sort((a, b) => CLEANUP_ORDER.indexOf(a.kind) - CLEANUP_ORDER.indexOf(b.kind) || a.name.localeCompare(b.name));
+  return { origin, items, jobsChecked: jobs !== null };
+}
+
+app.get('/api/presets/:id/delphix-leftovers', async (req, res) => {
+  const cfg = delphixCfg();
+  if (!delphix.isConfigured(cfg)) return res.status(400).json({ code: 'not-configured', error: 'No Delphix integration configured yet.' });
+  try {
+    res.json(await presetLeftovers(cfg, req.params.id));
+  } catch (err) {
+    res.status(502).json({ error: err.message });
+  }
+});
+
+/**
+ * Deletes the leftovers the user picked, in an order Delphix accepts: policies, classifiers, data
+ * classes, then algorithms — one that another picked algorithm references after it. Only what the
+ * list above offers can go, whatever the request names. A refusal is reported and the rest goes on.
+ */
+app.post('/api/presets/:id/delphix-leftovers/delete', async (req, res) => {
+  const cfg = delphixCfg();
+  if (!delphix.isConfigured(cfg)) return res.status(400).json({ code: 'not-configured', error: 'No Delphix integration configured yet.' });
+  if (syncJob) return refuseConcurrentSync(res);
+  const asked = new Set((Array.isArray(req.body?.items) ? req.body.items : []).map((i) => `${i?.kind}:${i?.ref}`));
+  let plan;
+  try {
+    plan = await presetLeftovers(cfg, req.params.id);
+  } catch (err) {
+    return res.status(502).json({ error: err.message });
+  }
+  const picked = plan.items.filter((i) => asked.has(`${i.kind}:${i.ref}`));
+
+  // Algorithms that reference another picked one go before it.
+  const algorithms = picked.filter((i) => i.kind === 'algorithm');
+  const config = new Map((await delphix.listAlgorithms(cfg).catch(() => [])).map((a) => [a.algorithmName, a.config ?? {}]));
+  const ordered = [];
+  for (let left = [...algorithms]; left.length;) {
+    const free = left.filter((i) => !left.some((o) => o !== i && delphix.algorithmReferenceNames(config.get(o.ref) ?? {}).includes(i.ref)));
+    const next = free.length ? free : left;   // a cycle: Delphix will say which it refuses
+    ordered.push(...next);
+    left = left.filter((i) => !next.includes(i));
+  }
+  const queue = [...picked.filter((i) => i.kind !== 'algorithm'), ...ordered];
+
+  const remove = {
+    profileSet: (ref) => delphix.deleteProfileSet(cfg, ref),
+    classifier: (ref) => delphix.deleteClassifier(cfg, ref),
+    domain: (ref) => delphix.deleteDomain(cfg, ref),
+    algorithm: (ref) => delphix.deleteAlgorithm(cfg, ref),
+  };
+  // What uses it and is not going (unpicked, or refused just now) keeps it: no point asking Delphix.
+  const going = new Set(picked.map((i) => `${i.kind}:${i.ref}`));
+  const results = [];
+  for (const item of queue) {
+    if (item.heldBy.some((h) => !going.has(h))) {
+      going.delete(`${item.kind}:${item.ref}`);
+      results.push({ kind: item.kind, ref: item.ref, name: item.name, deleted: false, skipped: true });
+      continue;
+    }
+    try {
+      await remove[item.kind](item.ref);
+      db.prepare('DELETE FROM delphix_sent WHERE origin = ? AND kind = ? AND ref = ?').run(plan.origin, item.kind, item.ref);
+      results.push({ kind: item.kind, ref: item.ref, name: item.name, deleted: true });
+    } catch (err) {
+      going.delete(`${item.kind}:${item.ref}`);
+      results.push({ kind: item.kind, ref: item.ref, name: item.name, deleted: false, error: err.message });
+    }
+  }
+  res.json({ results });
 });
 
 // SPA fallback

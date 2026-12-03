@@ -367,6 +367,27 @@ async function deleteDomain(cfg, name) {
   return auth(cfg, 'DELETE', `/domains/${encodeURIComponent(name)}`);
 }
 
+// Deletes. The engine refuses one that something still uses (a data class an inventory column has,
+// a policy a profiling job runs); the error says so and the caller reports it.
+
+const deleteAlgorithm = async (cfg, name) =>
+  waitForTask(cfg, await auth(cfg, 'DELETE', `/algorithms/${encodeURIComponent(name)}`));
+const deleteClassifier = (cfg, id) => auth(cfg, 'DELETE', `/classifiers/${encodeURIComponent(id)}`);
+const deleteProfileSet = (cfg, id) => auth(cfg, 'DELETE', `/profile-sets/${encodeURIComponent(id)}`);
+
+/** The profiling jobs, with the policy each one runs: what a policy is still used by. */
+async function listProfileJobs(cfg) {
+  const out = [];
+  for (let page = 1; ; page++) {
+    const data = await auth(cfg, 'GET', `/profile-jobs?page_size=500&page_number=${page}`);
+    const list = data?.responseList ?? [];
+    out.push(...list.map((j) => ({ name: j.jobName, profileSetId: j.profileSetId })));
+    const total = data?._pageInfo?.total ?? out.length;
+    if (list.length === 0 || out.length >= total) break;
+  }
+  return out;
+}
+
 // Schemes the runner resolves by itself: a path on this machine, and the plugin's own
 // jar entries. Anything else is held by the engine.
 const LOCAL_FILE_SCHEMES = new Set(['file', 'jar']);
@@ -791,6 +812,7 @@ const ENGINE = {
   listDomains, getDomain, saveDomain, deleteDomain,
   classifierFrameworks, listClassifiers, getClassifier, saveClassifier,
   listProfileSets, getProfileSet, saveProfileSet,
+  deleteAlgorithm, deleteClassifier, deleteProfileSet, listProfileJobs,
   uploadFile, uploadedFiles, classifierFiles, lookupFile,
 };
 

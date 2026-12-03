@@ -442,6 +442,18 @@ async function deleteDomain(cfg, name) {
   return write(cfg, 'DELETE', `/data-classes/${current.id}`);
 }
 
+/** Deletes an algorithm of the user's by the name it has here; a built-in is never one. */
+async function deleteAlgorithm(cfg, name) {
+  const target = (await algorithmIndex(cfg)).user.find((a) => a.name === name);
+  if (!target) throw new DctError(`Data Control Tower has no algorithm "${name}".`, 404);
+  return write(cfg, 'DELETE', `/algorithms/${target.id}`);
+}
+const deleteClassifier = (cfg, id) => write(cfg, 'DELETE', `/classifiers/${encodeURIComponent(id)}`);
+const deleteProfileSet = (cfg, id) => write(cfg, 'DELETE', `/discovery-policies/${encodeURIComponent(id)}`);
+
+/** Not read from DCT: null says "not checked" rather than "no job uses it". */
+const listProfileJobs = async () => null;
+
 // ── Uploads ───────────────────────────────────────────────────────────────────
 
 async function uploadFile(cfg, name, content) {
@@ -631,6 +643,7 @@ module.exports = {
   DctError, apiRoot, probe, list, waitForJob,
   frameworks, listAlgorithms, getAlgorithm, saveAlgorithm,
   listDomains, getDomain, saveDomain, deleteDomain,
+  deleteAlgorithm, deleteClassifier, deleteProfileSet, listProfileJobs,
   classifierFrameworks, listClassifiers, getClassifier, saveClassifier,
   listProfileSets, getProfileSet, saveProfileSet,
   uploadFile, uploadedFiles, classifierFiles, lookupFile,

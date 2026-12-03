@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import {
   PanelLeftOpen, Save, Plus, Upload, Pencil, Trash2, X, Check, RefreshCw, CheckCircle2,
-  AlertTriangle, CloudUpload, Lock, Loader2, FileDown, Download, RotateCcw, Layers, ChevronDown, Search, Globe2, PackageOpen, CloudDownload,
+  AlertTriangle, CloudUpload, Lock, Loader2, FileDown, Download, RotateCcw, Layers, ChevronDown, Search, Globe2, PackageOpen, CloudDownload, Eraser,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { api, type DelphixTarget } from '@/lib/api'
@@ -12,7 +12,7 @@ import { refreshAfterImport } from '@/lib/engine-sync'
 import { ImportProgressBar } from '@/components/ImportProgressBar'
 import { startSync, useSyncJob } from '@/lib/sync-job'
 import { PRESET_REGIONS } from '@/types'
-import type { AiStatus, Locale, PresetConflict, PresetPack, PresetRegion, ProfileSetPreset, ServerFile } from '@/types'
+import type { AiStatus, Locale, PresetConflict, PresetLeftover, PresetPack, PresetRegion, ProfileSetPreset, ServerFile } from '@/types'
 
 interface Props {
   filesDir: string
@@ -384,6 +384,153 @@ const formatVersionDate = (value: string | null, locale: Locale) => {
  * carry. What stands in the way — something of the user's under a name the preset uses — comes back
  * as conflicts to confirm. Unloading removes what it brought.
  */
+/**
+ * What a policy left on Delphix: objects sent from here that a version, a pack change or an unload
+ * took away here. Ticked by default unless something on Delphix still uses them; deletes only on demand.
+ */
+function PresetCleanup({ preset, name, onClose }: { preset: ProfileSetPreset; name: string; onClose: () => void }) {
+  const { t } = useT()
+  const [plan, setPlan] = useState<{ items: PresetLeftover[]; jobsChecked: boolean } | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
+  const [picked, setPicked] = useState<Set<string>>(new Set())
+  const [deleting, setDeleting] = useState(false)
+  const [results, setResults] = useState<Map<string, string | null> | null>(null)
+  const keyOf = (item: Pick<PresetLeftover, 'kind' | 'ref'>) => `${item.kind}:${item.ref}`
+
+  useEffect(() => {
+    api.getPresetLeftovers(preset.id)
+      .then(out => {
+        setPlan(out)
+        setPicked(new Set(out.items.filter(i => i.usedBy.length === 0).map(keyOf)))
+      })
+      .catch(e => setFailed((e as Error).message))
+  }, [preset.id])
+
+  const toggle = (key: string) => setPicked(prev => {
+    const next = new Set(prev)
+    if (next.has(key)) next.delete(key); else next.add(key)
+    return next
+  })
+
+  // Gone, by this dialog: what used to hold something else back no longer does.
+  const deleted = new Set([...(results ?? new Map())].filter(([, error]) => error === null).map(([key]) => key))
+  const byKey = new Map((plan?.items ?? []).map(i => [keyOf(i), i]))
+  // What still holds an item back: another leftover that uses it and is not going with it.
+  const holders = (key: string, seen = new Set<string>()): string[] => {
+    const item = byKey.get(key)
+    if (!item || seen.has(key)) return []
+    seen.add(key)
+    return item.heldBy.filter(h => !deleted.has(h) && !(picked.has(h) && holders(h, new Set(seen)).length === 0))
+  }
+  const going = (item: PresetLeftover) => picked.has(keyOf(item)) && !deleted.has(keyOf(item)) && holders(keyOf(item)).length === 0
+
+  const remove = async () => {
+    if (!plan) return
+    const items = plan.items.filter(going)
+    if (!items.length || !confirm(t('presets.cleanupConfirm', { n: items.length }))) return
+    setDeleting(true)
+    try {
+      const out = await api.deletePresetLeftovers(preset.id, items.map(i => ({ kind: i.kind, ref: i.ref })))
+      setResults(prev => {
+        const next = new Map(prev ?? [])
+        // Skipped: what holds it back failed or stayed, and the list already says so.
+        for (const r of out.results) {
+          if (r.skipped) next.delete(keyOf(r)); else next.set(keyOf(r), r.deleted ? null : (r.error ?? ''))
+        }
+        return next
+      })
+      const gone = out.results.filter(r => r.deleted).length
+      if (gone) toast.success(t('presets.cleanupDone', { n: gone }))
+      setPicked(new Set())
+    } catch (e) {
+      toast.error((e as Error).message)
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  const kind = (k: PresetLeftover['usedBy'][number]['kind']) => t(`presets.kind.${k}`)
+  const count = plan ? plan.items.filter(going).length : 0
+  const nameOf = (key: string) => { const i = byKey.get(key); return i ? `${i.name} (${kind(i.kind)})` : key }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+         onMouseDown={e => { if (e.target === e.currentTarget && !deleting) onClose() }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="preset-cleanup-title"
+           className="flex flex-col w-full max-w-2xl max-h-[88vh] bg-white rounded-xl shadow-2xl overflow-hidden">
+        <div className="flex items-center gap-2 px-5 py-3 border-b border-slate-200">
+          <Eraser size={16} className="text-slate-500" />
+          <h2 id="preset-cleanup-title" className="flex-1 text-sm font-semibold text-slate-800">{t('presets.cleanupTitle', { name })}</h2>
+          <button onClick={onClose} disabled={deleting} aria-label={t('presets.cleanupClose')}
+                  className="p-1 text-slate-400 hover:text-slate-600 rounded disabled:opacity-50"><X size={16} /></button>
+        </div>
+        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3 text-sm">
+          <p className="text-slate-600">{t('presets.cleanupIntro')}</p>
+          {failed ? (
+            <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{failed}</p>
+          ) : plan === null ? (
+            <p className="flex items-center gap-2 text-slate-400"><Loader2 size={14} className="animate-spin" /> {t('presets.cleanupLoading')}</p>
+          ) : plan.items.length === 0 ? (
+            <p className="text-slate-500 italic">{t('presets.cleanupNone')}</p>
+          ) : (
+            <ul className="divide-y divide-slate-100 border border-slate-200 rounded-lg">
+              {plan.items.map(item => {
+                const key = keyOf(item)
+                const done = deleted.has(key)
+                const error = results?.get(key)
+                const held = done ? [] : holders(key)
+                return (
+                  <li key={key} className="px-3 py-2">
+                    <label className={cn('flex items-start gap-2', done || held.length ? 'cursor-default' : 'cursor-pointer')}>
+                      <input type="checkbox" className="mt-0.5" checked={picked.has(key) && !done && !held.length}
+                             disabled={done || held.length > 0 || deleting} onChange={() => toggle(key)} />
+                      <span className="flex-1 min-w-0">
+                        <span className={cn('font-medium text-slate-800 break-all', done && 'line-through text-slate-400')}>{item.name}</span>
+                        <span className="ml-2 text-xs text-slate-400">{kind(item.kind)}</span>
+                        {item.usedBy.length > 0 && (
+                          <span className="block text-xs text-amber-700 mt-0.5">
+                            {t('presets.cleanupUsedBy', { names: item.usedBy.map(u => `${u.name} (${kind(u.kind)})`).join(', ') })}
+                          </span>
+                        )}
+                        {held.length > 0 && (
+                          <span className="block text-xs text-slate-500 mt-0.5">{t('presets.cleanupHeld', { names: held.map(nameOf).join(', ') })}</span>
+                        )}
+                        {!done && error != null && (
+                          <span className="block text-xs text-red-700 mt-0.5">{t('presets.cleanupFailed')}: {error}</span>
+                        )}
+                      </span>
+                      {done && <Check size={14} className="text-emerald-600 mt-0.5" />}
+                    </label>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {plan && plan.items.length > 0 && (
+            <div className="text-xs text-slate-500 space-y-1">
+              <p>{t('presets.cleanupNotChecked')}</p>
+              {!plan.jobsChecked && <p className="text-amber-700">{t('presets.cleanupJobsNotChecked')}</p>}
+            </div>
+          )}
+        </div>
+        <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-slate-200 bg-slate-50">
+          <button onClick={onClose} disabled={deleting}
+                  className="px-3 py-1.5 text-xs font-medium text-slate-600 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg disabled:opacity-60">
+            {t('presets.cleanupClose')}
+          </button>
+          {plan && plan.items.length > 0 && (
+            <button onClick={remove} disabled={deleting || count === 0}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg disabled:opacity-60">
+              {deleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
+              {deleting ? t('presets.cleanupDeleting') : t('presets.cleanupDelete', { n: count })}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function PresetsTab() {
   const { t, locale } = useT()
   const [presets, setPresets] = useState<ProfileSetPreset[] | null>(null)
@@ -393,6 +540,7 @@ function PresetsTab() {
   const [region, setRegion] = useState<PresetRegion | 'other' | 'all'>('all')
   const [onlyLoaded, setOnlyLoaded] = useState(false)
   const [importing, setImporting] = useState(false)
+  const [cleaning, setCleaning] = useState<ProfileSetPreset | null>(null)
   const packageInput = useRef<HTMLInputElement>(null)
 
   /** A zip copied by hand, for a machine that cannot download from GitHub. */
@@ -579,6 +727,16 @@ function PresetsTab() {
               {working && busy.unloading ? t('presets.unloading') : t('presets.unload')}
             </button>
           )}
+          {preset.sentHere > 0 && (
+            <button
+              onClick={() => setCleaning(preset)}
+              disabled={busy !== null}
+              title={t('presets.cleanupHint', { n: preset.sentHere })}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition-colors disabled:opacity-60"
+            >
+              <Eraser size={13} /> {t('presets.cleanup')}
+            </button>
+          )}
         </div>
         </div>
       </li>
@@ -614,6 +772,13 @@ function PresetsTab() {
 
   return (
     <div className="max-w-2xl space-y-4">
+      {cleaning && (
+        <PresetCleanup
+          preset={cleaning}
+          name={text(cleaning.name)}
+          onClose={() => { setCleaning(null); void api.getPresets().then(setPresets).catch(() => {}) }}
+        />
+      )}
       <p className="text-sm text-slate-500">{t('presets.intro')}</p>
       <div className="flex items-start gap-3 text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
         <CloudDownload size={14} className="shrink-0 mt-0.5 text-slate-400" />

@@ -54,9 +54,10 @@
     <a class="sub" href="#discovery-3">Políticas de descubrimiento</a>
     <a href="#presets">Políticas preconfiguradas</a>
     <a class="sub" href="#presets-1">Cargar</a>
-    <a class="sub" href="#presets-2">Descarga bajo demanda y máquinas sin internet</a>
-    <a class="sub" href="#presets-3">Descargar paquete</a>
-    <a class="sub" href="#presets-4">Qué hacen las políticas</a>
+    <a class="sub" href="#presets-2">Limpiar en Delphix</a>
+    <a class="sub" href="#presets-3">Descarga bajo demanda y máquinas sin internet</a>
+    <a class="sub" href="#presets-4">Descargar paquete</a>
+    <a class="sub" href="#presets-5">Qué hacen las políticas</a>
     <a href="#sync">Sincronizar con Delphix</a>
     <a class="sub" href="#sync-1">Una instancia, reflejada</a>
     <a class="sub" href="#sync-2">Lo que viaja junto</a>
@@ -385,7 +386,22 @@ devuelve cada elemento a su estado original, y elegir el otro paquete cambia uno
 que ya se envió a Delphix sigue allí. Si un nombre de la política ya pertenece a algo que no vino
 de ella, la herramienta lista lo que se reemplazaría y pregunta antes.</p>
 
-<h3 id="presets-2">Descarga bajo demanda y máquinas sin internet</h3>
+<h3 id="presets-2">Limpiar en Delphix</h3>
+
+<p>Una versión nueva, el otro paquete o <strong>Quitar</strong> cambian solo esta máquina: lo que la
+política ya había enviado a Delphix sigue allí, y un job de descubrimiento puede seguir usándolo.
+Cuando algo de la política se envió desde aquí al Delphix configurado ahora, la tarjeta muestra
+<strong>Limpiar en Delphix…</strong>. Lista lo que se envió desde aquí y ya no está aquí, con lo que
+todavía usa cada objeto allí — un job de descubrimiento, una clase de datos o un algoritmo tuyo. Lo
+que algo todavía usa aparece sin marcar; lo que usa otro objeto de la lista solo se va junto con él.
+Nada se elimina antes de que lo marques y confirmes, y eliminar no tiene vuelta atrás; lo que
+Delphix rechace aparece con el motivo, y el resto sigue.</p>
+
+<p>Solo se conoce lo que se envió desde esta máquina, y lo enviado antes de que existiera esta
+limpieza solo mientras siga vinculado aquí. No se revisan los rule sets ni los archivos
+subidos, y en DCT tampoco los jobs de descubrimiento.</p>
+
+<h3 id="presets-3">Descarga bajo demanda y máquinas sin internet</h3>
 
 <p>La instalación no trae los archivos de las políticas: la lista viene de un catálogo pequeño, y
 los archivos de una política bajan de la release instalada en GitHub la primera vez que se carga
@@ -397,7 +413,7 @@ la release — <code>preset-&lt;id&gt;.zip</code> o el paquete <code>&lt;id&gt;-
 — y usa <strong>Importar paquete…</strong> arriba de la pestaña. Un zip de otra versión se
 rechaza.</p>
 
-<h3 id="presets-3">Descargar paquete</h3>
+<h3 id="presets-4">Descargar paquete</h3>
 
 <p><strong>Descargar paquete</strong> genera un <code>.zip</code> que carga la política en Delphix
 sin esta herramienta: la documentación en tres idiomas, <code>import.sh</code> (Linux y macOS: bash,
@@ -409,7 +425,7 @@ mismos nombres y pide confirmación: esos se borran antes de la importación, y 
 niegue a borrar se actualiza. Cada paso va a <code>import-&lt;fecha&gt;.log</code>; los secretos,
 nunca. Ejecutarlo de nuevo retoma donde se detuvo.</p>
 
-<h3 id="presets-4">Qué hacen las políticas</h3>
+<h3 id="presets-5">Qué hacen las políticas</h3>
 
 <ul>
 <li>Agrupan las clases de datos en identificadores directos, cuasi-identificadores y los datos
