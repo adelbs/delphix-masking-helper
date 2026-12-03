@@ -208,7 +208,7 @@
     "AR_L1_CUENTA_BANCARIA": {
       "title": "Bank account",
       "what": ["Savings, current and salary account numbers, and digital wallets. The bank code is not personal data and has no data class."],
-      "masking": ["Digits are mapped; separators stay."]
+      "masking": ["Digits are mapped; separators stay.", "A value of exactly thirteen digits — the account as the CBU writes it, zero-padded — is masked with the CBU's own mapping, so it still matches the account block of its masked CBU."]
     },
     "AR_L1_TARJETA": {
       "title": "Payment card",
@@ -580,6 +580,7 @@
           "**A small localidad inside a large gobierno local** stays: the census publishes population by gobierno local, not by localidad. A rural paraje of a large partido keeps its name.",
           "**A seven-digit DNI** is masked with seven digits; inside the CUIL it has a leading zero and is masked with eight. That person's DNI and CUIL no longer agree.",
           "**A check digit in a column of its own** is not recomputed: it is masked and no longer matches the masked CUIT.",
+          "**An account written as its bank writes it** (`123-456789/0`, `456789`) is masked digit by digit and no longer matches the account block of its CBU. Only the CBU's own form, thirteen zero-padded digits, agrees.",
           "**Province, the CBU's bank and the phone area code stay.** The province can be masked within its region with the optional data class `AR_L2_PROVINCIA`, assigned by hand.",
           "**Data Cleansing leaves unknown values as they are**: a localidad written in a way the table does not have — abbreviated, misspelled — passes unchanged.",
           "**Free text** is redacted word by word: a mobile written with spaces is not found, and a name that is also a common word (`Luz`, `Rosa`, `Paz`) is redacted wherever it appears.",

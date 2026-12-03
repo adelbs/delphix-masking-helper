@@ -208,7 +208,7 @@
     "AR_L1_CUENTA_BANCARIA": {
       "title": "Cuenta bancaria",
       "what": ["Números de caja de ahorros, cuenta corriente y cuenta sueldo, y billeteras virtuales. El código del banco no es dato personal y no tiene clase de datos."],
-      "masking": ["Los dígitos se mapean; los separadores se mantienen."]
+      "masking": ["Los dígitos se mapean; los separadores se mantienen.", "Un valor de exactamente trece dígitos — la cuenta como la escribe la CBU, completada con ceros — se enmascara con el mismo mapeo de la CBU, y sigue coincidiendo con el bloque de cuenta de la CBU enmascarada."]
     },
     "AR_L1_TARJETA": {
       "title": "Tarjeta de pago",
@@ -580,6 +580,7 @@
           "**Una localidad chica dentro de un gobierno local grande** se mantiene: el censo publica población por gobierno local, no por localidad. Un paraje rural de un partido grande conserva su nombre.",
           "**El DNI de siete dígitos** se enmascara con siete dígitos; dentro del CUIL tiene un cero adelante y se enmascara con ocho. El DNI y el CUIL de esa persona dejan de coincidir.",
           "**El dígito verificador en columna propia** no se recalcula: se enmascara y deja de corresponder al CUIT enmascarado.",
+          "**La cuenta escrita como la escribe su banco** (`123-456789/0`, `456789`) se enmascara dígito a dígito y deja de coincidir con el bloque de cuenta de su CBU. Solo la forma de la propia CBU, trece dígitos completados con ceros, coincide.",
           "**La provincia, el banco del CBU y la característica del teléfono se mantienen.** La provincia puede enmascararse dentro de su región con la clase de datos opcional `AR_L2_PROVINCIA`, asignado a mano.",
           "**Data Cleansing deja pasar lo que no conoce**: una localidad escrita de una forma que la tabla no tiene — abreviada, con error de ortografía — pasa sin cambios.",
           "**El texto libre** se redacta palabra por palabra: un celular escrito con espacios no se encuentra, y un nombre que también es palabra común (`Luz`, `Rosa`, `Paz`) se redacta donde aparezca.",

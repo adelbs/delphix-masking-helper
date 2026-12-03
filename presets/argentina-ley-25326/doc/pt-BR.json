@@ -208,7 +208,7 @@
     "AR_L1_CUENTA_BANCARIA": {
       "title": "Conta bancária",
       "what": ["Números de caja de ahorros, conta corrente e conta salário, e carteiras digitais. O código do banco não é dado pessoal e não tem classe de dados."],
-      "masking": ["Os dígitos são mapeados; os separadores se mantêm."]
+      "masking": ["Os dígitos são mapeados; os separadores se mantêm.", "Um valor de exatamente treze dígitos — a conta como o CBU a escreve, completada com zeros — é mascarado com o mesmo mapeamento do CBU, e continua coincidindo com o bloco da conta do CBU mascarado."]
     },
     "AR_L1_TARJETA": {
       "title": "Cartão de pagamento",
@@ -580,6 +580,7 @@
           "**Uma localidade pequena dentro de um gobierno local grande** se mantém: o censo publica população por gobierno local, não por localidade. Um paraje rural de um partido grande conserva o nome.",
           "**O DNI de sete dígitos** é mascarado com sete dígitos; dentro do CUIL ele tem um zero na frente e é mascarado com oito. O DNI e o CUIL dessa pessoa deixam de coincidir.",
           "**O dígito verificador em coluna própria** não é recalculado: é mascarado e deixa de corresponder ao CUIT mascarado.",
+          "**A conta escrita como o banco a escreve** (`123-456789/0`, `456789`) é mascarada dígito a dígito e deixa de coincidir com o bloco da conta do seu CBU. Só a forma do próprio CBU, treze dígitos completados com zeros, coincide.",
           "**A província, o banco do CBU e o código de área do telefone se mantêm.** A província pode ser mascarada dentro da sua região com a classe de dados opcional `AR_L2_PROVINCIA`, atribuído à mão.",
           "**Data Cleansing deixa passar o que não conhece**: uma localidade escrita de uma forma que a tabela não tem — abreviada, com erro de grafia — passa sem mudança.",
           "**O texto livre** é redigido palavra por palavra: um celular escrito com espaços não é encontrado, e um nome que também é palavra comum (`Luz`, `Rosa`, `Paz`) é redigido onde aparecer.",

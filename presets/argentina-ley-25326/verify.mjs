@@ -459,7 +459,7 @@ const MASKING = {
   AR_L1_DIRECCION_COMPLEMENTO: { inputs: ['Piso 3 Dto. B', 'UF 12'] },
   AR_L1_CBU: { inputs: ['2850590940090418135201', '28505909-40090418135201', '0000003100010000000001', ...many(cbu, 10)], check: (i, o) => digitShape(i, o) && o.slice(0, 8) === i.slice(0, 8) && (validCbu(i.replace('0000003100010000000001', '')) ? validCbu(o) : true) },
   AR_L1_ALIAS_CBU: { inputs: ['gato.mesa.lluvia'], check: sameShape },
-  AR_L1_CUENTA_BANCARIA: { inputs: ['123-456789/0'], check: digitShape },
+  AR_L1_CUENTA_BANCARIA: { inputs: ['123-456789/0', '0000412345678', '412345678', '4009041813520'], check: digitShape },
   AR_L1_TARJETA: { inputs: ['4509 9535 6623 3704'] },
   AR_L1_IP: { inputs: ['181.47.132.21', '2800:810:4f2::1'], check: (i, o) => (i.includes('.') ? o.split('.').every((p) => Number(p) >= 1 && Number(p) <= 254) : /^[0-9a-f:]+$/i.test(o)) },
   AR_L1_DISPOSITIVO: { inputs: ['3c:22:fb:9a:10:e4', '356938035643809'], check: (i, o) => (i.includes(':') ? /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(o) : /^\d{15}$/.test(o)) },
@@ -755,6 +755,18 @@ async function verifyAlgorithms() {
   }))
   if (cbuOut.size !== cbus.length || cbuInvalid) { failures++; console.log(`  ✗ CBU: ${cbus.length} inputs gave ${cbuOut.size} distinct outputs, ${cbuInvalid} invalid`) }
   else console.log(`CBU: ${cbus.length} distinct inputs, ${cbuOut.size} distinct valid outputs`)
+
+  // An account kept as the CBU writes it — thirteen digits, zero-padded — masks like the account block
+  // of the CBU that holds it, leading zeros included (issue #16).
+  let accountsAgree = 0
+  const accounts = many((i) => `${'0'.repeat(i % 8)}${String(int(1, 9))}${digits(12 - (i % 8))}`, 40)
+  for (const a of accounts) {
+    const bank = '2850590'
+    const [acc, full] = await Promise.all([run('AR_CUENTA_BANCARIA', a), run('AR_CBU', `${bank}${mod10(bank, CBU_BANK)}${a}${mod10(a, CBU_ACCOUNT)}`)])
+    if (acc.output && full.output && full.output.slice(8, 21) === acc.output) accountsAgree++
+  }
+  if (accountsAgree !== accounts.length) { failures++; console.log(`  ✗ account and CBU: ${accountsAgree} of ${accounts.length} agree`) }
+  else console.log(`Account and CBU: ${accounts.length} thirteen-digit accounts, all masked like their CBU's account block`)
 
   const dnis = [...new Set(many(dni, 150))]
   const dniOut = new Set()

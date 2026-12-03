@@ -14,8 +14,8 @@ of gender violence, credit information (art. 26) and criminal records (art. 7.4)
 
 | | |
 |---|---|
-| Discovery policy | `AR - Ley 25.326 - v3`, assignment threshold 60, built 12 October 2026 |
-| Extended pack | 84 data classes, 150 classifiers, 129 algorithms, 70 files — everything below |
+| Discovery policy | `AR - Ley 25.326 - v5`, assignment threshold 60, built 3 December 2026 |
+| Extended pack | 84 data classes, 150 classifiers, 130 algorithms, 70 files — everything below |
 | Essential pack | 12 data classes, 25 classifiers, 21 algorithms, 5 files — DNI, CUIT and CUIL, foreigner documents, passport, names, contact, address, birth date |
 | Load it | **Settings → Discovery Policies** |
 
@@ -82,7 +82,8 @@ true remainder is 1; a Regex Decompose then rewrites type and digit, or recomput
 weights. The eight digits are masked like the DNI, so a person's CUIL still holds their masked DNI.
 
 CBU and CVU keep the bank block and both **valid check digits**: the 13-digit account is masked and its modulus-10
-digit recomputed by a single Check Digit.
+digit recomputed by a single Check Digit. A bank account column holding the account as the CBU writes it — thirteen
+digits, zero-padded — is masked with the same mapping, so the account and its CBU still agree.
 
 ### L1 — Direct identifiers
 
@@ -188,6 +189,8 @@ incoherent (`Rosario` in another province) — the reason it is optional.
 - **A seven-digit DNI** is masked with seven digits, but inside the CUIL it carries a leading zero and is masked
   with eight: that person's DNI and CUIL no longer agree.
 - **A check digit in a column of its own** is masked, not recomputed.
+- **An account written as its bank writes it** (`123-456789/0`, `456789`) is masked digit by digit and no longer
+  matches the account block of its CBU. Only the CBU's own form, thirteen zero-padded digits, agrees.
 - **Province, the CBU's bank and the phone area code are not masked** — the province only with the optional
   `AR_L2_PROVINCIA`, assigned by hand.
 - **Data Cleansing leaves unknown values as they are**: a localidad spelled in a way that is not in the table passes

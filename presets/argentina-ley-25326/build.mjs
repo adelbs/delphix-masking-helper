@@ -590,7 +590,12 @@ domain('AR_L1_ALIAS_CBU', 'AR_CM_ALFANUM',
   byName(['alias_?(cbu|cvu|bancario|cuenta|transferencia)|(cbu|cvu)_?alias', 0.9]),
   byPattern([[String.raw`[a-z0-9\-]{2,12}\.[a-z0-9\-]{2,12}\.[a-z0-9\-]{2,12}`, 0.5]], { reject: 0.3 }))
 
-domain('AR_L1_CUENTA_BANCARIA', 'AR_CM_DIGITOS',
+// A bank account column often holds the account as the CBU writes it: thirteen digits, zero-padded.
+// Those take the CBU's own mapping, so an account and the CBU that holds it still agree once masked
+// (`AR_CM_DIGITOS` keeps the leading zeros and would not). Any other form — shorter, with separators,
+// as each bank writes it — is mapped digit by digit as before, and cannot be made to agree.
+decompose('AR_CUENTA_BANCARIA', [[String.raw`(\d{13})`, apply(fixedWidth('AR_CM_DIGITOS'))]], DIGITS, '0000412345678')
+domain('AR_L1_CUENTA_BANCARIA', 'AR_CUENTA_BANCARIA',
   byName(['cuenta_?(bancaria|banco|corriente|sueldo|haberes|acreditaci[oó]n|destino|origen)|caja_?(de_?)?ahorros?|n(o|ro|um|umero)_?(de_?)?(cuenta|cta)|nro_?cta|num_?cta|cta_?(cte|corriente|ahorro|bancaria|sueldo)|tipo_?y_?n(o|ro|um|umero)_?cuenta|iban|account_?(no|num|number)|bank_?account|billetera(_?virtual)?', 0.85]))
 
 // Payment Card fails a row that has no digits to mask; only values shaped like a card reach it.
@@ -1308,8 +1313,8 @@ if (notDomains.length) throw new Error(`essential pack names domains the set doe
 
 // The version and the day it was built: bump both whenever anything in the set changes, so that
 // whoever loaded an older one can see how old it is.
-const VERSION = 4
-const VERSION_DATE = '2026-10-12'
+const VERSION = 5
+const VERSION_DATE = '2026-12-03'
 // Zeros on the left are padding only in the value a column holds — the top of a domain's tree. Inside
 // it, a step may read a digit at a fixed position, and an optional zero would shift what it reads.
 for (const d of domains) {

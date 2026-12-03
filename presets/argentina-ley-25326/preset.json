@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "versionDate": "2026-10-12",
+  "version": 5,
+  "versionDate": "2026-12-03",
   "region": "south-america",
   "country": "AR",
   "name": {
@@ -14,7 +14,7 @@
     "es": "Descubre y enmascara datos personales argentinos conforme a la Ley 25.326: identificadores directos (DNI, CUIT y CUIL con dígito verificador válido, CBU y CVU con dígitos verificadores válidos, nombres, contacto, domicilio, razón social), cuasi-identificadores (fecha de nacimiento, localidad, partido, código postal), los datos sensibles de los artículos 2 y 7 — origen racial y étnico, política, convicciones religiosas, filosóficas o morales, afiliación sindical, salud, vida sexual —, y además datos genéticos y biométricos, identidad de género, víctimas de violencia de género, datos financieros (situación en la Central de Deudores del BCRA, prestaciones sociales) y antecedentes penales."
   },
   "profileSet": {
-    "name": "AR - Ley 25.326 - v4",
+    "name": "AR - Ley 25.326 - v5",
     "description": "Ley 25.326 - datos personales y sensibles",
     "threshold": 60,
     "classifiers": [
@@ -3428,7 +3428,7 @@
     },
     {
       "name": "AR_L1_CUENTA_BANCARIA",
-      "algorithm": "AR_CM_DIGITOS"
+      "algorithm": "AR_CUENTA_BANCARIA"
     },
     {
       "name": "AR_L1_TARJETA",
@@ -5085,6 +5085,37 @@
         "requireMask": false
       },
       "input": "2850590940090418135201"
+    },
+    {
+      "name": "AR_CUENTA_BANCARIA",
+      "framework": "algorithm.plugin.decompose.RegexDecompose",
+      "config": {
+        "maskPatterns": [
+          {
+            "regex": "(0*?)(?:(\\d{13}))",
+            "actions": [
+              {
+                "type": "PRESERVE"
+              },
+              {
+                "type": "APPLY_ALGORITHM",
+                "algorithm": {
+                  "name": "AR_CM_DIGITOS_ANCHO_FIJO"
+                }
+              }
+            ]
+          }
+        ],
+        "fallbackAction": {
+          "type": "APPLY_ALGORITHM",
+          "algorithm": {
+            "name": "AR_CM_DIGITOS"
+          }
+        },
+        "trimInput": true,
+        "requireMask": false
+      },
+      "input": "0000412345678"
     },
     {
       "name": "AR_TARJETA",

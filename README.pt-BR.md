@@ -123,7 +123,7 @@ less install.sh && bash install.sh
 | [Belize](presets/belize-dpa-2021/) | Data Protection Act, 2021 | 72 | 126 | 84 | [pt-BR](presets/belize-dpa-2021/doc.pt-BR.pdf) · [en](presets/belize-dpa-2021/doc.en.pdf) · [es](presets/belize-dpa-2021/doc.es.pdf) |
 | [Brasil](presets/brazil-lgpd/) | LGPD (Lei 13.709/2018) | 84 | 150 | 156 | [pt-BR](presets/brazil-lgpd/doc.pt-BR.pdf) · [en](presets/brazil-lgpd/doc.en.pdf) · [es](presets/brazil-lgpd/doc.es.pdf) |
 | [Colômbia](presets/colombia-ley-1581/) | Ley 1581 de 2012 | 82 | 145 | 140 | [pt-BR](presets/colombia-ley-1581/doc.pt-BR.pdf) · [en](presets/colombia-ley-1581/doc.en.pdf) · [es](presets/colombia-ley-1581/doc.es.pdf) |
-| [Argentina](presets/argentina-ley-25326/) | Ley 25.326 | 83 | 150 | 116 | [pt-BR](presets/argentina-ley-25326/doc.pt-BR.pdf) · [en](presets/argentina-ley-25326/doc.en.pdf) · [es](presets/argentina-ley-25326/doc.es.pdf) |
+| [Argentina](presets/argentina-ley-25326/) | Ley 25.326 | 84 | 150 | 130 | [pt-BR](presets/argentina-ley-25326/doc.pt-BR.pdf) · [en](presets/argentina-ley-25326/doc.en.pdf) · [es](presets/argentina-ley-25326/doc.es.pdf) |
 | [El Salvador](presets/elsalvador-ley-144/) | Decreto 144 (2024) | 85 | 145 | 105 | [pt-BR](presets/elsalvador-ley-144/doc.pt-BR.pdf) · [en](presets/elsalvador-ley-144/doc.en.pdf) · [es](presets/elsalvador-ley-144/doc.es.pdf) |
 | [Peru](presets/peru-ley-29733/) | Ley 29733 | 85 | 146 | 119 | [pt-BR](presets/peru-ley-29733/doc.pt-BR.pdf) · [en](presets/peru-ley-29733/doc.en.pdf) · [es](presets/peru-ley-29733/doc.es.pdf) |
 | [Equador](presets/ecuador-lopdp/) | LOPDP (2021) | 82 | 143 | 107 | [pt-BR](presets/ecuador-lopdp/doc.pt-BR.pdf) · [en](presets/ecuador-lopdp/doc.en.pdf) · [es](presets/ecuador-lopdp/doc.es.pdf) |
