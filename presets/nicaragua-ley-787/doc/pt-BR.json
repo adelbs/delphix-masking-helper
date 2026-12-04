@@ -1,0 +1,1096 @@
+{
+  "title": "Nicarágua — Ley 787 de Proteção de Dados Pessoais",
+  "subtitle": "Descoberta e mascaramento de dados pessoais nicaraguenses: cédula com letra verificadora válida, RUC, quase-identificadores, os dados sensíveis do artigo 3 g) — dados econômicos, financeiros e de crédito inclusive —, dados de saúde, antecedentes criminais e faltas administrativas.",
+  "sections": [
+    {
+      "title": "Sobre esta política de descoberta",
+      "body": [
+        "Esta política de descoberta encontra os dados pessoais de uma base de dados nicaraguense e os mascara, para que uma cópia não produtiva — de testes, desenvolvimento, treinamento ou análise — não identifique mais ninguém.",
+        "Mascarar só nomes e cédulas não basta: uma data de nascimento, um sexo e um município pequeno já apontam uma pessoa. A política trabalha nas camadas onde está o risco:",
+        {
+          "list": [
+            "**Identificadores diretos** — cédula, RUC e razão social, passaporte, documentos de estrangeiros, registros civis, número do INSS, carteira de motorista, registro profissional, código de estudante, nomes, contato, endereços por pontos de referência, contas e IBAN, cartões, dispositivos, cookies, placas, imóveis, texto livre.",
+            "**Quase-identificadores** — data de nascimento, idade, sexo, município e código, comarca, bairro, código postal, estado civil, nacionalidade, ocupação, empregador, escolaridade.",
+            "**Dados sensíveis** — os do artigo 3 g): **origem racial e étnica**, com os povos indígenas e afrodescendentes da Costa Caribe e a sua **língua materna**, filiação e opinião política, credo religioso, filosófico ou moral, filiação sindical e vida sexual; e mais traços físicos, dados biométricos e genéticos, identidade de gênero, **condição migratória** e ser vítima de violência.",
+            "**Dados de saúde** — sensíveis pelo mesmo artigo, num grupo próprio: prontuário, cobertura do INSS, CID-10, procedimentos, medicamentos, HIV, grupo sanguíneo, deficiência, saúde ocupacional, reprodutiva e mental.",
+            "**Dados financeiros e de crédito** — que o artigo 3 g) também chama de sensíveis: histórico de crédito, dívidas, saldos e movimentações de conta, renda, patrimônio, pensões, **remessas**, impostos, programas sociais e posse da moradia.",
+            "**Antecedentes criminais e faltas administrativas** — antecedentes, processos judiciais e multas de trânsito e sanções administrativas (arts. 3 g e 8 a)."
+          ]
+        },
+        "No Data Control Tower, a política é uma política de descoberta com os seus classificadores, as classes de dados em que eles votam, os algoritmos que essas classes de dados nomeiam — e os algoritmos de que esses dependem — e os arquivos de consulta que leem. Os apêndices listam cada um com a configuração completa.",
+        "O limiar de atribuição é 60%. Um nome de coluna inequívoco o alcança sozinho; um ambíguo — `NOMBRE`, `DOCUMENTO`, `EXPEDIENTE`, `CODIGO` — precisa que os valores concordem. Uma coluna de nome sem sentido (`CAMPO1`, `OBS`) ainda é encontrada quando os valores têm formato ou vocabulário reconhecível: uma cédula com a sua letra, um telefone com 505, um endereço por pontos de referência, um município, um povo da Costa Caribe.",
+        "Os nomes de coluna são reconhecidos em espanhol, nas abreviaturas dos sistemas nicaraguenses (`CED`, `NO_CEDULA`, `RUC`, `INSS`, `FEC_NAC`, `COD_MUNI`, `NO_PARTIDA`) e em inglês.",
+        {
+          "tip": "Antes de mascarar, inventarie as colunas binárias (BLOB, imagens, PDF). Processos de cadastro costumam guardar uma foto da cédula — com a fotografia, a assinatura e a digital — e uma selfie de validação. Informe essas colunas como risco residual."
+        }
+      ]
+    },
+    {
+      "title": "Ley 787",
+      "body": [
+        "A **Ley 787, Ley de Protección de Datos Personales**, aprovada em 21 de março de 2012 e publicada em La Gaceta 61 de 29 de março de 2012, protege os dados pessoais em arquivos, registros, bancos de dados e outros meios técnicos de tratamento, **públicos e privados** (arts. 1 e 2). O seu **Reglamento**, o Decreto 36-2012 (La Gaceta 200, 19 de outubro de 2012), detalha as medidas de segurança. A Constituição reconhece o direito à vida privada e a conhecer o que se registra sobre a pessoa (art. 26 no texto vigente até 2025), e a Ley de Amparo dá a ação de *habeas data*.",
+        "O que importa para uma cópia de dados de produção:",
+        {
+          "list": [
+            "**Alcance.** A lei cobre **pessoas naturais e jurídicas** (art. 1): dado pessoal é toda informação sobre uma pessoa *natural o jurídica* identificada ou identificável (art. 3 e), e o titular pode ser uma ou outra (art. 3 m). Por isso a razão social e o RUC de uma empresa também são mascarados.",
+            "**Dados sensíveis** (art. 3 g) são a informação que revela a origem racial ou étnica, a filiação política, o credo religioso, filosófico ou moral, a filiação sindical, a informação referente à saúde ou à vida sexual, **os antecedentes criminais ou faltas administrativas, os dados econômicos e financeiros e a informação de crédito e financeira** — *e qualquer outra informação que possa ser motivo de discriminação*. É proibido criar arquivos que os armazenem salvo o que a lei permitir (art. 7 l), e só podem ser tratados por razões de interesse geral autorizadas por lei, com o consentimento do titular ou por ordem judicial, ou para fins estatísticos ou científicos *desde que os titulares não possam ser identificados* (art. 8 a).",
+            "**A saúde** fica com os hospitais, clínicas e profissionais que atendem o paciente, sob sigilo profissional (art. 8 b); **os antecedentes criminais e as faltas administrativas**, só com as autoridades públicas competentes (art. 8 a).",
+            "**Segurança.** São proibidos os arquivos que não reúnam condições técnicas de integridade e segurança (art. 7 k), e o responsável deve adotar as medidas que garantam a segurança e a confidencialidade dos dados (art. 9). O Reglamento define medidas físicas, organizacionais e **técnicas** — entre elas, que cada usuário acesse só o que a sua função exige e que os sistemas sejam **desenvolvidos e mantidos de forma segura** (Decreto 36-2012, art. 3) —, proporcionais aos dados (art. 17). Todos que tratam os dados estão obrigados ao sigilo (art. 12).",
+            "**Autoridade e sanções.** A lei cria uma Dirección de Protección de Datos Personales vinculada ao Ministerio de Hacienda y Crédito Público (art. 28), com um registro de arquivos (art. 22). As infrações (arts. 44 a 46) são punidas com advertência, suspensão do arquivo ou o seu fechamento e cancelamento; a lei não prevê multas.",
+            "**Exclusão.** A informação tratada pela Superintendencia de Bancos (SIBOIF), pela Comisión Nacional de Microfinanzas (CONAMI), pelas entidades que elas supervisionam e pelos birôs de crédito privados segue as leis próprias deles (art. 54). Uma cópia dessa informação em qualquer outro sistema volta à Ley 787."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Dissociação e cópias não produtivas",
+      "body": [
+        "A lei define **disociación** como o tratamento de dados pessoais de modo que a informação obtida não possa ser associada a pessoa determinada ou determinável (art. 3 h). Feita a dissociação, os dados podem ser tratados sem consentimento (art. 6 b) e cedidos sem ele (art. 13), e os dados sensíveis podem servir à estatística e à ciência quando os titulares não puderem ser identificados (art. 8 a).",
+        "Os algoritmos desta política são determinísticos para a chave de mascaramento do Delphix: a mesma cédula é mascarada igual em todas as tabelas, o que mantém os cruzamentos. Para quem não tem nem a chave nem a produção, a cópia não aponta mais ninguém; quem tem as duas pode voltar a ligar os valores. Isso faz da cópia mascarada um dado **pseudonimizado**: trate-a como dado pessoal.",
+        {
+          "list": [
+            "Guarde a chave do engine separada e protegida, como uma das medidas técnicas de segurança do Reglamento.",
+            "Mascare **cópias**, nunca a base de origem: mascarar no lugar a base de produção altera dados que o responsável deve manter exatos.",
+            "Se precisar se apoiar na dissociação para tratar ou ceder sem consentimento, meça também o risco de reidentificação dos quase-identificadores que restam; é um padrão mais alto que o desta política."
+          ]
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "L1",
+      "title": "Identificadores diretos",
+      "intro": [
+        "Dados que identificam uma pessoa sozinhos. A **cédula** emitida pelo Consejo Supremo Electoral é a chave de quase todo registro nicaraguense: é também o RUC da pessoa natural e o número da carteira de motorista, e muitos sistemas identificam por ela o segurado do INSS. É mascarada igual em todo lugar e sai com letra verificadora válida, porque as aplicações a validam. A pessoa jurídica também é protegida: a razão social e o RUC dela são mascarados."
+      ],
+      "domains": [
+        "NI_L1_CEDULA",
+        "NI_L1_RUC",
+        "NI_L1_RAZON_SOCIAL",
+        "NI_L1_PASAPORTE",
+        "NI_L1_DOCUMENTO_EXTRANJERO",
+        "NI_L1_ACTA",
+        "NI_L1_SEGURIDAD_SOCIAL",
+        "NI_L1_LICENCIA",
+        "NI_L1_REGISTRO_PROFESIONAL",
+        "NI_L1_CODIGO_ESTUDIANTE",
+        "NI_L1_NOMBRE",
+        "NI_L1_APELLIDO",
+        "NI_L1_NOMBRE_COMPLETO",
+        "NI_L1_EMAIL",
+        "NI_L1_TELEFONO",
+        "NI_L1_DIRECCION",
+        "NI_L1_DIRECCION_COMPLEMENTO",
+        "NI_L1_CUENTA_BANCARIA",
+        "NI_L1_TARJETA",
+        "NI_L1_IP",
+        "NI_L1_DISPOSITIVO",
+        "NI_L1_COOKIE",
+        "NI_L1_PLACA",
+        "NI_L1_VEHICULO",
+        "NI_L1_INMUEBLE",
+        "NI_L1_CONTRATO",
+        "NI_L1_USUARIO",
+        "NI_L1_CREDENCIAL",
+        "NI_L1_GEOLOCALIZACION",
+        "NI_L1_TEXTO_LIBRE"
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "Quase-identificadores",
+      "intro": [
+        "Dados que não identificam ninguém sozinhos, mas identificam combinados. Pela estimativa do INIDE para 2023, 69 dos 153 municípios têm menos de 20.000 habitantes e o menor, San Juan de Nicaragua, menos de 3.000. Abaixo do município estão as comarcas e comunidades, de algumas centenas ou alguns milhares de pessoas. Uma data de nascimento, um sexo e um desses lugares apontam um punhado de pessoas. Esses atributos são generalizados ou deslocados em vez de substituídos, e o dado mantém o valor analítico."
+      ],
+      "domains": [
+        "NI_L2_FECHA_NACIMIENTO",
+        "NI_L2_ANIO_NACIMIENTO",
+        "NI_L2_EDAD",
+        "NI_L2_FECHA_EVENTO",
+        "NI_L2_SEXO",
+        "NI_L2_MUNICIPIO",
+        "NI_L2_CODIGO_MUNICIPIO",
+        "NI_L2_LUGAR_POBLADO",
+        "NI_L2_BARRIO",
+        "NI_L2_CODIGO_POSTAL",
+        "NI_L2_ESTADO_CIVIL",
+        "NI_L2_NACIONALIDAD",
+        "NI_L2_OCUPACION",
+        "NI_L2_EMPLEADOR",
+        "NI_L2_ESCOLARIDAD",
+        "NI_L2_CENTRO_EDUCATIVO",
+        "NI_L2_PERSONAS_A_CARGO"
+      ]
+    },
+    {
+      "id": "L3",
+      "title": "Dados sensíveis",
+      "intro": [
+        "As categorias do artigo 3 g) que não tratam de saúde, dinheiro ou antecedentes — que têm grupos próprios. Na Nicarágua a *origem racial ou étnica* é sobretudo o pertencimento aos povos indígenas e afrodescendentes da Costa Caribe, cujas terras comunais e autonomia se apoiam na Ley 28 e na Ley 445; a política os acompanha pelo povo e pela **língua materna**. Acrescenta traços físicos, dados biométricos e genéticos e identidade de gênero, que a lei não nomeia mas que ninguém escolhe revelar, a **condição migratória** e ser vítima de violência — informação *que pueda ser motivo de discriminación*. Colunas categóricas mantêm a forma: uma flag S/N continua flag, um código é trocado por outro código e qualquer outro valor por um da lista da sua categoria. Onde os valores não compartilham vocabulário, são suprimidos para `Sin información`."
+      ],
+      "domains": [
+        "NI_L3_ORIGEN_ETNICO",
+        "NI_L3_LENGUA_MATERNA",
+        "NI_L3_IDEOLOGIA_POLITICA",
+        "NI_L3_AFILIACION_PARTIDARIA",
+        "NI_L3_RELIGION",
+        "NI_L3_CONVICCION_MORAL",
+        "NI_L3_AFILIACION_SINDICAL",
+        "NI_L3_MEDIDA_CORPORAL",
+        "NI_L3_RASGOS_FISICOS",
+        "NI_L3_BIOMETRICO",
+        "NI_L3_GENETICO",
+        "NI_L3_ORIENTACION_SEXUAL",
+        "NI_L3_VIDA_SEXUAL",
+        "NI_L3_IDENTIDAD_GENERO",
+        "NI_L3_CONDICION_MIGRATORIA",
+        "NI_L3_VICTIMA"
+      ]
+    },
+    {
+      "id": "SALUD",
+      "title": "Dados de saúde",
+      "intro": [
+        "A informação referente à saúde é sensível (art. 3 g), e o artigo 8 b) deixa a saúde física e mental de um paciente com os hospitais, clínicas e profissionais que o atendem, sob sigilo profissional. A Ley General de Salud (Ley 423, art. 8) dá ao paciente a confidencialidade do prontuário, e a Ley 820 acrescenta uma própria para o HIV. O grupo cobre o que guardam o INSS, as empresas médicas previsionales, o MINSA, hospitais e clínicas privados, laboratórios e serviços de saúde ocupacional."
+      ],
+      "domains": [
+        "NI_SALUD_IDENTIFICADOR",
+        "NI_SALUD_COBERTURA",
+        "NI_SALUD_DIAGNOSTICO",
+        "NI_SALUD_PROCEDIMIENTO",
+        "NI_SALUD_MEDICAMENTO",
+        "NI_SALUD_TEXTO_CLINICO",
+        "NI_SALUD_RESULTADO_EXAMEN",
+        "NI_SALUD_VIH",
+        "NI_SALUD_GRUPO_SANGUINEO",
+        "NI_SALUD_DISCAPACIDAD",
+        "NI_SALUD_OCUPACIONAL",
+        "NI_SALUD_REPRODUCTIVA",
+        "NI_SALUD_MENTAL"
+      ]
+    },
+    {
+      "id": "FIN",
+      "title": "Dados financeiros e de crédito",
+      "intro": [
+        "Poucas leis dizem isso tão claro: os *dados econômicos e financeiros* e a *informação de crédito e financeira* são dados sensíveis (art. 3 g), e o Reglamento pede consentimento expresso para tratar dados financeiros e patrimoniais (Decreto 36-2012, art. 7). Bancos, microfinanceiras e birôs de crédito respondem às próprias leis (art. 54), mas uma cópia dos dados deles em outro sistema não. Somam-se as **remessas**, cerca de um quarto da economia, que revelam quem emigrou. As categorias são trocadas dentro da própria notação; os valores são mapeados para outro da mesma ordem de grandeza, sem relação com o real."
+      ],
+      "domains": [
+        "NI_FIN_HISTORIAL_CREDITICIO",
+        "NI_FIN_DEUDA",
+        "NI_FIN_SALDOS_MOVIMIENTOS",
+        "NI_FIN_INGRESOS",
+        "NI_FIN_PATRIMONIO",
+        "NI_FIN_PENSION",
+        "NI_FIN_REMESAS",
+        "NI_FIN_TRIBUTARIO",
+        "NI_FIN_PROGRAMA_SOCIAL",
+        "NI_FIN_VIVIENDA"
+      ]
+    },
+    {
+      "id": "PENAL",
+      "title": "Antecedentes criminais e faltas administrativas",
+      "intro": [
+        "O artigo 3 g) põe **os antecedentes criminais e as faltas administrativas** entre os dados sensíveis, e o artigo 8 a) diz que só as autoridades públicas competentes podem tratá-los. Um antecedente que uma empresa guarda — um récord de policía pedido na contratação, as multas de trânsito de uma frota — não deveria estar numa cópia; ali recebe o mesmo cuidado que um dado sensível."
+      ],
+      "domains": [
+        "NI_PENAL_ANTECEDENTES",
+        "NI_PENAL_EXPEDIENTE",
+        "NI_PENAL_FALTA_ADMINISTRATIVA"
+      ]
+    }
+  ],
+  "domains": {
+    "NI_L1_CEDULA": {
+      "title": "Cédula de identidade",
+      "what": [
+        "A cédula de identidade que o Consejo Supremo Electoral emite a todo nicaraguense a partir dos 16 anos (Ley 152): catorze caracteres, escritos `001-150385-0012K` — três dígitos do município de nascimento, a data de nascimento em dia, mês e ano, quatro dígitos de sequência e uma letra verificadora.",
+        "Colunas `DOCUMENTO` costumam misturar cédulas, RUCs e passaportes: cada valor é mascarado pela sua forma."
+      ],
+      "masking": [
+        "O código do município vira outro do mesmo bloco departamental, o dia e o mês de nascimento se movem dentro da sua faixa, o ano fica, a sequência é mapeada e **a letra é recalculada**: toda cédula mascarada é válida, e o mapeamento é um para um, então uma cédula usada como chave não colide. Com ou sem hífens, em maiúsculas ou não, a mesma cédula dá o mesmo resultado. Veja *A cédula e a sua letra verificadora*."
+      ]
+    },
+    "NI_L1_RUC": {
+      "title": "RUC",
+      "what": [
+        "O Registro Único de Contribuyentes da Dirección General de Ingresos: catorze caracteres. O RUC de uma pessoa natural é a sua cédula; o de uma pessoa jurídica começa por `J` e treze dígitos, `J0310000001960`."
+      ],
+      "masking": [
+        "Uma cédula é mascarada como cédula — o mesmo resultado da coluna de cédulas. O artigo 1 protege também a pessoa jurídica, então o RUC dela é mascarado: a letra e os três primeiros dígitos ficam e os outros dez são mapeados um para um. Não há caractere verificador publicado para ele."
+      ]
+    },
+    "NI_L1_RAZON_SOCIAL": {
+      "title": "Razão social",
+      "what": [
+        "A razão social ou o nome comercial de uma empresa, cooperativa ou associação. A lei protege também os dados da pessoa jurídica (arts. 1 e 3 e): o nome a identifica."
+      ],
+      "masking": [
+        "Substituída por uma empresa nicaraguense fictícia da lista."
+      ]
+    },
+    "NI_L1_PASAPORTE": {
+      "title": "Passaporte",
+      "what": [
+        "Números de passaporte nicaraguense — uma letra e oito dígitos, `C01234567` — e estrangeiros."
+      ],
+      "masking": [
+        "Uma cédula ou um RUC são mascarados pela forma; qualquer outro número, caractere a caractere, mantendo tamanho e formato."
+      ]
+    },
+    "NI_L1_DOCUMENTO_EXTRANJERO": {
+      "title": "Documentos de estrangeiros",
+      "what": [
+        "A cédula de residência da Dirección General de Migración y Extranjería (Ley 761), os documentos de refugiados (Ley 655), as autorizações de trabalho e de residência e os vistos."
+      ],
+      "masking": [
+        "Uma cédula ou um RUC são mascarados pela forma; qualquer outro número, caractere a caractere, mantendo tamanho e formato."
+      ]
+    },
+    "NI_L1_ACTA": {
+      "title": "Registros civis",
+      "what": [
+        "O tomo, a folha e a partida dos registros de nascimento, casamento, divórcio e óbito do Registro del Estado Civil de las Personas: `Tomo 12, Folio 34, Partida 567`."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo tamanho e formato."
+      ]
+    },
+    "NI_L1_SEGURIDAD_SOCIAL": {
+      "title": "Número da seguridade social",
+      "what": [
+        "O número que o Instituto Nicaragüense de Seguridad Social (INSS) dá a cada segurado, e o número patronal. Muitos sistemas identificam o segurado pela cédula."
+      ],
+      "masking": [
+        "Uma cédula é mascarada como cédula — o mesmo resultado da coluna de cédulas —; qualquer outro número, dígito a dígito."
+      ]
+    },
+    "NI_L1_LICENCIA": {
+      "title": "Carteira de motorista",
+      "what": [
+        "O número da carteira de motorista da Policía Nacional (Dirección de Seguridad de Tránsito), que é a cédula do titular."
+      ],
+      "masking": [
+        "Uma cédula é mascarada como cédula — o mesmo resultado da coluna de cédulas —; qualquer outro número, caractere a caractere."
+      ]
+    },
+    "NI_L1_REGISTRO_PROFESIONAL": {
+      "title": "Registro profissional",
+      "what": [
+        "O registro dos profissionais de saúde no Ministerio de Salud (MINSA), a carteira com que a Corte Suprema de Justicia incorpora advogados e notários, e o número no conselho profissional: são publicados junto ao nome e identificam a pessoa."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo tamanho e formato."
+      ]
+    },
+    "NI_L1_CODIGO_ESTUDIANTE": {
+      "title": "Código de estudante e carteira universitária",
+      "what": [
+        "O código que o Ministerio de Educación (MINED) dá a cada estudante e o número da carteira universitária — ano de ingresso e sequência, `2019-1234`."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo tamanho e formato."
+      ]
+    },
+    "NI_L1_NOMBRE": {
+      "title": "Nome",
+      "what": [
+        "O prenome, um ou mais: `Yahoska`, `Juan Carlos`, `María de los Ángeles`."
+      ],
+      "masking": [
+        "Palavra por palavra, trocando cada nome por um da lista, que reúne nomes de uso comum na Nicarágua. `de`, `del` e `la` ficam no lugar. Mais de quatro palavras são mascaradas caractere a caractere."
+      ]
+    },
+    "NI_L1_APELLIDO": {
+      "title": "Sobrenome",
+      "what": [
+        "Os sobrenomes — paterno e materno —, em colunas separadas ou juntos, com as partículas: `Obando Jarquín`, `De la Rocha`. A lista inclui os sobrenomes creoles e ingleses da Costa Caribe."
+      ],
+      "masking": [
+        "Palavra por palavra, trocando cada sobrenome por um da lista; as partículas ficam no lugar."
+      ]
+    },
+    "NI_L1_NOMBRE_COMPLETO": {
+      "title": "Nome completo",
+      "what": [
+        "Nomes e sobrenomes numa coluna só: `Juan Carlos Obando Jarquín`. Também os da mãe, do pai, do cônjuge, do beneficiário, do fiador ou da referência pessoal."
+      ],
+      "masking": [
+        "Na ordem nicaraguense: duas palavras são um nome e um sobrenome; três, um nome e dois sobrenomes; quatro, dois e dois; cinco, dois nomes e três sobrenomes. `SOBRENOMES, NOMES` com vírgula, como nas listagens, também é reconhecido. O resultado é um nome plausível, nunca o original."
+      ]
+    },
+    "NI_L1_EMAIL": {
+      "title": "E-mail",
+      "what": [
+        "Endereços de e-mail pessoais e corporativos."
+      ],
+      "masking": [
+        "O usuário e o domínio são mapeados caractere a caractere, e o domínio de primeiro nível — `.com`, `.com.ni` — vira `.test`, reservado para testes: um endereço mascarado nunca entrega mensagem."
+      ]
+    },
+    "NI_L1_TELEFONO": {
+      "title": "Telefone",
+      "what": [
+        "Oito dígitos depois do código do país 505: os fixos começam por 2, os celulares por 5, 7 ou 8. Escritos `8888-1234`, `2266 1234`, `+505 8765 4321` ou `(505) 7712-3456`."
+      ],
+      "masking": [
+        "O código do país e o primeiro dígito do número ficam — fixo ou celular —; os outros sete dígitos são mapeados."
+      ]
+    },
+    "NI_L1_DIRECCION": {
+      "title": "Endereço",
+      "what": [
+        "Os endereços nicaraguenses se dão por pontos de referência mais do que por rua e número: `De la Rotonda El Güegüense 2 cuadras al sur, 1 c. abajo`, `Del Colegio Teresiano 1 c. al lago, casa #12`, `Km 12 Carretera a Masaya, 200 varas al sur`. Costumam vir com o bairro, reparto ou residencial e o número da casa."
+      ],
+      "masking": [
+        "A linha inteira é trocada por um endereço nicaraguense fictício no mesmo estilo — um ponto de referência, quadras e rumo, bairro e cidade; um bairro e número de casa; um quilômetro de estrada. Bairro, município e código postal em colunas próprias vão pelas suas classes de dados."
+      ]
+    },
+    "NI_L1_DIRECCION_COMPLEMENTO": {
+      "title": "Complemento do endereço",
+      "what": [
+        "Lote, quadra, casa, apartamento, edifício, torre ou andar em colunas próprias, e o ponto de referência."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo tamanho e formato."
+      ]
+    },
+    "NI_L1_CUENTA_BANCARIA": {
+      "title": "Conta bancária e IBAN",
+      "what": [
+        "Números de conta-corrente e de poupança, e o IBAN nicaraguense de 28 caracteres da norma do Banco Central: `NI45 BAPR 0000 0013 0000 0355 8124`, com quatro letras do banco e vinte dígitos."
+      ],
+      "masking": [
+        "Um IBAN, compacto ou impresso em grupos de quatro, passa pelo algoritmo IBAN do Delphix: a conta é mascarada e os dois dígitos verificadores são recalculados, então o IBAN continua válido; o código do banco fica. Qualquer outro número de conta é mapeado dígito a dígito."
+      ]
+    },
+    "NI_L1_TARJETA": {
+      "title": "Cartão de pagamento",
+      "what": [
+        "Números de cartões de crédito e débito, reconhecidos pelo algoritmo de Luhn."
+      ],
+      "masking": [
+        "Credit Card, que vem com o Delphix: outro número que passa no Luhn, mantendo os seis primeiros dígitos — o emissor, não o titular. Só valores com forma de cartão chegam a ele; os outros passam sem mudança em vez de derrubar a linha."
+      ]
+    },
+    "NI_L1_IP": {
+      "title": "Endereço IP",
+      "what": [
+        "Endereços IPv4 e IPv6 de registros de acesso e transações."
+      ],
+      "masking": [
+        "Cada octeto IPv4 é mapeado para 1–254; um IPv6 é mapeado mantendo seus caracteres hexadecimais."
+      ]
+    },
+    "NI_L1_DISPOSITIVO": {
+      "title": "Identificador de dispositivo",
+      "what": [
+        "IMEI, IMSI, ICCID, endereço MAC, identificadores de publicidade e de sessão."
+      ],
+      "masking": [
+        "Caractere a caractere, com os dígitos hexadecimais num grupo próprio: um MAC continua MAC."
+      ]
+    },
+    "NI_L1_COOKIE": {
+      "title": "Cookies e identificadores de rastreamento",
+      "what": [
+        "Identificadores de cookie, de analytics e de campanhas: servem para reconhecer a mesma pessoa a cada visita."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo tamanho e formato."
+      ]
+    },
+    "NI_L1_PLACA": {
+      "title": "Placa",
+      "what": [
+        "A placa da Policía Nacional: letras do departamento ou do uso — `M` Managua, `LE` León, `CH` Chinandega… — e até seis dígitos: `M 123-456`, `LE 12345`."
+      ],
+      "masking": [
+        "As letras ficam e os dígitos são mapeados: o formato da placa se mantém."
+      ]
+    },
+    "NI_L1_VEHICULO": {
+      "title": "Veículo",
+      "what": [
+        "O VIN ou número do chassi, o número do motor, o documento de circulação e o certificado de propriedade do veículo."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo tamanho e formato."
+      ]
+    },
+    "NI_L1_INMUEBLE": {
+      "title": "Imóvel",
+      "what": [
+        "A finca, tomo, folha e assento do Registro Público de la Propiedad e o número cadastral: levam à moradia e ao proprietário."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo tamanho e formato."
+      ]
+    },
+    "NI_L1_CONTRATO": {
+      "title": "Números de cliente e contrato",
+      "what": [
+        "Números de contrato, apólice, crédito, solicitação, sócio, assinante, medidor, caso ou processo administrativo, e códigos de cliente ou funcionário."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo tamanho e formato. O mapeamento é determinístico, então os joins continuam funcionando."
+      ]
+    },
+    "NI_L1_USUARIO": {
+      "title": "Usuário e redes sociais",
+      "what": [
+        "Login, apelido e perfis em redes sociais."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo tamanho e formato."
+      ]
+    },
+    "NI_L1_CREDENCIAL": {
+      "title": "Credenciais",
+      "what": [
+        "Senhas e seus hashes, PIN, códigos de segurança e OTP, CVV, tokens, chaves de API, chaves privadas e frases-semente."
+      ],
+      "masking": [
+        "Cada caractere vira `X`. Uma credencial não tem uso numa cópia de teste, e um hash mascarado caractere a caractere ainda poderia ser atacado."
+      ]
+    },
+    "NI_L1_GEOLOCALIZACION": {
+      "title": "Geolocalização",
+      "what": [
+        "Latitude e longitude, juntas ou em colunas separadas, de aplicativos, visitas, domicílios e entregas."
+      ],
+      "masking": [
+        "A parte inteira e o primeiro decimal são mantidos — uns 11 km — e os demais decimais são mapeados: o lugar é generalizado, não deslocado para longe."
+      ]
+    },
+    "NI_L1_TEXTO_LIBRE": {
+      "title": "Texto livre",
+      "what": [
+        "Observações, descrições de reclamações, relatos de fatos e mensagens onde se escreve de tudo — cédula, RUC, telefone e nome inclusive."
+      ],
+      "masking": [
+        "Primeiro, um Regex Decompose redige para `[DATO]` as formas escritas com espaços — telefones, a cédula `001 150385 0012K`, placas e IBANs —, porque o Free Text Redaction olha uma palavra de cada vez. Depois o Free Text Redaction: cédula, RUC, passaporte, e-mail, telefones, cartões, placas, IP e IBAN viram `[DATO]`, e os nomes e sobrenomes da lista `[NOMBRE]`. O resto do texto fica."
+      ]
+    },
+    "NI_L2_FECHA_NACIMIENTO": {
+      "title": "Data de nascimento",
+      "what": [
+        "A data de nascimento, como data, timestamp ou texto."
+      ],
+      "masking": [
+        "Deslocada em até 60 dias para qualquer lado. Idades e anos escolares mudam para poucas pessoas; a data continua plausível e o mesmo nascimento é deslocado igual em todas as tabelas."
+      ]
+    },
+    "NI_L2_ANIO_NACIMIENTO": {
+      "title": "Ano de nascimento",
+      "what": [
+        "O ano de nascimento em coluna própria."
+      ],
+      "masking": [
+        "A década é mantida e o último dígito é mapeado: `1985` vira um ano de 1980 a 1989."
+      ]
+    },
+    "NI_L2_EDAD": {
+      "title": "Idade",
+      "what": [
+        "A idade em anos, também faixa etária ou quinquênio."
+      ],
+      "masking": [
+        "A dezena é mantida e a unidade é mapeada (37 vira 30–39). Cem anos ou mais viram 90: idades raras identificam."
+      ]
+    },
+    "NI_L2_FECHA_EVENTO": {
+      "title": "Datas de eventos pessoais",
+      "what": [
+        "Datas que dizem algo da pessoa: óbito, casamento, admissão e desligamento, aposentadoria, internação, diagnóstico, parto, detenção, sentença."
+      ],
+      "masking": [
+        "Deslocadas em até 30 dias para qualquer lado."
+      ]
+    },
+    "NI_L2_SEXO": {
+      "title": "Sexo",
+      "what": [
+        "O sexo como o sistema o registra: `F`/`M`, `Femenino`/`Masculino`, `Mujer`/`Hombre`, `H`/`M` ou os códigos 1 e 2."
+      ],
+      "masking": [
+        "Substituído dentro do seu próprio vocabulário: `F` continua `F` ou `M`, `1` continua `1` ou `2`."
+      ]
+    },
+    "NI_L2_MUNICIPIO": {
+      "title": "Município",
+      "what": [
+        "O município de residência, de nascimento ou de atendimento, por nome — sozinho ou com o departamento, `Dipilto - Nueva Segovia` —, como os sistemas escrevem: com ou sem acentos, em maiúsculas, com o nome usual ou o outro (`Puerto Cabezas` e `Bilwi`, `Corn Island` e `Islas del Maíz`)."
+      ],
+      "masking": [
+        "Um município com menos de 20.000 habitantes vira o município mais próximo do seu departamento ou região autônoma com pelo menos 20.000; Dipilto vira Ocotal. Os maiores e os departamentos ficam. Veja *Onde as pessoas moram*."
+      ]
+    },
+    "NI_L2_CODIGO_MUNICIPIO": {
+      "title": "Código do município",
+      "what": [
+        "O código do Instituto Nacional de Información de Desarrollo (INIDE): dois dígitos do departamento e dois do município, de `0505` a `9345`."
+      ],
+      "masking": [
+        "A mesma generalização do nome: o código de um município pequeno vira o do município que substitui o nome dele, e os dois continuam batendo."
+      ]
+    },
+    "NI_L2_LUGAR_POBLADO": {
+      "title": "Comarca e comunidade",
+      "what": [
+        "A comarca, comunidade, povoado ou vale de um endereço rural, e os territórios comunais indígenas e afrodescendentes da Costa Caribe: algumas centenas ou alguns milhares de pessoas cada um."
+      ],
+      "masking": [
+        "Substituído por `Zona rural`."
+      ]
+    },
+    "NI_L2_BARRIO": {
+      "title": "Bairro, reparto e residencial",
+      "what": [
+        "O bairro, reparto, colônia ou residencial de um endereço urbano, que os nicaraguenses dão antes do ponto de referência: `Villa Venezuela`, `Bolonia`, `Ciudad Jardín`."
+      ],
+      "masking": [
+        "Substituído por um bairro urbano comum, sem relação com o original."
+      ]
+    },
+    "NI_L2_CODIGO_POSTAL": {
+      "title": "Código postal",
+      "what": [
+        "O código postal de cinco dígitos dos Correos de Nicaragua: os dois primeiros apontam o departamento."
+      ],
+      "masking": [
+        "Os dois primeiros dígitos ficam e os outros três viram `000`: `14010` vira `14000`."
+      ]
+    },
+    "NI_L2_ESTADO_CIVIL": {
+      "title": "Estado civil",
+      "what": [
+        "Solteiro, casado, em *unión de hecho estable* — à qual o Código de Familia (Ley 870) dá os efeitos do casamento —, separado, divorciado ou viúvo, por extenso ou como código."
+      ],
+      "masking": [
+        "Substituído por outro estado civil da lista; um código continua código."
+      ]
+    },
+    "NI_L2_NACIONALIDAD": {
+      "title": "Nacionalidade",
+      "what": [
+        "Nacionalidade e país de origem. Numa base majoritariamente nicaraguense, uma nacionalidade estrangeira estreita o grupo muito depressa."
+      ],
+      "masking": [
+        "Substituída por uma nacionalidade da lista: a nicaraguense e as comunidades estrangeiras mais numerosas do país."
+      ]
+    },
+    "NI_L2_OCUPACION": {
+      "title": "Ocupação",
+      "what": [
+        "A ocupação, profissão ou ofício, por extenso ou pelo código da classificação de ocupações. Uma ocupação rara num município pequeno identifica."
+      ],
+      "masking": [
+        "Um texto é substituído por uma ocupação comum; um código é mapeado dígito a dígito."
+      ]
+    },
+    "NI_L2_EMPLEADOR": {
+      "title": "Empregador",
+      "what": [
+        "O nome da empresa ou instituição onde a pessoa trabalha."
+      ],
+      "masking": [
+        "Substituído por uma empresa fictícia."
+      ]
+    },
+    "NI_L2_ESCOLARIDAD": {
+      "title": "Escolaridade",
+      "what": [
+        "O nível de instrução alcançado — de nenhum a doutorado, com os níveis nicaraguenses de preescolar, primaria, secundaria e técnico —, por extenso ou como código."
+      ],
+      "masking": [
+        "Substituído por outro nível da lista; um código continua código."
+      ]
+    },
+    "NI_L2_CENTRO_EDUCATIVO": {
+      "title": "Instituição de ensino",
+      "what": [
+        "A escola, instituto, colégio ou universidade, pelo nome ou pelo código de estabelecimento do MINED."
+      ],
+      "masking": [
+        "Substituída por uma instituição fictícia."
+      ]
+    },
+    "NI_L2_PERSONAS_A_CARGO": {
+      "title": "Dependentes e filhos",
+      "what": [
+        "Número de dependentes, filhos ou membros do domicílio."
+      ],
+      "masking": [
+        "Os valores de 0 a 5 são mantidos; acima de 5 viram 5. Domicílios muito grandes são raros, e uma contagem rara identifica."
+      ]
+    },
+    "NI_L3_ORIGEN_ETNICO": {
+      "title": "Origem racial e étnica",
+      "what": [
+        "O povo indígena ou afrodescendente a que a pessoa pertence — miskitu, mayangna, rama, ulwa, creole, garífuna na Costa Caribe; chorotega, nahoa, cacaopera, xiu-sutiava no Pacífico, no centro e no norte —, por extenso, como código ou como flag. É a *origem racial ou étnica* que abre a lista de dados sensíveis do artigo 3 g)."
+      ],
+      "masking": [
+        "Uma flag continua flag, um código é trocado por outro código e qualquer outro valor por um povo da lista."
+      ]
+    },
+    "NI_L3_LENGUA_MATERNA": {
+      "title": "Língua materna",
+      "what": [
+        "A língua materna ou a falada em casa: espanhol, miskitu, mayangna, inglês crioulo, garífuna, rama, ulwa. A Ley 162 torna oficiais as línguas das comunidades da Costa Caribe nas regiões autônomas, e a educação intercultural bilíngue ensina nelas. Uma língua materna que não seja o espanhol aponta um povo — a origem étnica que o artigo 3 g) protege."
+      ],
+      "masking": [
+        "Uma flag continua flag, um código é trocado por outro código e qualquer outro valor por uma língua da lista."
+      ]
+    },
+    "NI_L3_IDEOLOGIA_POLITICA": {
+      "title": "Opinião política",
+      "what": [
+        "Ideologia, tendência, simpatia e intenção de voto, de pesquisas e registros. A lei nomeia a *filiação política* (art. 3 g); uma opinião também a revela e pode ser *motivo de discriminación*."
+      ],
+      "masking": [
+        "Substituída por uma posição da lista."
+      ]
+    },
+    "NI_L3_AFILIACION_PARTIDARIA": {
+      "title": "Filiação partidária",
+      "what": [
+        "O partido político a que a pessoa pertence: a *filiación política* do artigo 3 g). A lista tem os partidos que já tiveram personalidade jurídica perante o Consejo Supremo Electoral."
+      ],
+      "masking": [
+        "Substituída por outro partido da lista; uma flag continua flag."
+      ]
+    },
+    "NI_L3_RELIGION": {
+      "title": "Religião",
+      "what": [
+        "A religião, igreja ou congregação a que a pessoa pertence — a Igreja Morávia é a da maior parte da Costa Caribe —: o *credo religioso* do artigo 3 g)."
+      ],
+      "masking": [
+        "Uma flag continua flag e qualquer outro valor é trocado por uma religião da lista."
+      ]
+    },
+    "NI_L3_CONVICCION_MORAL": {
+      "title": "Credo filosófico ou moral",
+      "what": [
+        "O credo *filosófico ou moral* que a lei nomeia ao lado do religioso: objeção de consciência, recusa de tratamentos, participação em lojas."
+      ],
+      "masking": [
+        "Os valores não compartilham vocabulário: são suprimidos para `Sin información`. Flags e códigos mantêm a forma."
+      ]
+    },
+    "NI_L3_AFILIACION_SINDICAL": {
+      "title": "Filiação sindical",
+      "what": [
+        "O sindicato ou entidade de classe, ser sindicalizado e a contribuição sindical descontada em folha: dado sensível (art. 3 g)."
+      ],
+      "masking": [
+        "Uma flag continua flag; qualquer outro valor vira `Sin información`."
+      ]
+    },
+    "NI_L3_MEDIDA_CORPORAL": {
+      "title": "Altura e peso",
+      "what": [
+        "A altura e o peso."
+      ],
+      "masking": [
+        "O primeiro algarismo e a unidade são mantidos e os demais são mapeados: `1.65 m` continua uma altura de 1 metro e pouco, `68 kg` um peso de 60 a 69 quilos."
+      ]
+    },
+    "NI_L3_RASGOS_FISICOS": {
+      "title": "Traços físicos",
+      "what": [
+        "Sinais particulares, cicatrizes, tatuagens, cor dos olhos, da pele e do cabelo."
+      ],
+      "masking": [
+        "Os valores não compartilham vocabulário: são suprimidos para `Sin información`. Flags e códigos conservam sua forma."
+      ]
+    },
+    "NI_L3_BIOMETRICO": {
+      "title": "Dados biométricos",
+      "what": [
+        "Modelos de impressão digital, rosto, íris, voz e assinatura digitalizada."
+      ],
+      "masking": [
+        "Cada caractere vira `X`. Um modelo mascarado não autentica ninguém."
+      ]
+    },
+    "NI_L3_GENETICO": {
+      "title": "Dados genéticos",
+      "what": [
+        "Resultados de testes genéticos e de DNA, testes de paternidade, perfis genéticos, mutações, cariótipo e triagem neonatal."
+      ],
+      "masking": [
+        "Cada caractere vira `X`."
+      ]
+    },
+    "NI_L3_ORIENTACION_SEXUAL": {
+      "title": "Orientação sexual",
+      "what": [
+        "A orientação sexual declarada, em registros de saúde e de diversidade. A *vida sexual* é dado sensível (art. 3 g)."
+      ],
+      "masking": [
+        "Substituída por uma categoria da lista."
+      ]
+    },
+    "NI_L3_VIDA_SEXUAL": {
+      "title": "Vida sexual",
+      "what": [
+        "Atividade e conduta sexual, número de parceiros, início da vida sexual."
+      ],
+      "masking": [
+        "Uma flag continua flag; qualquer outro valor vira `Sin información`."
+      ]
+    },
+    "NI_L3_IDENTIDAD_GENERO": {
+      "title": "Identidade de gênero",
+      "what": [
+        "A identidade de gênero autodeclarada. A lei não a nomeia, mas ela cai em cheio na vida sexual e na intimidade que a lei protege."
+      ],
+      "masking": [
+        "Substituída por uma categoria da lista."
+      ]
+    },
+    "NI_L3_CONDICION_MIGRATORIA": {
+      "title": "Condição migratória",
+      "what": [
+        "A condição migratória — residente permanente ou temporário, refugiado, solicitante de refúgio, apátrida, trabalhador transfronteiriço — por extenso, como código ou como flag. A lei não a nomeia, mas é o tipo de informação *que pueda ser motivo de discriminación* que fecha a lista do artigo 3 g). A Ley 761 regula a migração e os estrangeiros; a Ley 655, o refúgio."
+      ],
+      "masking": [
+        "Uma flag continua flag e qualquer outro valor é trocado por uma condição da lista."
+      ]
+    },
+    "NI_L3_VICTIMA": {
+      "title": "Vítimas de violência",
+      "what": [
+        "Ser vítima de violência contra a mulher, doméstica ou sexual ou de tráfico, o tipo de violência e as medidas de proteção. A Ley 779, contra a violência às mulheres, a Ley 896 contra o tráfico de pessoas e o Código de la Niñez y la Adolescencia (Ley 287) protegem a identidade da vítima."
+      ],
+      "masking": [
+        "Uma flag continua flag; qualquer outro valor vira `Sin información`."
+      ]
+    },
+    "NI_SALUD_IDENTIFICADOR": {
+      "title": "Identificadores de saúde",
+      "what": [
+        "Números de prontuário, internação, atendimento, consulta, receita e atestado de afastamento."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo tamanho e formato."
+      ]
+    },
+    "NI_SALUD_COBERTURA": {
+      "title": "Cobertura de saúde",
+      "what": [
+        "O regime do INSS — integral, ou de invalidez, velhice e morte (IVM) —, a empresa médica previsional que atende o segurado, a rede pública do MINSA, um seguro privado ou internacional, pelo nome ou por código. Não ser segurado diz muito do trabalho da pessoa."
+      ],
+      "masking": [
+        "Um nome é trocado por outra cobertura da lista; um código é mapeado dígito a dígito; uma flag continua flag."
+      ]
+    },
+    "NI_SALUD_DIAGNOSTICO": {
+      "title": "Diagnóstico e CID-10",
+      "what": [
+        "Diagnósticos por extenso ou pelo código CID-10, com ponto (`F33.1`) ou sem (`F331`); causas de óbito, de afastamento e de internação, antecedentes e alergias."
+      ],
+      "masking": [
+        "Um código CID-10 vira outro código comum no mesmo formato, e um texto, um diagnóstico comum: um diagnóstico de HIV ou de transtorno mental não sobrevive como categoria."
+      ]
+    },
+    "NI_SALUD_PROCEDIMIENTO": {
+      "title": "Procedimentos",
+      "what": [
+        "Procedimentos, exames e cirurgias, por extenso ou por código. Uma carga viral ou um teste de gravidez revelam o diagnóstico."
+      ],
+      "masking": [
+        "Um código é mapeado dígito a dígito; um texto é substituído por um procedimento comum."
+      ]
+    },
+    "NI_SALUD_MEDICAMENTO": {
+      "title": "Medicamentos",
+      "what": [
+        "Medicamentos receitados ou dispensados, pelo nome ou pelo princípio ativo. Um antirretroviral, um antipsicótico ou um anticoncepcional revelam um diagnóstico."
+      ],
+      "masking": [
+        "Substituído por um medicamento comum da lista; uma flag continua flag."
+      ]
+    },
+    "NI_SALUD_TEXTO_CLINICO": {
+      "title": "Texto clínico",
+      "what": [
+        "Anamnese, história da doença atual, evolução, exame físico, conduta, epicrise e anotações de enfermagem."
+      ],
+      "masking": [
+        "O mesmo tratamento do texto livre: documentos, contatos e nomes da lista são redigidos, também quando a cédula ou o telefone são escritos com espaços. O conteúdo clínico se mantém — se não deve estar na cópia, suprima a coluna."
+      ]
+    },
+    "NI_SALUD_RESULTADO_EXAMEN": {
+      "title": "Resultados de exames",
+      "what": [
+        "Resultados de laboratório e testes — glicose, gravidez, toxicológico, alcoolemia —, também como valores numéricos."
+      ],
+      "masking": [
+        "Caractere a caractere, mantendo o formato: um número continua número."
+      ]
+    },
+    "NI_SALUD_VIH": {
+      "title": "HIV e infecções sexualmente transmissíveis",
+      "what": [
+        "Estado sorológico, carga viral e tratamento antirretroviral, hepatites, tuberculose e infecções sexualmente transmissíveis. A Ley 820 sobre o HIV e a aids protege a confidencialidade do estado da pessoa."
+      ],
+      "masking": [
+        "Uma flag continua flag; qualquer outro valor vira `Sin información`."
+      ]
+    },
+    "NI_SALUD_GRUPO_SANGUINEO": {
+      "title": "Grupo sanguíneo e Rh",
+      "what": [
+        "O grupo sanguíneo e o fator Rh."
+      ],
+      "masking": [
+        "BloodType SL, que vem com o Delphix: substituído por outro grupo sanguíneo."
+      ]
+    },
+    "NI_SALUD_DISCAPACIDAD": {
+      "title": "Deficiência",
+      "what": [
+        "A condição e o tipo de deficiência e a carteira de pessoa com deficiência. A Ley 763 dos direitos das pessoas com deficiência lhes dá direito à privacidade (art. 27)."
+      ],
+      "masking": [
+        "Uma flag continua flag e qualquer outro valor é trocado por uma categoria da lista."
+      ]
+    },
+    "NI_SALUD_OCUPACIONAL": {
+      "title": "Saúde ocupacional",
+      "what": [
+        "O parecer de aptidão dos exames médicos ocupacionais, os acidentes de trabalho, as licenças médicas e o absenteísmo."
+      ],
+      "masking": [
+        "Um parecer é substituído por outro da lista — apto, inapto —; uma flag continua flag; o diagnóstico cai na sua classe de dados."
+      ]
+    },
+    "NI_SALUD_REPRODUCTIVA": {
+      "title": "Saúde sexual e reprodutiva",
+      "what": [
+        "Gravidez, data da última menstruação, pré-natal, parto, planejamento familiar, fertilidade."
+      ],
+      "masking": [
+        "As flags conservam sua forma; qualquer outro valor vira `Sin información`."
+      ]
+    },
+    "NI_SALUD_MENTAL": {
+      "title": "Saúde mental",
+      "what": [
+        "Transtornos mentais, atendimento psiquiátrico ou psicológico, tentativas de suicídio e uso de substâncias. A saúde é dado sensível (art. 3 g), a mental inclusive."
+      ],
+      "masking": [
+        "Flags mantêm a forma; qualquer outro valor vira `Sin información`."
+      ]
+    },
+    "NI_FIN_HISTORIAL_CREDITICIO": {
+      "title": "Histórico de crédito",
+      "what": [
+        "O relatório da Central de Riesgos da Superintendencia de Bancos (SIBOIF) e dos birôs de crédito privados — TransUnion, SinRiesgos —, a classificação de A a E, o score, os dias de atraso, a situação da obrigação (`Saneado`, `En cobro judicial`). A *informação de crédito* é dado sensível (art. 3 g)."
+      ],
+      "masking": [
+        "Um score recebe outros dígitos do mesmo tamanho; uma flag continua flag; uma situação é trocada por outra da lista."
+      ]
+    },
+    "NI_FIN_DEUDA": {
+      "title": "Dívidas",
+      "what": [
+        "Saldos de empréstimos e de carteira, valores em atraso, parcelas, valores liberados e limites: *dados financeiros*, sensíveis pelo artigo 3 g)."
+      ],
+      "masking": [
+        "Mascarado pelo CM Numeric, que vem com o Delphix: cada dígito vira outro, e o valor mantém a quantidade de dígitos, o sinal e as casas decimais — a mesma ordem de grandeza, sem relação com o valor real."
+      ]
+    },
+    "NI_FIN_SALDOS_MOVIMIENTOS": {
+      "title": "Saldos e movimentações de conta",
+      "what": [
+        "Saldos e movimentações de contas-correntes e de poupança e certificados de depósito. Além da Ley 787, o sigilo bancário os protege: a Ley General de Bancos (Ley 561, art. 113) proíbe os bancos de informar os depósitos dos clientes."
+      ],
+      "masking": [
+        "Mascarado pelo CM Numeric, que vem com o Delphix: cada dígito vira outro, e o valor mantém a quantidade de dígitos, o sinal e as casas decimais — a mesma ordem de grandeza, sem relação com o valor real."
+      ]
+    },
+    "NI_FIN_INGRESOS": {
+      "title": "Renda e salário",
+      "what": [
+        "Salário, salário de contribuição ao INSS, renda mensal ou familiar, comissões e o décimo terceiro (décimo tercer mes)."
+      ],
+      "masking": [
+        "Mascarado pelo CM Numeric, que vem com o Delphix: cada dígito vira outro, e o valor mantém a quantidade de dígitos, o sinal e as casas decimais — a mesma ordem de grandeza, sem relação com o valor real."
+      ]
+    },
+    "NI_FIN_PATRIMONIO": {
+      "title": "Patrimônio",
+      "what": [
+        "Patrimônio, bens, avaliações e investimentos: os dados *patrimoniais* para os quais o Reglamento pede consentimento expresso (Decreto 36-2012, art. 7)."
+      ],
+      "masking": [
+        "Mascarado pelo CM Numeric, que vem com o Delphix: cada dígito vira outro, e o valor mantém a quantidade de dígitos, o sinal e as casas decimais — a mesma ordem de grandeza, sem relação com o valor real."
+      ]
+    },
+    "NI_FIN_PENSION": {
+      "title": "Pensões e benefícios",
+      "what": [
+        "O valor da pensão do INSS — por velhice, por invalidez, reduzida —, de outros benefícios e da pensão alimentícia."
+      ],
+      "masking": [
+        "Mascarado pelo CM Numeric, que vem com o Delphix: cada dígito vira outro, e o valor mantém a quantidade de dígitos, o sinal e as casas decimais — a mesma ordem de grandeza, sem relação com o valor real."
+      ]
+    },
+    "NI_FIN_REMESAS": {
+      "title": "Remessas",
+      "what": [
+        "O valor e a frequência das remessas familiares e ser recebedor. As remessas são cerca de um quarto da economia nicaraguense, e o dado diz quem emigrou e quem sustenta a família de fora."
+      ],
+      "masking": [
+        "Mascarado pelo CM Numeric, que vem com o Delphix: cada dígito vira outro, e o valor mantém a quantidade de dígitos, o sinal e as casas decimais — a mesma ordem de grandeza, sem relação com o valor real."
+      ]
+    },
+    "NI_FIN_TRIBUTARIO": {
+      "title": "Dados tributários",
+      "what": [
+        "Impostos pagos ou retidos — IR, IVA, ISC, pagamento mínimo definitivo —, renda tributável, lucros e prejuízos declarados à Dirección General de Ingresos."
+      ],
+      "masking": [
+        "Mascarado pelo CM Numeric, que vem com o Delphix: cada dígito vira outro, e o valor mantém a quantidade de dígitos, o sinal e as casas decimais — a mesma ordem de grandeza, sem relação com o valor real."
+      ]
+    },
+    "NI_FIN_PROGRAMA_SOCIAL": {
+      "title": "Programas sociais",
+      "what": [
+        "Ser beneficiário dos programas do Estado — Hambre Cero, Usura Cero, Plan Techo, Casas para el Pueblo, merenda escolar —, muitas vezes como flag. Diz muito da renda da família."
+      ],
+      "masking": [
+        "Uma flag continua flag e qualquer outro valor é trocado por um programa da lista."
+      ]
+    },
+    "NI_FIN_VIVIENDA": {
+      "title": "Posse da moradia",
+      "what": [
+        "A posse da moradia: própria quitada ou pagando, alugada, cedida ou emprestada, ocupada sem título."
+      ],
+      "masking": [
+        "Substituída por outra condição da lista."
+      ]
+    },
+    "NI_PENAL_ANTECEDENTES": {
+      "title": "Antecedentes criminais",
+      "what": [
+        "O *récord de policía* da Policía Nacional, a certidão de antecedentes criminais dos tribunais, o tipo de crime, a situação processual, a privação de liberdade e os mandados de prisão. O artigo 8 a) reserva os antecedentes criminais às autoridades públicas competentes."
+      ],
+      "masking": [
+        "Substituído por uma situação genérica da lista — sem antecedentes, condenado, absolvido —, qualquer que seja o resultado; uma flag continua flag."
+      ]
+    },
+    "NI_PENAL_EXPEDIENTE": {
+      "title": "Processo judicial",
+      "what": [
+        "O número com que o Poder Judicial identifica um processo: o sequencial, a unidade — a Oficina de Recepción y Distribución de Causas —, o ano e a matéria, `001234-ORM4-2024-PN`."
+      ],
+      "masking": [
+        "O sequencial é mapeado dígito a dígito; a unidade, o ano e a matéria ficam. Outros números são mascarados caractere a caractere."
+      ]
+    },
+    "NI_PENAL_FALTA_ADMINISTRATIVA": {
+      "title": "Faltas administrativas",
+      "what": [
+        "Multas de trânsito da Policía Nacional, multas e sanções administrativas, medidas disciplinares. O artigo 3 g) conta as *faltas administrativas* como sensíveis ao lado dos antecedentes criminais, e o artigo 8 a) as reserva às autoridades públicas competentes."
+      ],
+      "masking": [
+        "Uma flag continua flag e qualquer outro valor é trocado por uma categoria da lista."
+      ]
+    }
+  },
+  "closing": [
+    {
+      "title": "A cédula e a sua letra verificadora",
+      "body": [
+        "A **cédula de identidade** tem treze dígitos e uma letra, escritos `001-150385-0012K`: três do município de nascimento (Ley 152), a data de nascimento em dia, mês e dois dígitos do ano, quatro dígitos de sequência e uma **letra verificadora**. A letra é o resto dos treze dígitos, lidos como um número só, dividido por 23, escrito no alfabeto `ABCDEFGHJKLMNPQRSTUVWXY` — sem I, O e Z: o resto 0 é A, o 22 é Y. A regra foi conferida em cédulas publicadas.",
+        "Mascará-la muda tudo o que aponta a pessoa e a mantém cédula:",
+        {
+          "list": [
+            "O **código do município** vira outro código do mesmo bloco. Os códigos foram dados por departamento quando a cédula foi criada (001–009 Managua, 041–048 Carazo, 081–093 Chinandega, 281–291 León…), então o bloco mantém o departamento antigo e nada mais fino. Um Numeric Mapping por bloco é um para um; `888` — nascido no exterior — fica.",
+            "O **dia** (01 a 28) e o **mês** se movem dentro da sua faixa: todo dia até 28 existe em todos os meses. Os dias 29 a 31 mantêm dia e mês. O **ano** fica, e com ele a idade.",
+            "Os quatro dígitos de **sequência** são mapeados.",
+            "A **letra** é recalculada. Nenhum framework escreve uma letra a partir de um resto, então a política a calcula com tabelas: um estado — o resto acumulado, dois dígitos — é posto na frente do valor e anda um caractere por passo para a direita; cada passo é um Regex Decompose que entrega *estado + próximo caractere* a um Data Cleansing cuja tabela responde *próximo caractere + estado novo*. No fim, uma última tabela converte o resto na letra, maiúscula ou não, como veio."
+          ]
+        },
+        "Cada passo é um para um, então duas cédulas diferentes nunca colidem, e uma cédula válida sempre sai válida. Com ou sem hífens ou espaços, e sem a letra, a mesma cédula dá os mesmos dígitos.",
+        "O **RUC** de uma pessoa natural é a cédula e é mascarado como tal. O de uma pessoa jurídica começa por `J` e treze dígitos; não há caractere verificador publicado para ele, e a letra e os três primeiros dígitos ficam."
+      ]
+    },
+    {
+      "title": "Onde as pessoas moram: municípios, comarcas e código postal",
+      "body": [
+        "Com a estimativa de população do INIDE para 2023 e a localização de cada município, a política conhece o tamanho, o departamento e a posição dos 153 municípios dos 15 departamentos e das duas regiões autônomas da Costa Caribe.",
+        {
+          "list": [
+            "Um **município** com menos de 20.000 habitantes vira o município mais próximo do seu **departamento ou região autônoma** com pelo menos 20.000. São 69 de 153, com cerca de 811.000 pessoas. Dipilto e Mozonte viram Ocotal; Totogalpa, Somoto; San Juan de Nicaragua, El Castillo; Moyogalpa, Altagracia.",
+            "Todo departamento tem pelo menos um município de 20.000, e os **departamentos e regiões** ficam: o menor está muito acima do limiar.",
+            "A distância é medida entre os centros dos municípios, em linha reta.",
+            "Os nomes são reconhecidos como os sistemas escrevem: com ou sem acentos, em maiúsculas, sozinhos ou com o departamento (`Dipilto - Nueva Segovia`, `Dipilto (Nueva Segovia)`), e com o nome usual ou o outro — `Puerto Cabezas` e `Bilwi`, `Corn Island` e `Islas del Maíz`, `San Juan de Nicaragua` e `San Juan del Norte`.",
+            "Os **códigos de município** do INIDE seguem a mesma tabela, então o nome e o código de uma pessoa continuam batendo.",
+            "A **comarca** vira `Zona rural`, o **bairro** é trocado por outro bairro urbano comum e o **código postal** mantém só os dois primeiros dígitos."
+          ]
+        },
+        "Nomes de municípios que também são prenomes ou sobrenomes, e os dos departamentos, ficam fora da lista de detecção, para que uma coluna de sobrenomes não seja tomada por municípios."
+      ]
+    },
+    {
+      "title": "Limites",
+      "body": [
+        {
+          "list": [
+            "**Colunas binárias** — fotos da cédula, digitais, selfies de validação, PDFs de prontuários em BLOB — não podem ser mascaradas com estes algoritmos. Inventarie-as e informe-as como risco residual.",
+            "**A cédula mantém o bloco e o ano**: sobrevivem o departamento onde a pessoa foi registrada — na divisão antiga — e o ano de nascimento. Dentro do bloco mudam o município, o dia e o mês.",
+            "**Uma letra verificadora em coluna própria** não é recalculada: é mascarada e deixa de bater com a cédula mascarada.",
+            "**O código do país e o primeiro dígito do telefone, o código do banco do IBAN e as letras da placa ficam.**",
+            "**Formatos não confirmados** — o passaporte, os documentos de estrangeiros, os registros civis, os códigos de estudante e os processos judiciais são mascarados caractere a caractere ou por partes, então um formato diferente do esperado ainda é mascarado, mas com menos estrutura.",
+            "**O Data Cleansing deixa passar o que não conhece**: um município escrito de um jeito que a tabela não tem — abreviado, com erro — passa sem mudança.",
+            "**O texto livre** é redigido palavra por palavra depois de tiradas as formas com espaços que a política conhece; outros dados escritos com espaços não são encontrados, e um nome que também é palavra comum é redigido onde aparecer.",
+            "**Crianças e adolescentes** — o Código de la Niñez y la Adolescencia (Ley 287) os protege. A data de nascimento se move no máximo 60 dias, então poucas pessoas cruzam os 18 anos, mas algumas cruzam. Onde importar, divida a regra por faixa etária com Multi-Column Condition.",
+            "**Os endereços** são trocados como linha inteira. Bairro, município e código postal em colunas separadas são mascarados de forma independente e deixam de formar um endereço coerente.",
+            "**A autoridade.** A Dirección de Protección de Datos Personales do artigo 28 não publicou critérios nem guias, e fontes públicas dizem que ela nunca chegou a funcionar; o Reglamento remete a ela as medidas de segurança. Esta política segue o texto da lei e do Reglamento.",
+            "**A Constituição foi reformada em 2025** (Ley 1234). O texto vigente até então tinha a vida privada no artigo 26 e o *habeas data* entre as garantias constitucionais; a reforma pode tê-los renumerado. Confira a numeração vigente antes de citá-la.",
+            "**A chave do engine** liga os valores mascarados à produção para quem tiver as duas: o resultado é dado **pseudonimizado** e continua sendo dado pessoal. Guarde a chave separada e protegida."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Verificação",
+      "body": [
+        "Antes da publicação, a política foi verificada fora do Delphix:",
+        {
+          "list": [
+            "A regra da letra da cédula foi conferida em cédulas publicadas com a sua letra.",
+            "A configuração de cada classificador foi conferida contra o que o Delphix aceita.",
+            "A descoberta foi simulada em 158 colunas com a política completa no seu limiar de atribuição — bem nomeadas, mal nomeadas e 29 colunas que não são dados pessoais —, de novo com os valores completados com espaços e zeros como as colunas `CHAR` os guardam, e mais uma vez só com os classificadores do pacote essencial.",
+            "A tabela que generaliza municípios foi auditada para os 153: por nome, por nome com o departamento e por código.",
+            "Os algoritmos, executados com o plugin de algoritmos do Delphix, mascararam os valores de exemplo de cada classe de dados e marcadores como `N/A`, conferindo cada saída contra o seu vocabulário; 6.000 cédulas distintas quanto a validade, colisões e escrita com ou sem hífens e em minúsculas, e 3.000 RUCs de pessoas jurídicas quanto a colisões. Cada algoritmo mascarou também o seu próprio valor de exemplo."
+          ]
+        },
+        "Toda coluna foi atribuída como esperado e todo valor foi mascarado como esperado. Antes de usar a política com dados reais, rode um job de descoberta e um de mascaramento numa cópia representativa."
+      ]
+    },
+    {
+      "title": "Fontes",
+      "body": [
+        {
+          "list": [
+            "Ley 787, Ley de Protección de Datos Personales (La Gaceta 61, 29 de março de 2012). Decreto 36-2012, Reglamento da Ley 787 (La Gaceta 200, 19 de outubro de 2012). Constituição Política da Nicarágua, artigo 26 (texto vigente até 2025); Ley 49, Ley de Amparo, e a sua reforma de 2013 (habeas data).",
+            "Ley 152, Ley de Identificación Ciudadana. Ley 761, Ley General de Migración y Extranjería. Ley 655 de proteção a refugiados. Ley 870, Código de Familia. Ley 423, Ley General de Salud. Ley 820 sobre o HIV e a aids. Ley 763 dos direitos das pessoas com deficiência. Ley 779, contra a violência às mulheres. Ley 896 contra o tráfico de pessoas. Ley 287, Código de la Niñez y la Adolescencia. Ley 561, Ley General de Bancos. Ley 28 e Ley 445, sobre a autonomia e as terras comunais da Costa Caribe. Ley 162 sobre o uso oficial das línguas das comunidades da Costa Caribe.",
+            "Consejo Supremo Electoral: a cédula de identidade. Dirección General de Ingresos: o RUC.",
+            "Instituto Nacional de Información de Desarrollo (INIDE): estimativas de população por município (2023) e códigos de município. GeoNames: localização dos municípios.",
+            "Banco Central de Nicaragua: estrutura do IBAN nicaraguense."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -117,24 +117,25 @@ less install.sh && bash install.sh
 
 | Política de descoberta | Lei | Classes de dados | Classifiers | Algoritmos | Documentação |
 |---|---|---|---|---|---|
-| [Chile](presets/chile-ley-21719/) | Ley 21.719 | 73 | 134 | 97 | [pt-BR](presets/chile-ley-21719/doc.pt-BR.pdf) · [en](presets/chile-ley-21719/doc.en.pdf) · [es](presets/chile-ley-21719/doc.es.pdf) |
-| [México](presets/mexico-lfpdppp/) | LFPDPPP (2025) | 83 | 155 | 148 | [pt-BR](presets/mexico-lfpdppp/doc.pt-BR.pdf) · [en](presets/mexico-lfpdppp/doc.en.pdf) · [es](presets/mexico-lfpdppp/doc.es.pdf) |
-| [Panamá](presets/panama-ley-81/) | Ley 81 de 2019 | 76 | 137 | 138 | [pt-BR](presets/panama-ley-81/doc.pt-BR.pdf) · [en](presets/panama-ley-81/doc.en.pdf) · [es](presets/panama-ley-81/doc.es.pdf) |
+| [Argentina](presets/argentina-ley-25326/) | Ley 25.326 | 84 | 150 | 130 | [pt-BR](presets/argentina-ley-25326/doc.pt-BR.pdf) · [en](presets/argentina-ley-25326/doc.en.pdf) · [es](presets/argentina-ley-25326/doc.es.pdf) |
 | [Belize](presets/belize-dpa-2021/) | Data Protection Act, 2021 | 72 | 126 | 84 | [pt-BR](presets/belize-dpa-2021/doc.pt-BR.pdf) · [en](presets/belize-dpa-2021/doc.en.pdf) · [es](presets/belize-dpa-2021/doc.es.pdf) |
 | [Brasil](presets/brazil-lgpd/) | LGPD (Lei 13.709/2018) | 84 | 150 | 156 | [pt-BR](presets/brazil-lgpd/doc.pt-BR.pdf) · [en](presets/brazil-lgpd/doc.en.pdf) · [es](presets/brazil-lgpd/doc.es.pdf) |
+| [Chile](presets/chile-ley-21719/) | Ley 21.719 | 73 | 134 | 97 | [pt-BR](presets/chile-ley-21719/doc.pt-BR.pdf) · [en](presets/chile-ley-21719/doc.en.pdf) · [es](presets/chile-ley-21719/doc.es.pdf) |
 | [Colômbia](presets/colombia-ley-1581/) | Ley 1581 de 2012 | 82 | 145 | 140 | [pt-BR](presets/colombia-ley-1581/doc.pt-BR.pdf) · [en](presets/colombia-ley-1581/doc.en.pdf) · [es](presets/colombia-ley-1581/doc.es.pdf) |
-| [Argentina](presets/argentina-ley-25326/) | Ley 25.326 | 84 | 150 | 130 | [pt-BR](presets/argentina-ley-25326/doc.pt-BR.pdf) · [en](presets/argentina-ley-25326/doc.en.pdf) · [es](presets/argentina-ley-25326/doc.es.pdf) |
-| [El Salvador](presets/elsalvador-ley-144/) | Decreto 144 (2024) | 85 | 145 | 105 | [pt-BR](presets/elsalvador-ley-144/doc.pt-BR.pdf) · [en](presets/elsalvador-ley-144/doc.en.pdf) · [es](presets/elsalvador-ley-144/doc.es.pdf) |
-| [Peru](presets/peru-ley-29733/) | Ley 29733 | 85 | 146 | 119 | [pt-BR](presets/peru-ley-29733/doc.pt-BR.pdf) · [en](presets/peru-ley-29733/doc.en.pdf) · [es](presets/peru-ley-29733/doc.es.pdf) |
-| [Equador](presets/ecuador-lopdp/) | LOPDP (2021) | 82 | 143 | 107 | [pt-BR](presets/ecuador-lopdp/doc.pt-BR.pdf) · [en](presets/ecuador-lopdp/doc.en.pdf) · [es](presets/ecuador-lopdp/doc.es.pdf) |
-| [Uruguai](presets/uruguay-ley-18331/) | Ley 18.331 | 83 | 143 | 111 | [pt-BR](presets/uruguay-ley-18331/doc.pt-BR.pdf) · [en](presets/uruguay-ley-18331/doc.en.pdf) · [es](presets/uruguay-ley-18331/doc.es.pdf) |
 | [Costa Rica](presets/costarica-ley-8968/) | Ley 8968 | 81 | 143 | 168 | [pt-BR](presets/costarica-ley-8968/doc.pt-BR.pdf) · [en](presets/costarica-ley-8968/doc.en.pdf) · [es](presets/costarica-ley-8968/doc.es.pdf) |
+| [El Salvador](presets/elsalvador-ley-144/) | Decreto 144 (2024) | 85 | 145 | 105 | [pt-BR](presets/elsalvador-ley-144/doc.pt-BR.pdf) · [en](presets/elsalvador-ley-144/doc.en.pdf) · [es](presets/elsalvador-ley-144/doc.es.pdf) |
+| [Equador](presets/ecuador-lopdp/) | LOPDP (2021) | 82 | 143 | 107 | [pt-BR](presets/ecuador-lopdp/doc.pt-BR.pdf) · [en](presets/ecuador-lopdp/doc.en.pdf) · [es](presets/ecuador-lopdp/doc.es.pdf) |
 | [Espanha](presets/spain-lopdgdd/) | RGPD + LOPDGDD | 83 | 149 | 341 | [pt-BR](presets/spain-lopdgdd/doc.pt-BR.pdf) · [en](presets/spain-lopdgdd/doc.en.pdf) · [es](presets/spain-lopdgdd/doc.es.pdf) |
-| [Jamaica](presets/jamaica-dpa-2020/) | Data Protection Act, 2020 | 74 | 129 | 83 | [pt-BR](presets/jamaica-dpa-2020/doc.pt-BR.pdf) · [en](presets/jamaica-dpa-2020/doc.en.pdf) · [es](presets/jamaica-dpa-2020/doc.es.pdf) |
-| [Reino Unido](presets/uk-gdpr-dpa-2018/) | UK GDPR + DPA 2018 | 73 | 130 | 105 | [pt-BR](presets/uk-gdpr-dpa-2018/doc.pt-BR.pdf) · [en](presets/uk-gdpr-dpa-2018/doc.en.pdf) · [es](presets/uk-gdpr-dpa-2018/doc.es.pdf) |
-| [Portugal](presets/portugal-lei-58-2019/) | RGPD + Lei 58/2019 | 87 | 155 | 299 | [pt-BR](presets/portugal-lei-58-2019/doc.pt-BR.pdf) · [en](presets/portugal-lei-58-2019/doc.en.pdf) · [es](presets/portugal-lei-58-2019/doc.es.pdf) |
 | [Guatemala](presets/guatemala-decreto-57-2008/) | LAIP (Decreto 57-2008) | 88 | 149 | 150 | [pt-BR](presets/guatemala-decreto-57-2008/doc.pt-BR.pdf) · [en](presets/guatemala-decreto-57-2008/doc.en.pdf) · [es](presets/guatemala-decreto-57-2008/doc.es.pdf) |
+| [Jamaica](presets/jamaica-dpa-2020/) | Data Protection Act, 2020 | 74 | 129 | 83 | [pt-BR](presets/jamaica-dpa-2020/doc.pt-BR.pdf) · [en](presets/jamaica-dpa-2020/doc.en.pdf) · [es](presets/jamaica-dpa-2020/doc.es.pdf) |
+| [México](presets/mexico-lfpdppp/) | LFPDPPP (2025) | 83 | 155 | 148 | [pt-BR](presets/mexico-lfpdppp/doc.pt-BR.pdf) · [en](presets/mexico-lfpdppp/doc.en.pdf) · [es](presets/mexico-lfpdppp/doc.es.pdf) |
+| [Nicarágua](presets/nicaragua-ley-787/) | Ley 787 | 89 | 152 | 157 | [pt-BR](presets/nicaragua-ley-787/doc.pt-BR.pdf) · [en](presets/nicaragua-ley-787/doc.en.pdf) · [es](presets/nicaragua-ley-787/doc.es.pdf) |
+| [Panamá](presets/panama-ley-81/) | Ley 81 de 2019 | 76 | 137 | 138 | [pt-BR](presets/panama-ley-81/doc.pt-BR.pdf) · [en](presets/panama-ley-81/doc.en.pdf) · [es](presets/panama-ley-81/doc.es.pdf) |
+| [Peru](presets/peru-ley-29733/) | Ley 29733 | 85 | 146 | 119 | [pt-BR](presets/peru-ley-29733/doc.pt-BR.pdf) · [en](presets/peru-ley-29733/doc.en.pdf) · [es](presets/peru-ley-29733/doc.es.pdf) |
+| [Portugal](presets/portugal-lei-58-2019/) | RGPD + Lei 58/2019 | 87 | 155 | 299 | [pt-BR](presets/portugal-lei-58-2019/doc.pt-BR.pdf) · [en](presets/portugal-lei-58-2019/doc.en.pdf) · [es](presets/portugal-lei-58-2019/doc.es.pdf) |
+| [Reino Unido](presets/uk-gdpr-dpa-2018/) | UK GDPR + DPA 2018 | 73 | 130 | 105 | [pt-BR](presets/uk-gdpr-dpa-2018/doc.pt-BR.pdf) · [en](presets/uk-gdpr-dpa-2018/doc.en.pdf) · [es](presets/uk-gdpr-dpa-2018/doc.es.pdf) |
 | [República Dominicana](presets/dominicana-ley-172-13/) | Ley 172-13 | 88 | 149 | 116 | [pt-BR](presets/dominicana-ley-172-13/doc.pt-BR.pdf) · [en](presets/dominicana-ley-172-13/doc.en.pdf) · [es](presets/dominicana-ley-172-13/doc.es.pdf) |
+| [Uruguai](presets/uruguay-ley-18331/) | Ley 18.331 | 83 | 143 | 111 | [pt-BR](presets/uruguay-ley-18331/doc.pt-BR.pdf) · [en](presets/uruguay-ley-18331/doc.en.pdf) · [es](presets/uruguay-ley-18331/doc.es.pdf) |
 
 ## Compilar localmente
 

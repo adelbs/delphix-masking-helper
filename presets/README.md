@@ -32,24 +32,25 @@ sample values through the running app. Each folder's `README.md` explains the de
 
 | Folder | Discovery policy |
 |---|---|
-| [`chile-ley-21719/`](chile-ley-21719/) | Chile — Ley 21.719 |
-| [`mexico-lfpdppp/`](mexico-lfpdppp/) | Mexico — LFPDPPP (2025) |
-| [`panama-ley-81/`](panama-ley-81/) | Panama — Ley 81 de 2019 |
+| [`argentina-ley-25326/`](argentina-ley-25326/) | Argentina — Ley 25.326 |
 | [`belize-dpa-2021/`](belize-dpa-2021/) | Belize — Data Protection Act, 2021 |
 | [`brazil-lgpd/`](brazil-lgpd/) | Brazil — LGPD (Lei 13.709/2018) |
+| [`chile-ley-21719/`](chile-ley-21719/) | Chile — Ley 21.719 |
 | [`colombia-ley-1581/`](colombia-ley-1581/) | Colombia — Ley 1581 de 2012 |
-| [`argentina-ley-25326/`](argentina-ley-25326/) | Argentina — Ley 25.326 |
-| [`elsalvador-ley-144/`](elsalvador-ley-144/) | El Salvador — Decreto 144 (2024) |
-| [`peru-ley-29733/`](peru-ley-29733/) | Peru — Ley 29733 |
-| [`ecuador-lopdp/`](ecuador-lopdp/) | Ecuador — LOPDP (2021) |
-| [`uruguay-ley-18331/`](uruguay-ley-18331/) | Uruguay — Ley 18.331 |
 | [`costarica-ley-8968/`](costarica-ley-8968/) | Costa Rica — Ley 8968 |
-| [`spain-lopdgdd/`](spain-lopdgdd/) | Spain — GDPR and Ley Orgánica 3/2018 (LOPDGDD) |
-| [`jamaica-dpa-2020/`](jamaica-dpa-2020/) | Jamaica — Data Protection Act, 2020 |
-| [`uk-gdpr-dpa-2018/`](uk-gdpr-dpa-2018/) | United Kingdom — UK GDPR and Data Protection Act 2018 |
-| [`portugal-lei-58-2019/`](portugal-lei-58-2019/) | Portugal — GDPR and Lei n.º 58/2019 |
+| [`ecuador-lopdp/`](ecuador-lopdp/) | Ecuador — LOPDP (2021) |
+| [`elsalvador-ley-144/`](elsalvador-ley-144/) | El Salvador — Decreto 144 (2024) |
 | [`guatemala-decreto-57-2008/`](guatemala-decreto-57-2008/) | Guatemala — Ley de Acceso a la Información Pública (Decreto 57-2008) |
+| [`jamaica-dpa-2020/`](jamaica-dpa-2020/) | Jamaica — Data Protection Act, 2020 |
+| [`mexico-lfpdppp/`](mexico-lfpdppp/) | Mexico — LFPDPPP (2025) |
+| [`nicaragua-ley-787/`](nicaragua-ley-787/) | Nicaragua — Ley 787 de Protección de Datos Personales |
+| [`panama-ley-81/`](panama-ley-81/) | Panama — Ley 81 de 2019 |
+| [`peru-ley-29733/`](peru-ley-29733/) | Peru — Ley 29733 |
+| [`portugal-lei-58-2019/`](portugal-lei-58-2019/) | Portugal — GDPR and Lei n.º 58/2019 |
 | [`dominicana-ley-172-13/`](dominicana-ley-172-13/) | República Dominicana — Ley 172-13 sobre Protección de Datos de Carácter Personal |
+| [`spain-lopdgdd/`](spain-lopdgdd/) | Spain — GDPR and Ley Orgánica 3/2018 (LOPDGDD) |
+| [`uk-gdpr-dpa-2018/`](uk-gdpr-dpa-2018/) | United Kingdom — UK GDPR and Data Protection Act 2018 |
+| [`uruguay-ley-18331/`](uruguay-ley-18331/) | Uruguay — Ley 18.331 |
 
 ## Downloaded on first use
 
