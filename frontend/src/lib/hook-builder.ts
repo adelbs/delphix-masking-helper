@@ -16,6 +16,9 @@ import type { HookShell, HookVariable } from '@/types'
  * - POST /<objects>/search takes {filter_expression: "name eq '…' and …"} and answers
  *   {items, response_metadata: {total}}. Compliance jobs filter on type, the rest on dct_managed.
  * - A connector needs a job orchestrator; an Oracle one takes hostname + port + sid, or jdbc_url.
+ * - An action without parameters (test, execute, snapshots…) is posted without a body: DCT 3.31
+ *   refuses {} on a connector's test with an HTTP 400 (measured on 2026-12-22). A DCT that wants a
+ *   body gets {} on a second try.
  * - POST /connectors/{id}/test answers {status: SUCCEEDED|FAILED, message} — the wait for the
  *   database to take connections. Adding tables to a rule set fails while the connection does not
  *   work ("This connector does not have a valid connection").
@@ -294,9 +297,8 @@ api() {
   STATUS=$(printf '%s\n' "$_out" | tail -n 1)
   RESP=$(printf '%s\n' "$_out" | sed '$d')
 }
-# The same, stopping the hook when DCT cannot be reached or refuses.
-api_ok() {
-  api "$@"
+# api_check METHOD PATH: stops the hook when DCT could not be reached or refused the last call.
+api_check() {
   case "$STATUS" in
     2??) ;;
     000) die "could not reach $API" ;;
@@ -305,6 +307,16 @@ api_ok() {
        die "DCT refused $1 $2 (HTTP $STATUS): $_msg" ;;
   esac
 }
+# api, stopping the hook when it fails.
+api_ok() { api "$@"; api_check "$1" "$2"; }
+
+# api_action PATH: posts an action without parameters. DCT versions differ on the body of one: it goes
+# without, and again with {} when DCT refuses that.
+api_action() {
+  api POST "$1"
+  case "$STATUS" in 400|415) api POST "$1" '{}' ;; esac
+}
+api_action_ok() { api_action "$1"; api_check POST "$1"; }
 
 # The DCT job a write started.
 job_id() { printf '%s' "$RESP" | sed 's/^.*"job" *: *.//' | jstr id; }
@@ -391,8 +403,8 @@ find_job() {
 
 # run_job ID LABEL: runs a compliance job — or an engine's masking job — and waits for it.
 run_job() {
-  api POST "/compliance-jobs/$1/execute" '{}'
-  [ "$STATUS" = 404 ] && api POST "/masking-jobs/$1/execute" '{}'
+  api_action "/compliance-jobs/$1/execute"
+  [ "$STATUS" = 404 ] && api_action "/masking-jobs/$1/execute"
   case "$STATUS" in
     2??) ;;
     000) die "could not reach $API" ;;
@@ -519,10 +531,13 @@ fi
 say "Waiting for the database to accept connections"
 _until=$(( $(date +%s) + ${s.waitReady.minutes} * 60 )); _seen=""
 while :; do
-  api POST "/connectors/$CONN_ID/test" '{}'
+  api_action "/connectors/$CONN_ID/test"
   _state=$(printf '%s' "$RESP" | jstr status)
   [ "$_state" = SUCCEEDED ] && { say "  connected"; break; }
   _msg=$(printf '%s' "$RESP" | jstr message | sed 's/\\n$//')
+  [ -n "$_msg" ] || _msg=$(printf '%s' "$RESP" | jstr error_description)
+  # Neither will a call DCT refuses: the key, its permissions, the connection's id.
+  case "$STATUS" in 401|403|404) die "DCT refused to test the connection (HTTP $STATUS): $_msg" ;; esac
   # A refused login will not get better by waiting.
   case "$_msg" in *ORA-01017*|*"Login failed"*|*"password authentication failed"*|*"Access denied"*) die "the database refused the login: $_msg" ;; esac
   [ "$_msg" != "$_seen" ] && { say "  not yet: ${D}{_msg:-HTTP $STATUS}"; _seen=$_msg; }
@@ -550,7 +565,7 @@ else
   RS_ID=$(printf '%s' "$RESP" | jstr id)
   wait_job "$(job_id)" "creating the rule set"
 fi
-api_ok POST "/connectors/$CONN_ID/fetch-table-names" '{}'
+api_action_ok "/connectors/$CONN_ID/fetch-table-names"
 TABLES=$(printf '%s' "$RESP" | sed -n 's/^.*"items" *: *\[\([^]]*\)\].*$/\1/p' | sed 's/"\([^"]*\)"/{"table_name":"\1"}/g')
 [ -n "$TABLES" ] || die "the connection sees no tables (user $DB_USER, schema $CONN_SCHEMA)"
 say "  $(printf '%s' "$TABLES" | grep -o table_name | wc -l | tr -d ' ') tables"
@@ -619,7 +634,7 @@ run_job "$JOB_ID" "${label}"
     out.runCollection = String.raw`# ---- Runs the job collection and waits for it
 ${pick}
 say "Running the job collection $RUN_COL_ID"
-api_ok POST "/compliance-job-collections/$RUN_COL_ID/execute" '{}'
+api_action_ok "/compliance-job-collections/$RUN_COL_ID/execute"
 wait_job "$(job_id)" "job collection"
 `
   }
@@ -634,13 +649,13 @@ if [ -z "$CHILDREN" ]; then
   say "  none"
 else
 ${s.refreshChildren.snapshotFirst ? String.raw`  # The children get what this VDB holds now — masked — not its last snapshot before the hook.
-  api_ok POST "/vdbs/$VDB_ID/snapshots" '{}'
+  api_action_ok "/vdbs/$VDB_ID/snapshots"
   wait_job "$(job_id)" "snapshot of $VDB_NAME"
 ` : ''}  REFRESHES=""
   for _child in $CHILDREN; do
     api_ok GET "/vdbs/$_child"
     _name=$(printf '%s' "$RESP" | jstr name)
-    api_ok POST "/vdbs/$_child/refresh_by_timestamp" '{}'
+    api_action_ok "/vdbs/$_child/refresh_by_timestamp"
     REFRESHES="$REFRESHES $(job_id):$_child"
     say "  refresh of ${D}{_name:-$_child} ($_child) started"
   done
@@ -744,6 +759,16 @@ function Invoke-Dct([string]$Method, [string]$Path, $Body = $null, [switch]$Soft
   }
 }
 
+# Posts an action without parameters. DCT versions differ on the body of one: it goes without, and
+# again with {} when DCT refuses that.
+function Invoke-DctAction([string]$Path, [switch]$Soft) {
+  try { return Invoke-Dct 'POST' $Path -Soft:$Soft }
+  catch {
+    if ($_.Exception.Message -notmatch '\(HTTP (400|415)\)') { throw }
+    return Invoke-Dct 'POST' $Path @{} -Soft:$Soft
+  }
+}
+
 # Follows a DCT job to its end: returns when it completed, throws when it did not.
 function Wait-DctJob($JobId, [string]$What) {
   if (-not $JobId) { return }
@@ -827,8 +852,8 @@ function Find-Job([string]$Ref, [string]$Type) {
 
 # Runs a compliance job — or an engine's masking job — and waits for it.
 function Invoke-DctJob([string]$Id, [string]$What) {
-  $r = Invoke-Dct 'POST' "/compliance-jobs/$Id/execute" @{} -Soft
-  if (-not $r) { $r = Invoke-Dct 'POST' "/masking-jobs/$Id/execute" @{} }
+  $r = Invoke-DctAction "/compliance-jobs/$Id/execute" -Soft
+  if (-not $r) { $r = Invoke-DctAction "/masking-jobs/$Id/execute" }
   Wait-DctJob $r.job.id $What
 }
 `
@@ -916,9 +941,10 @@ Say 'Waiting for the database to accept connections'
 $until = (Get-Date).AddMinutes(${s.waitReady.minutes}); $seen = ''
 while ($true) {
   $t = $null
-  try { $t = Invoke-Dct 'POST' "/connectors/$ConnId/test" @{} } catch { $t = @{ status = 'FAILED'; message = $_.Exception.Message } }
+  try { $t = Invoke-DctAction "/connectors/$ConnId/test" } catch { $t = @{ status = 'FAILED'; message = $_.Exception.Message } }
   if ($t.status -eq 'SUCCEEDED') { Say '  connected'; break }
-  # A refused login will not get better by waiting.
+  # A refused login will not get better by waiting, nor a call DCT refuses.
+  if ($t.message -match '^DCT refused .*\(HTTP (401|403|404)\)') { throw $t.message }
   if ($t.message -match 'ORA-01017|Login failed|password authentication failed|Access denied') { throw "The database refused the login: $($t.message)" }
   if ($t.message -ne $seen) { Say "  not yet: $($t.message)"; $seen = $t.message }
   if ((Get-Date) -gt $until) { throw "The database did not accept connections in ${s.waitReady.minutes} minutes: $($t.message)" }
@@ -945,7 +971,7 @@ if ($rs) {
   $RsId = $r.id
   Wait-DctJob $r.job.id 'creating the rule set'
 }
-$tables = @((Invoke-Dct 'POST' "/connectors/$ConnId/fetch-table-names" @{}).items)
+$tables = @((Invoke-DctAction "/connectors/$ConnId/fetch-table-names").items)
 if (-not $tables.Count) { throw "The connection sees no tables (user $($env:${c.credential}_USER))" }
 Say "  $($tables.Count) tables"
 $r = Invoke-Dct 'POST' "/rule-sets/$RsId/bulk-table-delta-update" @{ add = @($tables | ForEach-Object { @{ table_name = $_ } }) }
@@ -1012,7 +1038,7 @@ Invoke-DctJob $JobId '${label}'
     out.runCollection = String.raw`# ---- Runs the job collection and waits for it
 ${pick}
 Say "Running the job collection $RunColId"
-$r = Invoke-Dct 'POST' "/compliance-job-collections/$RunColId/execute" @{}
+$r = Invoke-DctAction "/compliance-job-collections/$RunColId/execute"
 Wait-DctJob $r.job.id 'job collection'
 `
   }
@@ -1024,11 +1050,11 @@ $children = @((Invoke-Dct 'POST' '/vdbs/search?limit=1000' @{ filter_expression 
 if (-not $children.Count) { Say '  none' }
 else {
 ${s.refreshChildren.snapshotFirst ? String.raw`  # The children get what this VDB holds now — masked — not its last snapshot before the hook.
-  $r = Invoke-Dct 'POST' "/vdbs/$VDB_ID/snapshots" @{}
+  $r = Invoke-DctAction "/vdbs/$VDB_ID/snapshots"
   Wait-DctJob $r.job.id "snapshot of $VDB_NAME"
 ` : ''}  $refreshes = @()
   foreach ($child in $children) {
-    $r = Invoke-Dct 'POST' "/vdbs/$($child.id)/refresh_by_timestamp" @{}
+    $r = Invoke-DctAction "/vdbs/$($child.id)/refresh_by_timestamp"
     $refreshes += @{ job = $r.job.id; name = $child.name }
     Say "  refresh of $($child.name) started"
   }
@@ -1173,5 +1199,6 @@ exit "${D}{_rc:-1}"
   return sections[id] ?? ''
 }
 
-/** Whether a script already has the helpers the snippets call. */
-export const hasHelpers = (command: string) => command.includes(HELPERS_MARK)
+/** Whether a script already has the helpers the snippets call — all of them: older ones lack api_action. */
+export const hasHelpers = (command: string) =>
+  command.includes(HELPERS_MARK) && /^(api_action\(\)|function Invoke-DctAction\b)/m.test(command)

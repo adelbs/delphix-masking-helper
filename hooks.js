@@ -131,7 +131,7 @@ DCT API (base {host}/dct/v3, header "Authorization: apk <key>"; a lab often need
   {items, response_metadata: {total, next_cursor}}; limit up to 1000.
 - VDBs: GET /vdbs/{id}; POST /vdbs/search (fields name, database_name, parent_id, fqdn, ip_address,
   jdbc_connection_string, instance_name, content_type); POST /vdbs/{id}/snapshots;
-  POST /vdbs/{id}/refresh_by_timestamp {} refreshes from the parent's latest point.
+  POST /vdbs/{id}/refresh_by_timestamp refreshes from the parent's latest point.
 - Masking connections: POST /connectors {name, type: DATABASE, database_type: ORACLE|MSSQL|POSTGRES|
   MYSQL|MARIADB|DB2|SYBASE, job_orchestrator_id, hostname, port, sid (Oracle) or database_name,
   instance_name (SQL Server), schema_name, username, password} or jdbc_url instead of host/port/sid;
@@ -142,11 +142,14 @@ DCT API (base {host}/dct/v3, header "Authorization: apk <key>"; a lab often need
   {add: [{table_name}], delete: [{table_name}]} — adding fails while the connection does not work.
 - Compliance jobs: POST /compliance-jobs {name, type: MASKING|DISCOVERY, rule_set_id,
   discovery_policy_id, reset_profiling_assignments}; PATCH /compliance-jobs/{id};
-  POST /compliance-jobs/{id}/execute {}; a masking job of an engine runs at /masking-jobs/{id}/execute.
+  POST /compliance-jobs/{id}/execute; a masking job of an engine runs at /masking-jobs/{id}/execute.
   Discovery policies at /discovery-policies.
 - Job collections: POST /compliance-job-collections {name, failure_handling: CANCEL_ALL|
   CANCEL_SUBSEQUENT|IGNORE, members: [{sequence, compliance_job_id}]} (the new id is job.target_id);
-  PATCH to replace members; POST /compliance-job-collections/{id}/execute {}.
+  PATCH to replace members; POST /compliance-job-collections/{id}/execute.
+- An action without parameters (a connection's test, any execute, snapshots, refresh_by_timestamp,
+  fetch-table-names) is posted without a body: some DCT versions answer HTTP 400 to {}, others want
+  it — on a 400 or 415, post again with {}.
 - Hook templates: GET|POST /hook-templates {name, description, shell, command}.
 
 A database that has just opened may refuse connections for a while (Oracle registers its service with
